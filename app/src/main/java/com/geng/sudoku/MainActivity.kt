@@ -1,78 +1,40 @@
 package com.geng.sudoku
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.geng.sudoku.ui.theme.SudokuTheme
-
-import com.geng.sudoku.helper.ConfigMainHelper
+import androidx.appcompat.app.AppCompatActivity
+import com.geng.sudoku.databinding.MainPageBinding
 import com.geng.sudoku.helper.ConfigMain
+import com.geng.sudoku.helper.ConfigMainHelper
 import com.geng.sudoku.helper.Initalisation
+import com.geng.sudoku.helper.Manager
 
-class MainActivity : ComponentActivity() {
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: MainPageBinding
+    val manager: Manager = Manager(this)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Init Everything
-        Initalisation.init_everything(this)
+        //Initalisation.init_everything(this)
 
         // read main config file
-        val config: ConfigMain =  ConfigMainHelper.read(this)
+        //val config: ConfigMain =  ConfigMainHelper.read(this)
 
         // val new_config = config.copy(name = "Super Sudoku")
         // ConfigMainHelper.write(this, new_config)
 
-        enableEdgeToEdge()
-        setContent {
-            SudokuTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = config.name,
-                        language_selected = config.language_selected,
-                        language_available = config.language_available,
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
-        }
-    }
-}
+        //enableEdgeToEdge()
 
-@Composable
-fun Greeting(name: String, language_selected: String, language_available: List<String>, modifier: Modifier = Modifier) {
-    if (false){
-        Text(
-            text = "name: $name",
-            modifier = modifier
-        )
-    }
-    if (true){
-        Text(
-            text = "language_selected $language_selected",
-            modifier = modifier
-        )
-    }
-    if (false){
-        Text(
-            text = "language_available $language_available",
-            modifier = modifier
-        )
-    }
+        //binding = MainPageBinding.inflate(layoutInflater)
+        //setContentView(binding.root)
 
-}
+        //setContentView(R.layout.main_page)
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    SudokuTheme {
-        Greeting("Android", "DE", listOf("DE", "US"))
+        manager.main_page()
+
+
     }
 }

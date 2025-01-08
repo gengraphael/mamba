@@ -15,11 +15,7 @@ fun getBitmapFromAssets(context: Context, fileName: String): Bitmap {
 class Initalisation {
     companion object{
         fun init_everything(context: Context){
-            // Background Image
-            val background = getBitmapFromAssets(context, "background.png")
-            val rootLayout = findViewById<RelativeLayout>(R.id.root_layout)
-            val drawable = BitmapDrawable(resources, background)
-            rootLayout.background = drawable
+            println("ok")
         }
     }
 }
