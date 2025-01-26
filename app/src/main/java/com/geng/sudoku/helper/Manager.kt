@@ -2,11 +2,14 @@ package com.geng.sudoku.helper
 
 import android.app.Activity
 import android.content.Context
+import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.Spinner
 import com.geng.sudoku.R
+import com.geng.sudoku.helper.ConfigMainHelper
 
 class Manager(private val activity: Activity) {
     fun main_page(){
@@ -47,6 +50,35 @@ class Manager(private val activity: Activity) {
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             // Apply the adapter to the spinner.
             language_spinner.adapter = adapter
+        }
+
+
+        language_spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
+                val selectedlanguageBySpinner = parent.getItemAtPosition(position).toString()
+                if (ConfigMainHelper().hasContext()){
+                    val config: ConfigMain? = ConfigMainHelper().read()
+                    if (config != null) {
+                        println("Config language_selected: ${config.language_selected}")
+                    }
+                    val new_config = config?.copy(language_selected = selectedlanguageBySpinner)
+                    if (new_config != null) {
+                        ConfigMainHelper().write(new_config)
+                        val config2: ConfigMain? = ConfigMainHelper().read()
+                        println("HI")
+                    }
+                    println("Ausgewählt: $selectedlanguageBySpinner")
+                }
+
+
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {
+                println("Nichts ausgewählt")
+            }
+
+
+
         }
     }
 

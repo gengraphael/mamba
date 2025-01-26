@@ -1,5 +1,5 @@
 {
-  "language_selected": "DE",
-  "language_available": ["DE", "EN"],
+  "language_selected": "Deutsch",
+  "language_available": ["Deutsch", "English"],
   "name": "Sudoku"
 }

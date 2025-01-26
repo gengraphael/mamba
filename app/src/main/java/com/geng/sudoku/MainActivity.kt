@@ -16,6 +16,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        (SystemApplication.instance as SystemApplication).context = this
 
         // Init Everything
         //Initalisation.init_everything(this)

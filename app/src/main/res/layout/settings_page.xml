@@ -62,19 +62,18 @@
     <Spinner
         android:id="@+id/language_spinner"
         android:layout_width="250dp"
-        android:layout_height="45dp"
-        android:layout_marginTop="8dp"
-        android:textAlignment="textStart"
+        android:layout_height="50dp"
+        android:layout_marginTop="4dp"
+        android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/text_language" />
 
     <View
         android:id="@+id/divider_language"
         android:layout_width="320dp"
-        android:layout_height="4dp"
-        android:layout_marginTop="2dp"
+        android:layout_height="2dp"
+        android:layout_marginTop="4dp"
         android:background="@color/black"
         android:foregroundTint="#000000"
         app:layout_constraintEnd_toEndOf="parent"
@@ -82,29 +81,27 @@
         app:layout_constraintTop_toBottomOf="@+id/language_spinner" />
 
 
-
     <EditText
         android:id="@+id/text_hints"
         android:layout_width="150dp"
-        android:layout_height="60dp"
-        android:layout_marginStart="4dp"
-        android:layout_marginTop="184dp"
+        android:layout_height="30dp"
+        android:layout_marginTop="12dp"
         android:background="@android:color/transparent"
         android:inputType="text"
-        android:text="HELP:"
-        android:textAlignment="textEnd"
+        android:text="HELP"
+        android:textAlignment="center"
         android:textColor="#000000"
         android:textSize="24sp"
         android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/text_language" />
+        app:layout_constraintTop_toBottomOf="@+id/divider_language"/>
 
     <ToggleButton
         android:id="@+id/btn_hint_toggle"
         android:layout_width="120dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="64dp"
-        android:layout_marginTop="352dp"
+        android:layout_height="30dp"
+        android:layout_marginTop="4dp"
         android:background="@drawable/toggle_button_background"
         android:text="ToggleButton"
         android:textColor="#000000"
@@ -112,7 +109,19 @@
         android:textOn="YES"
         android:textSize="24sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toEndOf="@+id/text_hints"
-        app:layout_constraintTop_toBottomOf="@+id/language_spinner" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/text_hints" />
+
+    <View
+        android:id="@+id/divider_hint"
+        android:layout_width="320dp"
+        android:layout_height="2dp"
+        android:layout_marginTop="4dp"
+        android:background="@color/black"
+        android:foregroundTint="#000000"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btn_hint_toggle" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
