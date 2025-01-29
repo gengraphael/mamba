@@ -1,11 +1,8 @@
 package com.geng.sudoku.helper
 
-import android.app.Application
 import android.content.Context
 import com.geng.sudoku.SystemApplication
 import com.google.gson.Gson
-import org.json.JSONObject
-import java.io.InputStreamReader
 import java.io.File
 import java.io.FileWriter
 import java.io.IOException
@@ -51,6 +48,20 @@ class ConfigMainHelper{
             } else {
                 return null
             }
+        }
+
+        fun write_language_selected(language: String): Boolean {
+            if (ConfigMainHelper().hasContext()){
+                val config: ConfigMain? = ConfigMainHelper().read()
+                if (config != null) {
+                    println("Config - readed: $config")
+                    val newconfig = config.copy(language_selected = language)
+                    ConfigMainHelper().write(newconfig)
+                    println("Config - write_language_selected: $newconfig")
+                    return true
+                }
+            }
+            return false
         }
 
         fun write(config: ConfigMain){
