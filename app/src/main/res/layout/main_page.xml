@@ -34,7 +34,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#898C71"
-            android:text="NEW GAME"
+            android:text="@string/btn_main_page_newgame"
             android:textColor="#000000"
             android:textSize="48sp" />
 
@@ -47,7 +47,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#8F9791"
-            android:text="SETTINGS"
+            android:text="@string/btn_main_page_settings"
             android:textColor="#000000"
             android:textSize="48sp" />
 
@@ -60,7 +60,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#A8876A"
-            android:text="NO ADDS"
+            android:text="@string/btn_main_page_noadds"
             android:textColor="#000000"
             android:textSize="48sp" />
     </LinearLayout>

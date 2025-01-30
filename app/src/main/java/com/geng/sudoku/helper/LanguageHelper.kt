@@ -7,10 +7,18 @@ import java.util.Locale
 
 class LanguageHelper {
 
-    fun changeLanguage(selected_language: String): Boolean{
+    fun changeLanguage(selectedLanguage: String): Boolean{
         val context: Context? = (SystemApplication.instance as SystemApplication).context
         if (context != null) {
-            val locale = Locale("ge")
+
+            var new_local = "en"
+            if (selectedLanguage == "English"){
+                new_local = "en"
+            } else if (selectedLanguage == "Deutsch"){
+                new_local = "ge"
+            }
+
+            val locale = Locale(new_local)
             Locale.setDefault(locale)
             val config = context.resources.configuration
             config.setLocale(locale)

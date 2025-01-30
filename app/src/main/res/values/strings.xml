@@ -3,4 +3,9 @@
     <string name="btn_main_page_newgame">NEW GAME</string>
     <string name="btn_main_page_settings">SETTINGS</string>
     <string name="btn_main_page_noadds">NO ADDS</string>
+
+    <string name="btn_newgame_page_l1">SUPER EASY</string>
+    <string name="btn_newgame_page_l2">EASY</string>
+    <string name="btn_newgame_page_l3">MEDIUM</string>
+    <string name="btn_newgame_page_l4">HARD</string>
 </resources>

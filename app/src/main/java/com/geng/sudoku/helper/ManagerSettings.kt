@@ -10,14 +10,14 @@ import com.geng.sudoku.R
 
 class ManagerSettings(private val activity: Activity){
 
-    fun settings_page(manager: Manager){
+    fun settingsPage(manager: Manager){
         // settings page
         activity.setContentView(R.layout.settings_page)
 
         // listener back button
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
         btn_back.setOnClickListener {
-            manager.main_page()
+            manager.mainPage()
         }
 
         // setup language spinner
@@ -37,8 +37,8 @@ class ManagerSettings(private val activity: Activity){
         language_spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
                 val selectedlanguageBySpinner = parent.getItemAtPosition(position).toString()
-                println("Config - language_selected: $selectedlanguageBySpinner")
-                ConfigMainHelper().write_language_selected(selectedlanguageBySpinner)
+                println("Config - languageSelected: $selectedlanguageBySpinner")
+                ConfigMainHelper().writeLanguageSelected(selectedlanguageBySpinner)
                 LanguageHelper().changeLanguage(selectedlanguageBySpinner)
             }
 

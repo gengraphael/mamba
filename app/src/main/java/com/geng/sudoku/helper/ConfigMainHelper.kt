@@ -8,11 +8,11 @@ import java.io.FileWriter
 import java.io.IOException
 import java.io.FileInputStream
 
-val file_name_config = "config_main.json"
+const val file_name_config = "config_main.json"
 
 data class ConfigMain(
-    var language_selected: String,
-    val language_available: List<String>,
+    var languageSelected: String,
+    val languageAvailable: List<String>,
     val name: String)
 
 class ConfigMainHelper{
@@ -50,21 +50,21 @@ class ConfigMainHelper{
             }
         }
 
-        fun write_language_selected(language: String): Boolean {
+        fun writeLanguageSelected(language: String): Boolean {
             if (ConfigMainHelper().hasContext()){
                 val config: ConfigMain? = ConfigMainHelper().read()
                 if (config != null) {
                     println("Config - readed: $config")
-                    val newconfig = config.copy(language_selected = language)
+                    val newconfig = config.copy(languageSelected = language)
                     ConfigMainHelper().write(newconfig)
-                    println("Config - write_language_selected: $newconfig")
+                    println("Config - write_languageSelected: $newconfig")
                     return true
                 }
             }
             return false
         }
 
-        fun write(config: ConfigMain){
+        private fun write(config: ConfigMain){
             val context: Context? = (SystemApplication.instance as SystemApplication).context
             if (context != null){
                 val jsonString = Gson().toJson(config)

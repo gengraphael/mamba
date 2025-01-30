@@ -3,16 +3,26 @@ package com.geng.sudoku.helper
 import android.app.Activity
 
 class Manager(private val activity: Activity) {
-    fun main_page(){
-        ManagerMainPage(activity).main_page(this)
+    fun mainPage(){
+        ManagerMainPage(activity).mainPage(this)
     }
 
-    fun settings_page(){
-        ManagerSettings(activity).settings_page(this)
+    fun newGamePage(){
+        ManagerNewGame(activity).newGamePage(this)
     }
 
-    fun noadds_page(){
-        ManagerNoAdds(activity).noadds_page(this)
+    fun settingsPage(){
+        ManagerSettings(activity).settingsPage(this)
     }
+
+    fun noaddsPage(){
+        ManagerNoAdds(activity).noaddsPage(this)
+    }
+
+    fun gamePage(){
+        ManagerGame(activity).gamePage(this)
+    }
+
+
 
 }

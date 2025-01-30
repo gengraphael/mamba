@@ -6,20 +6,26 @@ import com.geng.sudoku.R
 
 class ManagerMainPage(private val activity: Activity){
 
-    fun main_page(manager: Manager){
+    fun mainPage(manager: Manager){
         // main page
         activity.setContentView(R.layout.main_page)
 
         // listener settings button
-        val btn_settings: Button = activity.findViewById(R.id.btn_settings)
-        btn_settings.setOnClickListener {
-            manager.settings_page()
+        val btnSettings: Button = activity.findViewById(R.id.btn_settings)
+        btnSettings.setOnClickListener {
+            manager.settingsPage()
         }
 
         // listener noadds button
-        val btn_noadds: Button = activity.findViewById(R.id.btn_noadds)
-        btn_noadds.setOnClickListener {
-            manager.noadds_page()
+        val btnNoadds: Button = activity.findViewById(R.id.btn_noadds)
+        btnNoadds.setOnClickListener {
+            manager.noaddsPage()
+        }
+
+        // listener newgame button
+        val btnNewGame: Button = activity.findViewById((R.id.btn_new_game))
+        btnNewGame.setOnClickListener{
+            manager.newGamePage()
         }
     }
 }

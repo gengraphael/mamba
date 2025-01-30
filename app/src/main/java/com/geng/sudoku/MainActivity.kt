@@ -34,7 +34,7 @@ class MainActivity : AppCompatActivity() {
 
         //setContentView(R.layout.main_page)
 
-        manager.main_page()
+        manager.mainPage()
 
 
     }
