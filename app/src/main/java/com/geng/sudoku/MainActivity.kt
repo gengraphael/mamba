@@ -17,6 +17,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         (SystemApplication.instance as SystemApplication).context = this
+        (SystemApplication.instance as SystemApplication).density = resources.displayMetrics.density
 
         // Init Everything
         //Initalisation.init_everything(this)

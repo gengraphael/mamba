@@ -8,6 +8,7 @@ import com.geng.sudoku.helper.ConfigMainHelper
 
 class SystemApplication : Application() {
     var context: Context? = null
+    var density: Float? = null
     var config: ConfigMain? =  null
 
     override fun onCreate() {
