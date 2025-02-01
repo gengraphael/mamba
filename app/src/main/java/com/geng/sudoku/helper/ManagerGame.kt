@@ -1,19 +1,20 @@
 package com.geng.sudoku.helper
 
 import android.app.Activity
-import android.view.ViewTreeObserver
-import android.widget.Button
 import android.widget.ImageButton
-import android.widget.RelativeLayout
 import com.geng.sudoku.R
-import com.geng.sudoku.game.Buttons
+import com.geng.sudoku.game.Playfield
+import com.geng.sudoku.game.Sudoku
+import kotlinx.coroutines.*
 
 
 class ManagerGame(private val activity: Activity) {
 
-    val buttons: Buttons = Buttons(activity)
+    val playfield: Playfield = Playfield(activity)
+    val sudoku: Sudoku = Sudoku(playfield)
 
-    fun gamePage(manager: Manager){
+    @OptIn(DelicateCoroutinesApi::class)
+    fun gamePage(manager: Manager, hardness: ManagerNewGame.GAMEHARDNESS){
 
         activity.setContentView(R.layout.game_page)
 
@@ -24,11 +25,18 @@ class ManagerGame(private val activity: Activity) {
         }
 
         // setup Buttons
-        buttons.setupButtons()
+        playfield.setupButtons()
+
+        // setup Game
+        GlobalScope.launch{
+            sudoku.setupGame(hardness)
+        }
+
 
 
 
     }
+
 
 
 }

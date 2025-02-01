@@ -19,8 +19,8 @@ class Manager(private val activity: Activity) {
         ManagerNoAdds(activity).noaddsPage(this)
     }
 
-    fun gamePage(){
-        ManagerGame(activity).gamePage(this)
+    fun gamePage(hardness: ManagerNewGame.GAMEHARDNESS) {
+        ManagerGame(activity).gamePage(this, hardness)
     }
 
 
