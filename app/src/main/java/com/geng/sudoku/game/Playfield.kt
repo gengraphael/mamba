@@ -11,10 +11,18 @@ import android.widget.RelativeLayout
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
 
+enum class  ButtonType(val type:Int){
+    FIELD(1), NUMPAD(2)
+}
+
+
+class PlayfieldAction(val buttonType: ButtonType, val row:Int, val col:Int)
+
 class Playfield (private val activity: Activity) {
 
     private val color_sudokue_field = "#B2B8AA"
     private val color_sudokue_numpad = "#898C71"
+    val color_sudokue_field_highligh_border = "#A8876A"
 
     private var width: Int = 0
     private var height: Int = 0
@@ -34,7 +42,12 @@ class Playfield (private val activity: Activity) {
     private fun getLayout(): RelativeLayout? {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
     }
+
+    private var highlighted: Pair<Int,Int> = Pair(-1,-1)
+
     var buttons: MutableList<MutableList<Button>> = mutableListOf()
+    var numpad: MutableList<MutableList<Button>> = mutableListOf()
+    var actions: MutableList<PlayfieldAction> = mutableListOf()
     var initialized:Boolean = false
 
     fun createSudokuLines(){
@@ -69,52 +82,52 @@ class Playfield (private val activity: Activity) {
 
     fun createButtons(){
         // create buttons
-        var x_gap = 0
-        var y_gap = 0
+        var xGap = 0
+        var yGap = 0
         for (x in 1..9){
-            var buttonsOfLine:MutableList<Button> = mutableListOf()
+            val buttonsOfLine:MutableList<Button> = mutableListOf()
             if (x==4){
-                line_vertical_1[0] = (x_gap + ((x-1)*button_width)) + (block_gap/2)
-                line_vertical_1[2] = (x_gap + ((x-1)*button_width)) + (block_gap/2)
+                line_vertical_1[0] = (xGap + ((x-1)*button_width)) + (block_gap/2)
+                line_vertical_1[2] = (xGap + ((x-1)*button_width)) + (block_gap/2)
             }
             if (x==7){
-                line_vertical_2[0] = (x_gap + ((x-1)*button_width)) + (block_gap/2)
-                line_vertical_2[2] = (x_gap + ((x-1)*button_width)) + (block_gap/2)
+                line_vertical_2[0] = (xGap + ((x-1)*button_width)) + (block_gap/2)
+                line_vertical_2[2] = (xGap + ((x-1)*button_width)) + (block_gap/2)
             }
             if (x in listOf(4,7)){
-                x_gap = x_gap + block_gap
+                xGap += block_gap
             } else {
-                x_gap = x_gap + button_gap
+                xGap += button_gap
             }
             if (x==9){
-                line_horizontal_1[2] = (x_gap + ((x)*button_width))
-                line_horizontal_2[2] = (x_gap + ((x)*button_width))
+                line_horizontal_1[2] = (xGap + ((x)*button_width))
+                line_horizontal_2[2] = (xGap + ((x)*button_width))
             }
-            y_gap = 0
+            yGap = 0
             for (y in 1..9){
                 if (y==4){
-                    line_horizontal_1[1] = (y_gap + ((y-1)*button_height)) + (block_gap/2)
-                    line_horizontal_1[3] = (y_gap + ((y-1)*button_height)) + (block_gap/2)
+                    line_horizontal_1[1] = (yGap + ((y-1)*button_height)) + (block_gap/2)
+                    line_horizontal_1[3] = (yGap + ((y-1)*button_height)) + (block_gap/2)
                 }
                 if (y==7){
-                    line_horizontal_2[1] = (y_gap + ((y-1)*button_height)) + (block_gap/2)
-                    line_horizontal_2[3] = (y_gap + ((y-1)*button_height)) + (block_gap/2)
+                    line_horizontal_2[1] = (yGap + ((y-1)*button_height)) + (block_gap/2)
+                    line_horizontal_2[3] = (yGap + ((y-1)*button_height)) + (block_gap/2)
                 }
 
                 if (y in listOf(4,7)){
-                    y_gap = y_gap + block_gap
+                    yGap += block_gap
                 } else {
-                    y_gap = y_gap + button_gap
+                    yGap += button_gap
                 }
 
                 if (y==9){
-                    line_vertical_1[3] = (y_gap + ((y)*button_height))
-                    line_vertical_2[3] = (y_gap + ((y)*button_height))
-                    max_y_sudoku_buttons = (y_gap + ((y)*button_height))
+                    line_vertical_1[3] = (yGap + ((y)*button_height))
+                    line_vertical_2[3] = (yGap + ((y)*button_height))
+                    max_y_sudoku_buttons = (yGap + ((y)*button_height))
                 }
-                val x_position = x_gap + ((x-1)*button_width)
-                val y_position = y_gap + ((y-1)*button_height)
-                var button = this.createButton(x_position,y_position, button_width, button_height , "", color_sudokue_field)
+                val xPosition = xGap + ((x-1)*button_width)
+                val yPosition = yGap + ((y-1)*button_height)
+                val button = this.createButton(xPosition,yPosition, button_width, button_height , "", color_sudokue_field, ButtonType.FIELD, x-1, y-1)
                 buttonsOfLine.add(button)
             }
             buttons.add(buttonsOfLine)
@@ -127,12 +140,15 @@ class Playfield (private val activity: Activity) {
         val numpad_button_height = ((height-start_y)/3)
         val start_x = (width / 2) - ((numpad_button_width*3)/2)
         for (x in 1..3){
+            val buttonsOfLine:MutableList<Button> = mutableListOf()
             for (y in 1..3){
                 val x_position = start_x + ((x-1)*numpad_button_width)
                 val y_position = start_y + ((y-1)*numpad_button_height)
                 val text = (x+((y-1)*3)).toString()
-                this.createButton(x_position,y_position, numpad_button_width, numpad_button_height, text, color_sudokue_numpad)
+                val button = this.createButton(x_position,y_position, numpad_button_width, numpad_button_height, text, color_sudokue_numpad ,ButtonType.NUMPAD, x-1, y-1)
+                buttonsOfLine.add(button)
             }
+            numpad.add(buttonsOfLine)
         }
     }
 
@@ -152,7 +168,7 @@ class Playfield (private val activity: Activity) {
                     width = (layout.width ).toInt()
 
                     // remaining size for buttons
-                    var remaining = width - button_gap_total
+                    val remaining = width - button_gap_total
                     button_width = (remaining / 9).toInt()
                     button_height = button_width
 
@@ -166,11 +182,21 @@ class Playfield (private val activity: Activity) {
         })
     }
 
-    fun createButton(x: Int, y:Int, width:Int, height:Int, value:String, backgroundColor:String): Button {
+    private fun createButton(
+        x: Int,
+        y: Int,
+        width: Int,
+        height: Int,
+        value: String,
+        backgroundColor: String,
+        buttonType: ButtonType,
+        row: Int,
+        col: Int
+    ): Button {
         val buttonBackground = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(Color.parseColor(backgroundColor))
-            setStroke(2, Color.BLACK)
+            setStroke(3, Color.BLACK)
             cornerRadius = 0f
         }
 
@@ -187,7 +213,7 @@ class Playfield (private val activity: Activity) {
             }
         }
         button.setTextColor(Color.parseColor("#000000"))
-        button.setTextSize(34f) // todo dynamic
+        button.textSize = 34f // todo dynamic
 
 
         val params = RelativeLayout.LayoutParams(width, height).apply {
@@ -195,13 +221,48 @@ class Playfield (private val activity: Activity) {
             topMargin = y  // y position
         }
 
+        button.setOnClickListener {
+            actions.add(PlayfieldAction(buttonType, row, col))
+            if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
+        }
+
         this.getLayout()?.addView(button, params)
         return button
     }
 
+    fun highlightButton(button: Button, row:Int, col:Int){
+        // check if other field is highlighted and remove highlight firs
+        val (hrow, hcol) = highlighted
+        if (hrow!=-1 && hcol!=-1){
+            val hButton = buttons[hrow][hcol]
+            val hBorderStroke = 3
+            val hCurrentBackground = hButton.background as GradientDrawable
+            hCurrentBackground.setStroke(hBorderStroke, Color.BLACK)
+            highlighted = Pair(-1,-1)
 
+            // a already highlighted field is clicked
+            if (hrow==row && hcol==col){
+                return
+            }
+        }
+
+        val borderStroke = 8
+        val currentBackground = button.background as GradientDrawable
+        currentBackground.setStroke(borderStroke, Color.RED)
+        highlighted = Pair(row,col)
+
+    }
 
     fun setupButtons(){
         this.setDimensionsAndGaps()
+    }
+
+    fun setNumber2HighlightedButton(value: String) {
+        val (hrow, hcol) = highlighted
+        if (hrow!=-1 && hcol!=-1){
+            val hButton = buttons[hrow][hcol]
+            hButton.text = value
+            highlightButton(hButton, hrow, hcol)
+        }
     }
 }

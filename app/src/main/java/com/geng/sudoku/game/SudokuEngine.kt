@@ -24,13 +24,13 @@ class SudokuEngine(private val playfield: Playfield) {
         sudoku_field[7][7]=8
         sudoku_field[8][8]=9
 
-        this.sudoku_files_2_buttons()
+        this.sudoku_fields_2_buttons()
 
         return true
     }
 
     @SuppressLint("SetTextI18n")
-    fun sudoku_files_2_buttons(){
+    fun sudoku_fields_2_buttons(){
         for (x in 0..8){
             for (y in 0..8){
                 val value = sudoku_field[x][y]

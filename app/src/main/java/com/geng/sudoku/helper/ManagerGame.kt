@@ -22,6 +22,7 @@ class ManagerGame(private val activity: Activity) {
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
         btn_back.setOnClickListener {
             manager.mainPage()
+            sudoku.saveAndStop()
         }
 
         // setup Buttons

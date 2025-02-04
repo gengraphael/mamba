@@ -10,6 +10,7 @@ class SystemApplication : Application() {
     var context: Context? = null
     var density: Float? = null
     var config: ConfigMain? =  null
+    var verbose: Boolean = true
 
     override fun onCreate() {
         super.onCreate()

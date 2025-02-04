@@ -1,9 +1,14 @@
 package com.geng.sudoku.game
 
+import com.geng.sudoku.SystemApplication
 import com.geng.sudoku.helper.ManagerNewGame
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 class Sudoku(private val playfield: Playfield) {
     val engine: SudokuEngine = SudokuEngine(playfield)
+    var running: Boolean = true
 
     fun waitPlayfieldReady() {
         //todo abbruchkriterium
@@ -12,6 +17,7 @@ class Sudoku(private val playfield: Playfield) {
         }
     }
 
+    @OptIn(DelicateCoroutinesApi::class)
     fun setupGame(hardness: ManagerNewGame.GAMEHARDNESS) {
         // wait until playfield intialized
         this.waitPlayfieldReady()
@@ -24,12 +30,54 @@ class Sudoku(private val playfield: Playfield) {
         } else {
             // new game
             engine.newGame(hardness)
+        }
 
+        // listen to button actions
+        GlobalScope.launch {
+            listenButtons()
+        }
+    }
+
+    private fun listenButtons(){
+        var listState = 0
+        while (running) {
+            Thread.sleep(250)
+            var newState = playfield.actions.size
+            if (listState != newState){
+                if ((SystemApplication.instance as SystemApplication).verbose) println("action.list.change: ${playfield.actions} ")
+                val oldstate = listState
+                listState = newState
+                val actions = playfield.actions.subList(oldstate, newState)
+                for (action:PlayfieldAction in actions){
+                    val row = action.row
+                    val col = action.col
+                    if (action.buttonType == ButtonType.NUMPAD){
+                        var button = playfield.numpad[row][col]
+                        val value = button.text.toString()
+                        playfield.setNumber2HighlightedButton(value)
+                    }
+
+                    if (action.buttonType == ButtonType.FIELD){
+                        var button = playfield.buttons[row][col]
+                        val buttonText = button.text.toString()
+
+                        if (buttonText == ""){
+                            playfield.highlightButton(button, row, col)
+                        } else {
+                            button.text = ""
+                        }
+                    }
+                }
+            }
         }
     }
 
     private fun checkContinue(): Boolean {
         //todo
         return false
+    }
+
+    fun saveAndStop() {
+        running = false
     }
 }
