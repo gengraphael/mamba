@@ -5,6 +5,8 @@ import android.app.Activity
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableString
+import android.text.style.StyleSpan
 import android.view.ViewTreeObserver
 import android.widget.Button
 import android.widget.RelativeLayout
@@ -201,7 +203,7 @@ class Playfield (private val activity: Activity) {
         }
 
         val button = Button(activity).apply {
-            setTypeface(null, Typeface.BOLD)
+            //setTypeface(null, Typeface.BOLD)
             setPadding(0, 0, 0, 0)
             background = buttonBackground
             text = value
@@ -228,6 +230,17 @@ class Playfield (private val activity: Activity) {
 
         this.getLayout()?.addView(button, params)
         return button
+    }
+
+    fun makeButtonStatic(button: Button,text:String){
+        // remove on click listener
+        button.setOnClickListener(null)
+        button.textSize = 34f
+
+        val spannableString = SpannableString(text)
+        spannableString.setSpan(StyleSpan(Typeface.BOLD), 0, text.length, 0)
+        spannableString.setSpan(StyleSpan(Typeface.ITALIC), 0, text.length, 0)
+        button.text = spannableString
     }
 
     fun highlightButton(button: Button, row:Int, col:Int){
@@ -257,12 +270,14 @@ class Playfield (private val activity: Activity) {
         this.setDimensionsAndGaps()
     }
 
-    fun setNumber2HighlightedButton(value: String) {
+    fun setNumber2HighlightedButton(value: String): Boolean {
         val (hrow, hcol) = highlighted
         if (hrow!=-1 && hcol!=-1){
             val hButton = buttons[hrow][hcol]
             hButton.text = value
             highlightButton(hButton, hrow, hcol)
+            return true
         }
+        return false
     }
 }

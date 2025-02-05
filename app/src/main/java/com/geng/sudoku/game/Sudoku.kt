@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 
 class Sudoku(private val playfield: Playfield) {
     val engine: SudokuEngine = SudokuEngine(playfield)
+    val saver: SudokuSaver = SudokuSaver(playfield, engine)
     var running: Boolean = true
 
     fun waitPlayfieldReady() {
@@ -23,10 +24,11 @@ class Sudoku(private val playfield: Playfield) {
         this.waitPlayfieldReady()
 
         // todo
-        val continue_game: Boolean = this.checkContinue()
+        val continueGame: Boolean = this.isContinue()
 
-        if (continue_game) {
-            // todo
+        if (continueGame) {
+            // continue with previous game
+            saver.restore(checkOnly=false)
         } else {
             // new game
             engine.newGame(hardness)
@@ -54,7 +56,13 @@ class Sudoku(private val playfield: Playfield) {
                     if (action.buttonType == ButtonType.NUMPAD){
                         var button = playfield.numpad[row][col]
                         val value = button.text.toString()
-                        playfield.setNumber2HighlightedButton(value)
+                        val changed = playfield.setNumber2HighlightedButton(value)
+
+                        // update the value in the engine
+                        if (changed){
+                            engine.updateSudoku(value.toInt(), row, col)
+                        }
+                        //engine todo
                     }
 
                     if (action.buttonType == ButtonType.FIELD){
@@ -68,13 +76,13 @@ class Sudoku(private val playfield: Playfield) {
                         }
                     }
                 }
+                saver.save()
             }
         }
     }
 
-    private fun checkContinue(): Boolean {
-        //todo
-        return false
+    private fun isContinue(): Boolean {
+        return saver.restore(checkOnly=true)
     }
 
     fun saveAndStop() {
