@@ -32,12 +32,5 @@ class ManagerGame(private val activity: Activity) {
         GlobalScope.launch{
             sudoku.setupGame(hardness)
         }
-
-
-
-
     }
-
-
-
 }

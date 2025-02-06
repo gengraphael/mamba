@@ -13,12 +13,12 @@ import android.widget.RelativeLayout
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
 
-enum class  ButtonType(val type:Int){
-    FIELD(1), NUMPAD(2)
+enum class  ButtonType{
+    FIELD, NUMPAD
 }
 
 
-class PlayfieldAction(val buttonType: ButtonType, val row:Int, val col:Int)
+class PlayfieldAction(val buttonType: String, val row:Int, val col:Int)
 
 class Playfield (private val activity: Activity) {
 
@@ -45,8 +45,7 @@ class Playfield (private val activity: Activity) {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
     }
 
-    private var highlighted: Pair<Int,Int> = Pair(-1,-1)
-
+    var highlighted: Pair<Int,Int> = Pair(-1,-1)
     var buttons: MutableList<MutableList<Button>> = mutableListOf()
     var numpad: MutableList<MutableList<Button>> = mutableListOf()
     var actions: MutableList<PlayfieldAction> = mutableListOf()
@@ -203,7 +202,7 @@ class Playfield (private val activity: Activity) {
         }
 
         val button = Button(activity).apply {
-            //setTypeface(null, Typeface.BOLD)
+            setTypeface(null, Typeface.BOLD)
             setPadding(0, 0, 0, 0)
             background = buttonBackground
             text = value
@@ -224,7 +223,7 @@ class Playfield (private val activity: Activity) {
         }
 
         button.setOnClickListener {
-            actions.add(PlayfieldAction(buttonType, row, col))
+            actions.add(PlayfieldAction(buttonType.toString(), row, col))
             if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
         }
 
@@ -232,15 +231,15 @@ class Playfield (private val activity: Activity) {
         return button
     }
 
-    fun makeButtonStatic(button: Button,text:String){
+    fun makeButtonStatic(button: Button, text:String){
         // remove on click listener
         button.setOnClickListener(null)
         button.textSize = 34f
-
         val spannableString = SpannableString(text)
         spannableString.setSpan(StyleSpan(Typeface.BOLD), 0, text.length, 0)
         spannableString.setSpan(StyleSpan(Typeface.ITALIC), 0, text.length, 0)
         button.text = spannableString
+        button.setTextColor(Color.BLUE)
     }
 
     fun highlightButton(button: Button, row:Int, col:Int){

@@ -53,19 +53,20 @@ class Sudoku(private val playfield: Playfield) {
                 for (action:PlayfieldAction in actions){
                     val row = action.row
                     val col = action.col
-                    if (action.buttonType == ButtonType.NUMPAD){
+                    if (action.buttonType == ButtonType.NUMPAD.toString()){
+                        val (hrow, hcol) = playfield.highlighted
                         var button = playfield.numpad[row][col]
                         val value = button.text.toString()
                         val changed = playfield.setNumber2HighlightedButton(value)
 
                         // update the value in the engine
                         if (changed){
-                            engine.updateSudoku(value.toInt(), row, col)
+                            engine.updateSudoku(value.toInt(), hrow, hcol)
                         }
                         //engine todo
                     }
 
-                    if (action.buttonType == ButtonType.FIELD){
+                    if (action.buttonType == ButtonType.FIELD.toString()){
                         var button = playfield.buttons[row][col]
                         val buttonText = button.text.toString()
 

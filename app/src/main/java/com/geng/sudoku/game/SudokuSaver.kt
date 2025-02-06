@@ -1,11 +1,9 @@
 package com.geng.sudoku.game
 
 import android.content.Context
-import android.widget.Button
 import com.geng.sudoku.SystemApplication
-import com.geng.sudoku.helper.ConfigMain
-import com.geng.sudoku.helper.file_name_config
 import com.google.gson.Gson
+import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileWriter
@@ -97,13 +95,66 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
     }
 
     fun restore(checkOnly: Boolean): Boolean {
-        val saveFileContent = read()
+        val saveFileContent: String = read()
 
         if (checkOnly){
             if (saveFileContent == "{}"){
                 return false
             }
             return true
+        }
+
+        // json back to map
+        val jsonObject = JSONObject(saveFileContent)
+        val sudokuStateMap = mutableMapOf<String, Any>()
+        jsonObject.keys().forEach { key ->
+            sudokuStateMap[key] = jsonObject.get(key)
+        }
+
+        //hardeness
+        engine.hardness_level = sudokuStateMap[key_hardeness].toString()
+
+        //iterate map and revert previous game state
+        for ((key,value) in sudokuStateMap) {
+
+            // start fields
+            if (key.startsWith(key_start)){
+                val parts = key.split("#")
+                val x = parts[1].toInt()
+                val y = parts[2].toInt()
+                engine.sudoku_start[x][y]=value as Int
+            }
+
+            // start fields
+            if (key.startsWith(key_field)){
+                val parts = key.split("#")
+                val x = parts[1].toInt()
+                val y = parts[2].toInt()
+                engine.sudoku_field[x][y]=value as Int
+            }
+        }
+
+        //engine.sudoku_fields_2_buttons(engine.sudoku_field, false)
+        engine.sudoku_fields_2_buttons(engine.sudoku_start, true)
+
+        // after the start field because they will recreate the last state
+        var numberActions = 0
+        for ((key,value) in sudokuStateMap) {
+            if (key.startsWith(key_action)){
+                numberActions+=1
+            }
+        }
+        val waitBetweenAction = (2000 / numberActions).toLong()
+        for ((key,value) in sudokuStateMap) {
+            // actions
+            if (key.startsWith(key_action)){
+                val parts = value.toString().split("#")
+                val action = parts[0]
+                val row = parts[1].toInt()
+                val col = parts[2].toInt()
+                playfield.actions.add(PlayfieldAction(action, row, col))
+                //Thread.sleep(waitBetweenAction)
+            }
         }
         return true
     }
