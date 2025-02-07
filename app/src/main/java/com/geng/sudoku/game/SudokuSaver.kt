@@ -57,6 +57,17 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
 
         // write file
         // sudokuStateMap = emptyMap<String, Any>().toMutableMap()
+        write(sudokuStateMap)
+        (SystemApplication.instance as SystemApplication).continueGame = true
+    }
+
+    fun clear() {
+        val sudokuStateMap = emptyMap<String, Any>().toMutableMap()
+        write(sudokuStateMap)
+        (SystemApplication.instance as SystemApplication).continueGame = false
+    }
+
+    fun write(sudokuStateMap: MutableMap<String, Any>) {
         val context: Context? = (SystemApplication.instance as SystemApplication).context
         if (context != null) {
             val jsonString = Gson().toJson(sudokuStateMap)
@@ -70,7 +81,6 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
                 e.printStackTrace()
                 println("Fehler beim Schreiben des Savefile: ${e.message}")
             }
-
         }
     }
 
@@ -158,4 +168,6 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
         }
         return true
     }
+
+
 }

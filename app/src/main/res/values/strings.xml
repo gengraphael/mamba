@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Sudoku</string>
     <string name="btn_main_page_newgame">NEW GAME</string>
+    <string name="btn_main_page_continue">CONTINUE</string>
     <string name="btn_main_page_settings">SETTINGS</string>
     <string name="btn_main_page_noadds">NO ADDS</string>
 

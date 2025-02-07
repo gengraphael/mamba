@@ -11,6 +11,7 @@ class SystemApplication : Application() {
     var density: Float? = null
     var config: ConfigMain? =  null
     var verbose: Boolean = true
+    var continueGame: Boolean = false
 
     override fun onCreate() {
         super.onCreate()

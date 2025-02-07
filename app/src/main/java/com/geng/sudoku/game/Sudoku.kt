@@ -19,25 +19,24 @@ class Sudoku(private val playfield: Playfield) {
     }
 
     @OptIn(DelicateCoroutinesApi::class)
-    fun setupGame(hardness: ManagerNewGame.GAMEHARDNESS) {
-        // wait until playfield intialized
-        this.waitPlayfieldReady()
-
-        // todo
-        val continueGame: Boolean = this.isContinue()
-
-        if (continueGame) {
-            // continue with previous game
-            saver.restore(checkOnly=false)
-        } else {
-            // new game
-            engine.newGame(hardness)
-        }
-
+    fun general(){
         // listen to button actions
         GlobalScope.launch {
             listenButtons()
         }
+    }
+
+    fun continueGame() {
+        this.waitPlayfieldReady()
+        saver.restore(checkOnly=false)
+        general()
+    }
+
+    fun setupGame(hardness: ManagerNewGame.GAMEHARDNESS) {
+        saver.clear()
+        this.waitPlayfieldReady()
+        engine.newGame(hardness)
+        general()
     }
 
     private fun listenButtons(){
@@ -76,17 +75,21 @@ class Sudoku(private val playfield: Playfield) {
                             button.text = ""
                         }
                     }
+
+                    if (action.buttonType == ButtonType.REVERT.toString()){
+                        val lastAction = playfield.actions[playfield.actions.size - 2]
+                        if(lastAction.buttonType == )
+                    }
                 }
                 saver.save()
             }
         }
     }
 
-    private fun isContinue(): Boolean {
-        return saver.restore(checkOnly=true)
-    }
 
     fun saveAndStop() {
         running = false
     }
+
+
 }

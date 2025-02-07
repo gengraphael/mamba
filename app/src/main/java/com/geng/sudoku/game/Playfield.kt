@@ -4,17 +4,20 @@ import EasyLineView
 import android.app.Activity
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.SpannableString
 import android.text.style.StyleSpan
+import android.view.Gravity
 import android.view.ViewTreeObserver
 import android.widget.Button
 import android.widget.RelativeLayout
+import androidx.core.content.ContextCompat
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
 
 enum class  ButtonType{
-    FIELD, NUMPAD
+    FIELD, NUMPAD, REVERT
 }
 
 
@@ -48,6 +51,7 @@ class Playfield (private val activity: Activity) {
     var highlighted: Pair<Int,Int> = Pair(-1,-1)
     var buttons: MutableList<MutableList<Button>> = mutableListOf()
     var numpad: MutableList<MutableList<Button>> = mutableListOf()
+    var revert: Button? = null
     var actions: MutableList<PlayfieldAction> = mutableListOf()
     var initialized:Boolean = false
 
@@ -135,22 +139,51 @@ class Playfield (private val activity: Activity) {
         }
     }
 
+
     fun createNumpad(){
         val start_y = max_y_sudoku_buttons + 40 //todo dynamically
         val numpad_button_width = ((height-start_y)/3) //todo max value
         val numpad_button_height = ((height-start_y)/3)
+        val gap = (numpad_button_width/20).toInt()
         val start_x = (width / 2) - ((numpad_button_width*3)/2)
         for (x in 1..3){
             val buttonsOfLine:MutableList<Button> = mutableListOf()
             for (y in 1..3){
-                val x_position = start_x + ((x-1)*numpad_button_width)
-                val y_position = start_y + ((y-1)*numpad_button_height)
+                val x_position = start_x + ((x-1)*numpad_button_width) + gap
+                val y_position = start_y + ((y-1)*numpad_button_height) + gap
+                val gapped_numpad_button_width = numpad_button_width - (gap*2)
+                val gapped_numpad_button_height = numpad_button_height - (gap*2)
+
+                if (y==1 && x==1){
+                    val end_x = x_position
+                    createRevert(y_position, 0, end_x, gapped_numpad_button_height )
+                }
+
                 val text = (x+((y-1)*3)).toString()
-                val button = this.createButton(x_position,y_position, numpad_button_width, numpad_button_height, text, color_sudokue_numpad ,ButtonType.NUMPAD, x-1, y-1)
+                val button = this.createButton(x_position,y_position, gapped_numpad_button_width, gapped_numpad_button_height, text, color_sudokue_numpad ,ButtonType.NUMPAD, x-1, y-1, 10f)
                 buttonsOfLine.add(button)
             }
             numpad.add(buttonsOfLine)
         }
+
+
+    }
+
+    fun createRevert(start_y: Int, start_x: Int, end_x: Int, height: Int) {
+        val width = end_x-start_x
+        val button_width = ((width)*0.8f).toInt()
+        val button_height = height
+        val x_position = 0 //((width-button_width)/2).toInt()
+        val y_position = start_y
+        val revertButton = this.createButton(x_position,y_position, button_width, button_height, "", color_sudokue_numpad ,ButtonType.REVERT, 0, 0, 10f)
+
+        val drawable: Drawable? = ContextCompat.getDrawable(activity, R.drawable.revert)
+        drawable?.setBounds(0, 0, button_width, button_height)
+        revertButton.setCompoundDrawables(drawable, null, null, null)
+        revertButton.compoundDrawablePadding = 0
+        revertButton.setPadding(0, 0, 0, 0)
+        revertButton.gravity = Gravity.CENTER
+        revert = revertButton
     }
 
 
@@ -192,13 +225,14 @@ class Playfield (private val activity: Activity) {
         backgroundColor: String,
         buttonType: ButtonType,
         row: Int,
-        col: Int
+        col: Int,
+        radius: Float=0f
     ): Button {
         val buttonBackground = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(Color.parseColor(backgroundColor))
             setStroke(3, Color.BLACK)
-            cornerRadius = 0f
+            cornerRadius = radius
         }
 
         val button = Button(activity).apply {
@@ -223,8 +257,10 @@ class Playfield (private val activity: Activity) {
         }
 
         button.setOnClickListener {
-            actions.add(PlayfieldAction(buttonType.toString(), row, col))
-            if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
+            if((buttonType.compareTo(ButtonType.NUMPAD)==0 && isHighlighted())||buttonType.compareTo(ButtonType.FIELD)==0 ){
+                actions.add(PlayfieldAction(buttonType.toString(), row, col))
+                if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
+            }
         }
 
         this.getLayout()?.addView(button, params)
@@ -242,27 +278,91 @@ class Playfield (private val activity: Activity) {
         button.setTextColor(Color.BLUE)
     }
 
+    fun crossColor(row:Int, col:Int, plus:Boolean){
+        val groups = mapOf("1" to listOf(0, 1, 2), "2" to listOf(3, 4, 5), "3" to listOf(6, 7, 8))
+        var xgroup = listOf<Int>()
+        var ygroup = listOf<Int>()
+
+        groups.forEach { key, range ->
+            if (row in range){
+                xgroup = range
+            }
+            if (col in range){
+                ygroup = range
+            }
+        }
+
+        val colorPlus = Color.RED
+        val colorRegular = color_sudokue_field
+
+        val selectedCenterSettings = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(Color.LTGRAY)
+            setStroke(8, Color.RED)
+        }
+
+        val selectedOtherSettings = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(Color.LTGRAY)
+            setStroke(3, Color.BLACK)
+        }
+
+        val notSelectedSettings = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(Color.parseColor(colorRegular))
+            setStroke(2, Color.BLACK)
+            //cornerRadius = 8f // Corner radius
+        }
+
+        var center = notSelectedSettings
+        var other = notSelectedSettings
+        if (plus) {
+            center = selectedCenterSettings
+            other = selectedOtherSettings
+        }
+
+        // selected Field
+        buttons[row][col].background = center
+
+        // vertical Fields
+        for (y in 0..8){
+            if (y != col){
+                buttons[row][y].background = other
+            }
+        }
+
+        // horizontal Fields
+        for (x in 0..8){
+            if (x != row){
+                buttons[x][col].background = other
+            }
+        }
+
+        // other 3x3
+        for (x in xgroup){
+            for (y in ygroup){
+                if (x != row && y != col){
+                    buttons[x][y].background = other
+                }
+            }
+        }
+
+    }
+
     fun highlightButton(button: Button, row:Int, col:Int){
-        // check if other field is highlighted and remove highlight firs
+        // check if other field is highlighted and remove highlight first
         val (hrow, hcol) = highlighted
         if (hrow!=-1 && hcol!=-1){
-            val hButton = buttons[hrow][hcol]
-            val hBorderStroke = 3
-            val hCurrentBackground = hButton.background as GradientDrawable
-            hCurrentBackground.setStroke(hBorderStroke, Color.BLACK)
             highlighted = Pair(-1,-1)
+            crossColor(hrow, hcol,false)
 
             // a already highlighted field is clicked
             if (hrow==row && hcol==col){
                 return
             }
         }
-
-        val borderStroke = 8
-        val currentBackground = button.background as GradientDrawable
-        currentBackground.setStroke(borderStroke, Color.RED)
         highlighted = Pair(row,col)
-
+        crossColor(row, col, true)
     }
 
     fun setupButtons(){
@@ -279,4 +379,14 @@ class Playfield (private val activity: Activity) {
         }
         return false
     }
+
+    fun isHighlighted(): Boolean {
+        val (hrow, hcol) = highlighted
+        if (hrow!=-1 && hcol!=-1){
+            return true
+        }
+        return false
+    }
+
+
 }

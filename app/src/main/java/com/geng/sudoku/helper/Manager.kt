@@ -23,6 +23,10 @@ class Manager(private val activity: Activity) {
         ManagerGame(activity).gamePage(this, hardness)
     }
 
+    fun gamePageContinue() {
+        ManagerGame(activity).gamePageContinue(this)
+    }
+
 
 
 }

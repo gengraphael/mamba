@@ -9,4 +9,5 @@
     <color name="white">#FFFFFFFF</color>
     <color name="toggle_green">#898C71</color>
     <color name="toogle_default">#A8876A</color>
+    <color name="text_blue">#A8876A</color>
 </resources>

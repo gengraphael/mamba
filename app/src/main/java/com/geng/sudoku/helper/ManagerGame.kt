@@ -13,9 +13,7 @@ class ManagerGame(private val activity: Activity) {
     val playfield: Playfield = Playfield(activity)
     val sudoku: Sudoku = Sudoku(playfield)
 
-    @OptIn(DelicateCoroutinesApi::class)
-    fun gamePage(manager: Manager, hardness: ManagerNewGame.GAMEHARDNESS){
-
+    fun general(manager: Manager) {
         activity.setContentView(R.layout.game_page)
 
         // listener back button
@@ -27,10 +25,25 @@ class ManagerGame(private val activity: Activity) {
 
         // setup Buttons
         playfield.setupButtons()
+    }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    fun gamePage(manager: Manager, hardness: ManagerNewGame.GAMEHARDNESS){
+        general(manager)
 
         // setup Game
         GlobalScope.launch{
             sudoku.setupGame(hardness)
+        }
+    }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    fun gamePageContinue(manager: Manager){
+        general(manager)
+
+        // continue Game
+        GlobalScope.launch{
+            sudoku.continueGame()
         }
     }
 }

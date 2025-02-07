@@ -1,8 +1,13 @@
 package com.geng.sudoku.helper
 
 import android.app.Activity
+import android.graphics.Color
 import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.Space
 import com.geng.sudoku.R
+import com.geng.sudoku.SystemApplication
+import com.geng.sudoku.helper.ManagerNewGame.GAMEHARDNESS
 
 class ManagerMainPage(private val activity: Activity){
 
@@ -27,5 +32,22 @@ class ManagerMainPage(private val activity: Activity){
         btnNewGame.setOnClickListener{
             manager.newGamePage()
         }
+
+        // listener continue
+        val btnContinueGame: Button = activity.findViewById((R.id.btn_continue))
+        btnContinueGame.setOnClickListener{
+            manager.gamePageContinue()
+        }
+        if((SystemApplication.instance as SystemApplication).continueGame == false){
+            //btnContinueGame.isEnabled = false
+            //btnContinueGame.alpha = 0.4f
+            //btnContinueGame.setBackgroundColor(Color.WHITE)
+
+            val layout: LinearLayout = activity.findViewById(R.id.button_container)
+            val spacer: Space = activity.findViewById(R.id.spacer_continue)
+            layout.removeView(spacer)
+            layout.removeView(btnContinueGame)
+        }
+
     }
 }
