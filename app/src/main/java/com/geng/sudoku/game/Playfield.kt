@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
 
-enum class  ButtonType{
+enum class ButtonType{
     FIELD, NUMPAD, REVERT
 }
 
@@ -257,7 +257,22 @@ class Playfield (private val activity: Activity) {
         }
 
         button.setOnClickListener {
-            if((buttonType.compareTo(ButtonType.NUMPAD)==0 && isHighlighted())||buttonType.compareTo(ButtonType.FIELD)==0 ){
+            if((buttonType.compareTo(ButtonType.NUMPAD)==0 && isHighlighted()) ){
+                actions.add(PlayfieldAction(buttonType.toString(), row, col))
+                if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
+            }
+
+            if(buttonType.compareTo(ButtonType.FIELD)==0 && button.text == ""){
+                actions.add(PlayfieldAction(buttonType.toString(), row, col))
+                if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
+            }
+
+            if(buttonType.compareTo(ButtonType.FIELD)==0 && button.text != ""){
+                actions.add(PlayfieldAction(buttonType.toString(), row, col))
+                if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
+            }
+
+            if(buttonType.compareTo(ButtonType.REVERT)==0){
                 actions.add(PlayfieldAction(buttonType.toString(), row, col))
                 if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
             }
@@ -265,6 +280,18 @@ class Playfield (private val activity: Activity) {
 
         this.getLayout()?.addView(button, params)
         return button
+    }
+
+    fun getRowOfNumber(number:Int): Int {
+        return if (number in listOf(1,4,7)) 0
+        else if (number in listOf(2,5,8)) 1
+        else 2
+    }
+
+    fun getColOfNumber(number:Int): Int {
+        return if (number in listOf(1,2,3)) 0
+        else if (number in listOf(4,5,6)) 1
+        else 2
     }
 
     fun makeButtonStatic(button: Button, text:String){

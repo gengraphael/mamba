@@ -4,7 +4,10 @@ import android.annotation.SuppressLint
 import android.widget.Button
 import com.geng.sudoku.helper.ManagerNewGame
 
+class SudokuLogEntry(val valueOld: Int, val valueNew: Int, val x:Int, val y:Int)
+
 class SudokuEngine(private val playfield: Playfield) {
+    var sudoku_log: MutableList<SudokuLogEntry> = mutableListOf()
     var sudoku_field: MutableList<MutableList<Int>> = mutableListOf()
     var sudoku_start: MutableList<MutableList<Int>> = mutableListOf()
     var hardness_level: String = ManagerNewGame.GAMEHARDNESS.L1.toString()
@@ -67,6 +70,11 @@ class SudokuEngine(private val playfield: Playfield) {
     }
 
     fun updateSudoku(value: Int, x: Int, y: Int) {
+        if(value!=0){
+            sudoku_log.add(SudokuLogEntry(valueNew=value, valueOld=0, x=x, y=y))
+        } else {
+            sudoku_log.add(SudokuLogEntry(valueNew=value, valueOld=sudoku_field[x][y], x=x, y=y))
+        }
         sudoku_field[x][y]=value
     }
 }

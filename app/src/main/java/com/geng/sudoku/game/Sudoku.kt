@@ -5,6 +5,7 @@ import com.geng.sudoku.helper.ManagerNewGame
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import kotlin.math.log
 
 class Sudoku(private val playfield: Playfield) {
     val engine: SudokuEngine = SudokuEngine(playfield)
@@ -42,7 +43,7 @@ class Sudoku(private val playfield: Playfield) {
     private fun listenButtons(){
         var listState = 0
         while (running) {
-            Thread.sleep(250)
+            Thread.sleep(100)
             var newState = playfield.actions.size
             if (listState != newState){
                 if ((SystemApplication.instance as SystemApplication).verbose) println("action.list.change: ${playfield.actions} ")
@@ -63,6 +64,7 @@ class Sudoku(private val playfield: Playfield) {
                             engine.updateSudoku(value.toInt(), hrow, hcol)
                         }
                         //engine todo
+
                     }
 
                     if (action.buttonType == ButtonType.FIELD.toString()){
@@ -73,12 +75,18 @@ class Sudoku(private val playfield: Playfield) {
                             playfield.highlightButton(button, row, col)
                         } else {
                             button.text = ""
+                            engine.updateSudoku(0, row, col)
                         }
                     }
 
                     if (action.buttonType == ButtonType.REVERT.toString()){
-                        val lastAction = playfield.actions[playfield.actions.size - 2]
-                        if(lastAction.buttonType == )
+                        if (engine.sudoku_log.size >= 1 ){
+                            val logEntry = engine.sudoku_log.last()
+                            engine.updateSudoku(logEntry.valueOld, logEntry.x, logEntry.y)
+                            var button = playfield.buttons[logEntry.x][ logEntry.y]
+                            button.text =  if(logEntry.valueOld==0) "" else logEntry.valueOld.toString()
+                            engine.sudoku_log = engine.sudoku_log.dropLast(2).toMutableList()
+                        }
                     }
                 }
                 saver.save()
