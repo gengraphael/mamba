@@ -88,6 +88,11 @@ class Sudoku(private val playfield: Playfield) {
                             engine.sudoku_log = engine.sudoku_log.dropLast(2).toMutableList()
                         }
                     }
+
+                    if (action.buttonType == ButtonType.WIZARD.toString()){
+                        println("to be implemented")
+                        //TODO
+                    }
                 }
                 saver.save()
             }

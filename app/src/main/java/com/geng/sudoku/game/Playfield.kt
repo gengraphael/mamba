@@ -17,7 +17,11 @@ import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
 
 enum class ButtonType{
-    FIELD, NUMPAD, REVERT
+    FIELD, NUMPAD, REVERT, WIZARD
+}
+
+enum class AdditionalButtonType{
+    REVERT, WIZARD
 }
 
 
@@ -25,7 +29,6 @@ class PlayfieldAction(val buttonType: String, val row:Int, val col:Int)
 
 class Playfield (private val activity: Activity) {
 
-    private val color_sudokue_field = "#B2B8AA"
     private val color_sudokue_numpad = "#898C71"
     val color_sudokue_field_highligh_border = "#A8876A"
 
@@ -51,7 +54,8 @@ class Playfield (private val activity: Activity) {
     var highlighted: Pair<Int,Int> = Pair(-1,-1)
     var buttons: MutableList<MutableList<Button>> = mutableListOf()
     var numpad: MutableList<MutableList<Button>> = mutableListOf()
-    var revert: Button? = null
+    private var revert: Button? = null
+    private var wizard: Button? = null
     var actions: MutableList<PlayfieldAction> = mutableListOf()
     var initialized:Boolean = false
 
@@ -132,7 +136,7 @@ class Playfield (private val activity: Activity) {
                 }
                 val xPosition = xGap + ((x-1)*button_width)
                 val yPosition = yGap + ((y-1)*button_height)
-                val button = this.createButton(xPosition,yPosition, button_width, button_height , "", color_sudokue_field, ButtonType.FIELD, x-1, y-1)
+                val button = this.createButton(xPosition,yPosition, button_width, button_height , "", R.color.sudoku_field, ButtonType.FIELD, x-1, y-1)
                 buttonsOfLine.add(button)
             }
             buttons.add(buttonsOfLine)
@@ -141,6 +145,7 @@ class Playfield (private val activity: Activity) {
 
 
     fun createNumpad(){
+        val color = R.color.game_gray
         val start_y = max_y_sudoku_buttons + 40 //todo dynamically
         val numpad_button_width = ((height-start_y)/3) //todo max value
         val numpad_button_height = ((height-start_y)/3)
@@ -156,11 +161,16 @@ class Playfield (private val activity: Activity) {
 
                 if (y==1 && x==1){
                     val end_x = x_position
-                    createRevert(y_position, 0, end_x, gapped_numpad_button_height )
+                    createAdditionlButton(AdditionalButtonType.REVERT, color, y_position, 0, end_x, gapped_numpad_button_height )
+                }
+
+                if (y==3 && x==1){
+                    val end_x = x_position
+                    createAdditionlButton(AdditionalButtonType.WIZARD, color, y_position, 0, end_x, gapped_numpad_button_height )
                 }
 
                 val text = (x+((y-1)*3)).toString()
-                val button = this.createButton(x_position,y_position, gapped_numpad_button_width, gapped_numpad_button_height, text, color_sudokue_numpad ,ButtonType.NUMPAD, x-1, y-1, 10f)
+                val button = this.createButton(x_position,y_position, gapped_numpad_button_width, gapped_numpad_button_height, text, color ,ButtonType.NUMPAD, x-1, y-1, 10f, borderSize = 0)
                 buttonsOfLine.add(button)
             }
             numpad.add(buttonsOfLine)
@@ -169,21 +179,31 @@ class Playfield (private val activity: Activity) {
 
     }
 
-    fun createRevert(start_y: Int, start_x: Int, end_x: Int, height: Int) {
+    fun createAdditionlButton(type: AdditionalButtonType, color:Int, start_y: Int, start_x: Int, end_x: Int, height: Int) {
         val width = end_x-start_x
         val button_width = ((width)*0.8f).toInt()
         val button_height = height
         val x_position = 0 //((width-button_width)/2).toInt()
         val y_position = start_y
-        val revertButton = this.createButton(x_position,y_position, button_width, button_height, "", color_sudokue_numpad ,ButtonType.REVERT, 0, 0, 10f)
 
-        val drawable: Drawable? = ContextCompat.getDrawable(activity, R.drawable.revert)
+        var icon = R.drawable.revert
+        var button = revert
+        var buttonType = ButtonType.REVERT
+
+        if (type.compareTo(AdditionalButtonType.WIZARD)==0){
+            icon = R.drawable.wizard
+            button = wizard
+            buttonType = ButtonType.WIZARD
+        }
+
+        val newButton = this.createButton(x_position,y_position, button_width, button_height, "", color ,buttonType, 0, 0, 10f, borderSize = 0)
+        val drawable: Drawable? = ContextCompat.getDrawable(activity, icon)
         drawable?.setBounds(0, 0, button_width, button_height)
-        revertButton.setCompoundDrawables(drawable, null, null, null)
-        revertButton.compoundDrawablePadding = 0
-        revertButton.setPadding(0, 0, 0, 0)
-        revertButton.gravity = Gravity.CENTER
-        revert = revertButton
+        newButton.setCompoundDrawables(drawable, null, null, null)
+        newButton.compoundDrawablePadding = 0
+        newButton.setPadding(0, 0, 0, 0)
+        newButton.gravity = Gravity.CENTER
+        button = newButton
     }
 
 
@@ -222,16 +242,17 @@ class Playfield (private val activity: Activity) {
         width: Int,
         height: Int,
         value: String,
-        backgroundColor: String,
+        backgroundColor: Int,
         buttonType: ButtonType,
         row: Int,
         col: Int,
-        radius: Float=0f
+        radius: Float=0f,
+        borderSize: Int=3
     ): Button {
         val buttonBackground = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(Color.parseColor(backgroundColor))
-            setStroke(3, Color.BLACK)
+            setColor(ContextCompat.getColor(activity, backgroundColor))
+            setStroke(borderSize, Color.BLACK)
             cornerRadius = radius
         }
 
@@ -273,6 +294,11 @@ class Playfield (private val activity: Activity) {
             }
 
             if(buttonType.compareTo(ButtonType.REVERT)==0){
+                actions.add(PlayfieldAction(buttonType.toString(), row, col))
+                if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
+            }
+
+            if(buttonType.compareTo(ButtonType.WIZARD)==0){
                 actions.add(PlayfieldAction(buttonType.toString(), row, col))
                 if ((SystemApplication.instance as SystemApplication).verbose) println("action.add: buttonType:$buttonType row:$row col:$col ")
             }
@@ -319,8 +345,7 @@ class Playfield (private val activity: Activity) {
             }
         }
 
-        val colorPlus = Color.RED
-        val colorRegular = color_sudokue_field
+        val colorRegular = R.color.sudoku_field
 
         val selectedCenterSettings = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
@@ -336,7 +361,7 @@ class Playfield (private val activity: Activity) {
 
         val notSelectedSettings = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(Color.parseColor(colorRegular))
+            setColor(ContextCompat.getColor(activity, colorRegular))
             setStroke(2, Color.BLACK)
             //cornerRadius = 8f // Corner radius
         }

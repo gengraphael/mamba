@@ -10,4 +10,10 @@
     <color name="toggle_green">#898C71</color>
     <color name="toogle_default">#A8876A</color>
     <color name="text_blue">#A8876A</color>
+
+    <color name="game_green">#898C71</color>
+    <color name="game_gray">#8F9791</color>
+    <color name="game_nude">#C6AC91</color>
+    <color name="game_red">#A8876A</color>
+    <color name="sudoku_field">#B2B8AA</color>
 </resources>

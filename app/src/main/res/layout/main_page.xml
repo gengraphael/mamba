@@ -36,7 +36,7 @@
             android:background="#898C71"
             android:text="@string/btn_main_page_newgame"
             android:textColor="#000000"
-            android:textSize="48sp" />
+            android:textSize="48sp"/>
 
         <Space
             android:id="@+id/spacer_continue"
