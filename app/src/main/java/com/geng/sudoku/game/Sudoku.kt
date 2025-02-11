@@ -68,6 +68,7 @@ class Sudoku(private val playfield: Playfield) {
                     }
 
                     if (action.buttonType == ButtonType.FIELD.toString()){
+                        playfield.removeErrors() // remove and came back later if not corrected
                         var button = playfield.buttons[row][col]
                         val buttonText = button.text.toString()
 
@@ -80,6 +81,7 @@ class Sudoku(private val playfield: Playfield) {
                     }
 
                     if (action.buttonType == ButtonType.REVERT.toString()){
+                        playfield.removeErrors() // remove and came back later if not corrected
                         if (engine.sudoku_log.size >= 1 ){
                             val logEntry = engine.sudoku_log.last()
                             engine.updateSudoku(logEntry.valueOld, logEntry.x, logEntry.y)
@@ -95,6 +97,9 @@ class Sudoku(private val playfield: Playfield) {
                     }
                 }
                 saver.save()
+
+                val errors = engine.validateSudoku()
+                playfield.setErrors(errors)
             }
         }
     }

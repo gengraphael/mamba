@@ -350,7 +350,7 @@ class Playfield (private val activity: Activity) {
         val selectedCenterSettings = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(Color.LTGRAY)
-            setStroke(8, Color.RED)
+            setStroke(8, Color.GREEN)
         }
 
         val selectedOtherSettings = GradientDrawable().apply {
@@ -438,6 +438,34 @@ class Playfield (private val activity: Activity) {
             return true
         }
         return false
+    }
+
+    fun setErrors(errors: MutableList<Pair<Int, Int>>) {
+        for ((row,col) in errors){
+            // keep the existing background color
+            val backgroundColor = (buttons[row][col].background as? GradientDrawable)?.color?.defaultColor ?: 0xFFFFFF
+
+            val errorSettings = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(backgroundColor)
+                setStroke(8, Color.RED)
+            }
+
+            buttons[row][col].background = errorSettings
+        }
+    }
+
+    fun removeErrors() {
+        val regularSettings = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(ContextCompat.getColor(activity, R.color.sudoku_field))
+            setStroke(2, Color.BLACK)
+        }
+        for (row in 0 until 9) {
+            for (col in 0 until 9) {
+                buttons[row][col].background = regularSettings
+            }
+        }
     }
 
 

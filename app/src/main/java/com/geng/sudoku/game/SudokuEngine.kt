@@ -41,11 +41,9 @@ class SudokuEngine(private val playfield: Playfield) {
     }
 
     fun newGame(hardness: SudokuGenerator.Difficulty): Boolean {
-
         hardness_level = hardness.toString()
 
         val generator = SudokuGenerator()
-
         val (initialSudoku, solutionSudoku)  = generator.generateSudoku(hardness)
 
         sudoku_start = translateCreator2internal(initialSudoku)
@@ -89,5 +87,75 @@ class SudokuEngine(private val playfield: Playfield) {
             sudoku_log.add(SudokuLogEntry(valueNew=value, valueOld=sudoku_field[x][y], x=x, y=y))
         }
         sudoku_field[x][y]=value
+    }
+
+    fun validateSudoku(): MutableList<Pair<Int, Int>> {
+        val errors = mutableListOf<Pair<Int,Int>>()
+
+        // Check rows
+        for (row in 0 until 9) {
+            val numbers = findDuplicateNumber(sudoku_field[row])
+            if (numbers.isNotEmpty()) {
+                for (duplicateNumber in numbers) {
+                    for (col in 0 until 9){
+                        if (sudoku_field[row][col]==duplicateNumber){
+                            errors.add(Pair(row, col))
+                        }
+                    }
+                }
+            }
+        }
+
+        // Check columns
+        for (col in 0 until 9) {
+            val column = List(9) { sudoku_field[it][col] }
+            val numbers = findDuplicateNumber(column)
+            if (numbers.isNotEmpty()) {
+                for (duplicateNumber in numbers) {
+                    for (row in 0 until 9){
+                        if (sudoku_field[row][col]==duplicateNumber){
+                            errors.add(Pair(row, col))
+                        }
+                    }
+                }
+            }
+
+        }
+
+        // Check 3x3 subgrids
+        for (i in 0 until 9 step 3) {
+            for (j in 0 until 9 step 3) {
+                val subgrid = mutableListOf<Int>()
+                for (k in 0 until 3) {
+                    for (l in 0 until 3) {
+                        subgrid.add(sudoku_field[i + k][j + l])
+                    }
+                }
+                if (!isValidGroup(subgrid)) {
+                    //errors.add("Subgrid (${i / 3}, ${j / 3})")
+                }
+            }
+        }
+
+        return errors
+    }
+
+    fun isValidGroup(group: List<Int>): Boolean {
+        val filteredGroup = group.filter { it != 0 }
+        return filteredGroup.sorted() == (1..9).toList().take(filteredGroup.size)
+    }
+
+    fun <T> findDuplicateNumber(list: List<T>): List<T> {
+        val countMap = mutableMapOf<T, Int>()
+
+        // Count occurrences of each element
+        for (item in list) {
+            if (item != 0){
+                countMap[item] = countMap.getOrDefault(item, 0) + 1
+            }
+        }
+
+        // Filter keys that have more than one occurrence
+        return countMap.filter { it.value > 1 }.keys.toList()
     }
 }
