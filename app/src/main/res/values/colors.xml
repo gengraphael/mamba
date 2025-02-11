@@ -15,5 +15,6 @@
     <color name="game_gray">#8F9791</color>
     <color name="game_nude">#C6AC91</color>
     <color name="game_red">#A8876A</color>
+    <color name="game_darkred">#634b36</color>
     <color name="sudoku_field">#B2B8AA</color>
 </resources>

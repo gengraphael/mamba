@@ -22,7 +22,7 @@
     <LinearLayout
         android:id="@+id/button_container"
         android:layout_width="300dp"
-        android:layout_height="309dp"
+        android:layout_height="400dp"
         android:layout_marginTop="164dp"
         android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
@@ -34,7 +34,7 @@
             android:id="@+id/btn_newgame_page_l1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#898C71"
+            android:background="@color/game_green"
             android:text="@string/btn_newgame_page_l1"
             android:textColor="#000000"
             android:textSize="48sp" />
@@ -47,7 +47,7 @@
             android:id="@+id/btn_newgame_page_l2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#8F9791"
+            android:background="@color/game_gray"
             android:text="@string/btn_newgame_page_l2"
             android:textColor="#000000"
             android:textSize="48sp" />
@@ -60,7 +60,7 @@
             android:id="@+id/btn_newgame_page_l3"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#C6AC91"
+            android:background="@color/game_nude"
             android:text="@string/btn_newgame_page_l3"
             android:textColor="#000000"
             android:textSize="48sp" />
@@ -73,8 +73,21 @@
             android:id="@+id/btn_newgame_page_l4"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#A8876A"
+            android:background="@color/game_red"
             android:text="@string/btn_newgame_page_l4"
+            android:textColor="#000000"
+            android:textSize="48sp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="10dp" />
+
+        <Button
+            android:id="@+id/btn_newgame_page_l5"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/game_darkred"
+            android:text="@string/btn_newgame_page_l5"
             android:textColor="#000000"
             android:textSize="48sp" />
 

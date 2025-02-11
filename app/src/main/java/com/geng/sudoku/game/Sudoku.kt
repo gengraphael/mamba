@@ -33,10 +33,10 @@ class Sudoku(private val playfield: Playfield) {
         general()
     }
 
-    fun setupGame(hardness: ManagerNewGame.GAMEHARDNESS) {
+    fun setupGame(difficulty: SudokuGenerator.Difficulty) {
         saver.clear()
         this.waitPlayfieldReady()
-        engine.newGame(hardness)
+        engine.newGame(difficulty)
         general()
     }
 

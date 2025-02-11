@@ -10,7 +10,8 @@ class SudokuEngine(private val playfield: Playfield) {
     var sudoku_log: MutableList<SudokuLogEntry> = mutableListOf()
     var sudoku_field: MutableList<MutableList<Int>> = mutableListOf()
     var sudoku_start: MutableList<MutableList<Int>> = mutableListOf()
-    var hardness_level: String = ManagerNewGame.GAMEHARDNESS.L1.toString()
+    var sudoku_solution: MutableList<MutableList<Int>> = mutableListOf()
+    var hardness_level: String = SudokuGenerator.Difficulty.SUPEREASY.toString()
 
     init {
         for (x in 0..8){
@@ -24,19 +25,31 @@ class SudokuEngine(private val playfield: Playfield) {
         }
     }
 
-    fun newGame(hardness: ManagerNewGame.GAMEHARDNESS): Boolean {
+    fun translateCreator2internal(created: MutableMap<Int, MutableMap<Int, Int>>): MutableList<MutableList<Int>> {
+        var internal: MutableList<MutableList<Int>> = mutableListOf()
+        for (x in 0..8){
+            val y:MutableList<Int> = mutableListOf(0,0,0,0,0,0,0,0,0)
+            internal.add(y)
+        }
+
+        for (row in 0..8) {
+            for (col in 0..8) {
+                internal[row][col]= created[row]?.get(col)!!
+            }
+        }
+        return internal
+    }
+
+    fun newGame(hardness: SudokuGenerator.Difficulty): Boolean {
 
         hardness_level = hardness.toString()
 
-        sudoku_start[0][0]=1
-        sudoku_start[1][1]=2
-        sudoku_start[2][2]=3
-        sudoku_start[3][3]=4
-        sudoku_start[4][4]=5
-        sudoku_start[5][5]=6
-        sudoku_start[6][6]=7
-        sudoku_start[7][7]=8
-        sudoku_start[8][8]=9
+        val generator = SudokuGenerator()
+
+        val (initialSudoku, solutionSudoku)  = generator.generateSudoku(hardness)
+
+        sudoku_start = translateCreator2internal(initialSudoku)
+        sudoku_solution = translateCreator2internal(solutionSudoku)
 
         // copy start to field
         sudoku_field = copySudoku(sudoku_start)

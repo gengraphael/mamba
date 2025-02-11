@@ -9,4 +9,5 @@
     <string name="btn_newgame_page_l2">EASY</string>
     <string name="btn_newgame_page_l3">MEDIUM</string>
     <string name="btn_newgame_page_l4">HARD</string>
+    <string name="btn_newgame_page_l5">SUPER HARD</string>
 </resources>

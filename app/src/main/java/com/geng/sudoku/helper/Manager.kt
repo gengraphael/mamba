@@ -1,6 +1,7 @@
 package com.geng.sudoku.helper
 
 import android.app.Activity
+import com.geng.sudoku.game.SudokuGenerator
 
 class Manager(private val activity: Activity) {
     fun mainPage(){
@@ -19,8 +20,8 @@ class Manager(private val activity: Activity) {
         ManagerNoAdds(activity).noaddsPage(this)
     }
 
-    fun gamePage(hardness: ManagerNewGame.GAMEHARDNESS) {
-        ManagerGame(activity).gamePage(this, hardness)
+    fun gamePage(difficulty: SudokuGenerator.Difficulty) {
+        ManagerGame(activity).gamePage(this, difficulty)
     }
 
     fun gamePageContinue() {

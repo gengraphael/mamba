@@ -4,12 +4,9 @@ import android.app.Activity
 import android.widget.Button
 import android.widget.ImageButton
 import com.geng.sudoku.R
+import com.geng.sudoku.game.SudokuGenerator
 
 class ManagerNewGame(private val activity: Activity) {
-
-    enum class GAMEHARDNESS {
-        L1, L2, L3, L4
-    }
 
     fun newGamePage(manager: Manager){
         activity.setContentView(R.layout.newgame_page)
@@ -22,22 +19,27 @@ class ManagerNewGame(private val activity: Activity) {
 
         val btnL1: Button = activity.findViewById(R.id.btn_newgame_page_l1)
         btnL1.setOnClickListener {
-            manager.gamePage(GAMEHARDNESS.L1)
+            manager.gamePage(SudokuGenerator.Difficulty.SUPEREASY)
         }
 
         val btnL2: Button = activity.findViewById(R.id.btn_newgame_page_l2)
         btnL2.setOnClickListener {
-            manager.gamePage(GAMEHARDNESS.L2)
+            manager.gamePage(SudokuGenerator.Difficulty.EASY)
         }
 
         val btnL3: Button = activity.findViewById(R.id.btn_newgame_page_l3)
         btnL3.setOnClickListener {
-            manager.gamePage(GAMEHARDNESS.L3)
+            manager.gamePage(SudokuGenerator.Difficulty.MEDIUM)
         }
 
         val btnL4: Button = activity.findViewById(R.id.btn_newgame_page_l4)
         btnL4.setOnClickListener {
-            manager.gamePage(GAMEHARDNESS.L4)
+            manager.gamePage(SudokuGenerator.Difficulty.HARD)
+        }
+
+        val btnL5: Button = activity.findViewById(R.id.btn_newgame_page_l5)
+        btnL5.setOnClickListener {
+            manager.gamePage(SudokuGenerator.Difficulty.EXPERT)
         }
     }
 }

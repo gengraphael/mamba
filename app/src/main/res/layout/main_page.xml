@@ -33,7 +33,7 @@
             android:id="@+id/btn_new_game"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#898C71"
+            android:background="@color/game_green"
             android:text="@string/btn_main_page_newgame"
             android:textColor="#000000"
             android:textSize="48sp"/>
@@ -47,7 +47,7 @@
             android:id="@+id/btn_continue"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#8F9791"
+            android:background="@color/game_gray"
             android:text="@string/btn_main_page_continue"
             android:textColor="#000000"
             android:textSize="48sp" />
@@ -60,7 +60,7 @@
             android:id="@+id/btn_settings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#C6AC91"
+            android:background="@color/game_nude"
             android:text="@string/btn_main_page_settings"
             android:textColor="#000000"
             android:textSize="48sp" />
@@ -73,7 +73,7 @@
             android:id="@+id/btn_noadds"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#A8876A"
+            android:background="@color/game_red"
             android:text="@string/btn_main_page_noadds"
             android:textColor="#000000"
             android:textSize="48sp" />

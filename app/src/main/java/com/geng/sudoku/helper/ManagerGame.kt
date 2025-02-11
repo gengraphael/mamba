@@ -5,6 +5,7 @@ import android.widget.ImageButton
 import com.geng.sudoku.R
 import com.geng.sudoku.game.Playfield
 import com.geng.sudoku.game.Sudoku
+import com.geng.sudoku.game.SudokuGenerator
 import kotlinx.coroutines.*
 
 
@@ -28,12 +29,12 @@ class ManagerGame(private val activity: Activity) {
     }
 
     @OptIn(DelicateCoroutinesApi::class)
-    fun gamePage(manager: Manager, hardness: ManagerNewGame.GAMEHARDNESS){
+    fun gamePage(manager: Manager, difficulty: SudokuGenerator.Difficulty){
         general(manager)
 
         // setup Game
         GlobalScope.launch{
-            sudoku.setupGame(hardness)
+            sudoku.setupGame(difficulty)
         }
     }
 

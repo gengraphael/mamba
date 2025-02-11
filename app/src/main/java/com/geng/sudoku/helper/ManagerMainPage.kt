@@ -7,7 +7,6 @@ import android.widget.LinearLayout
 import android.widget.Space
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
-import com.geng.sudoku.helper.ManagerNewGame.GAMEHARDNESS
 
 class ManagerMainPage(private val activity: Activity){
 
