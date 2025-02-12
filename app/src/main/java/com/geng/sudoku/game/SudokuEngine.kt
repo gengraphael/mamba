@@ -3,6 +3,7 @@ package com.geng.sudoku.game
 import android.annotation.SuppressLint
 import android.widget.Button
 import com.geng.sudoku.helper.ManagerNewGame
+import kotlin.random.Random
 
 class SudokuLogEntry(val valueOld: Int, val valueNew: Int, val x:Int, val y:Int)
 
@@ -89,7 +90,7 @@ class SudokuEngine(private val playfield: Playfield) {
         sudoku_field[x][y]=value
     }
 
-    fun validateSudoku(): MutableList<Pair<Int, Int>> {
+    fun validateForErrors(): MutableList<Pair<Int, Int>> {
         val errors = mutableListOf<Pair<Int,Int>>()
 
         // Check rows
@@ -131,8 +132,17 @@ class SudokuEngine(private val playfield: Playfield) {
                         subgrid.add(sudoku_field[i + k][j + l])
                     }
                 }
-                if (!isValidGroup(subgrid)) {
-                    //errors.add("Subgrid (${i / 3}, ${j / 3})")
+                val numbers = findDuplicateNumber(subgrid)
+                if (numbers.isNotEmpty()) {
+                    for (duplicateNumber in numbers) {
+                        for (k in 0 until 3) {
+                            for (l in 0 until 3) {
+                                if (sudoku_field[i + k][j + l]==duplicateNumber){
+                                    errors.add(Pair(i + k, j + l))
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -157,5 +167,36 @@ class SudokuEngine(private val playfield: Playfield) {
 
         // Filter keys that have more than one occurrence
         return countMap.filter { it.value > 1 }.keys.toList()
+    }
+
+    fun wizard(): Pair<Int,Int> {
+        var emptyFields = mutableListOf<Pair<Int,Int>>()
+        for(row in 0..8){
+            for (col in 0..8){
+                if (sudoku_field[row][col]==0){
+                    emptyFields.add(Pair(row, col))
+                }
+            }
+        }
+        if (emptyFields.size == 1){
+            return emptyFields.get(0)
+        }
+        val randomIndex = Random.nextInt(0, emptyFields.size-1)
+        return emptyFields.get(randomIndex)
+    }
+
+    fun validateFinish(): Boolean {
+        val errors = if (validateForErrors().size==0) false else true
+
+        var complete = true
+        for(row in 0..8){
+            for (col in 0..8){
+                if (sudoku_field[row][col]==0){
+                    complete = false
+                }
+            }
+        }
+
+        return (!errors && complete)
     }
 }

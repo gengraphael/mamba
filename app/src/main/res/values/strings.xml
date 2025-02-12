@@ -10,4 +10,8 @@
     <string name="btn_newgame_page_l3">MEDIUM</string>
     <string name="btn_newgame_page_l4">HARD</string>
     <string name="btn_newgame_page_l5">SUPER HARD</string>
+
+    <string name="text_dialog_finish">Congratulations! You have completely solved the Sudoku.</string>
+    <string name="text_btn_finish">OK</string>
+
 </resources>

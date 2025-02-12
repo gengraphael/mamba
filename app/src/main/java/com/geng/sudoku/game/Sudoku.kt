@@ -20,7 +20,8 @@ class Sudoku(private val playfield: Playfield) {
     }
 
     @OptIn(DelicateCoroutinesApi::class)
-    fun general(){
+    fun general() {
+        var finished = false
         // listen to button actions
         GlobalScope.launch {
             listenButtons()
@@ -40,7 +41,7 @@ class Sudoku(private val playfield: Playfield) {
         general()
     }
 
-    private fun listenButtons(){
+    private fun listenButtons(): Boolean {
         var listState = 0
         while (running) {
             Thread.sleep(100)
@@ -92,16 +93,21 @@ class Sudoku(private val playfield: Playfield) {
                     }
 
                     if (action.buttonType == ButtonType.WIZARD.toString()){
-                        println("to be implemented")
-                        //TODO
+                        val (row, col) = engine.wizard()
+                        val valueWizardField = engine.sudoku_solution[row][col]
+                        playfield.setWizardField(row, col, valueWizardField)
+                        engine.updateSudoku(valueWizardField, row, col)
                     }
                 }
                 saver.save()
-
-                val errors = engine.validateSudoku()
-                playfield.setErrors(errors)
+                playfield.setErrors(engine.validateForErrors())
+                if (engine.validateFinish()) {
+                    saver.clear()
+                    playfield.finish()
+                }
             }
         }
+        return false
     }
 
 

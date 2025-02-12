@@ -2,6 +2,8 @@ package com.geng.sudoku.game
 
 import EasyLineView
 import android.app.Activity
+import android.app.AlertDialog
+import android.app.Dialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -9,9 +11,13 @@ import android.graphics.drawable.GradientDrawable
 import android.text.SpannableString
 import android.text.style.StyleSpan
 import android.view.Gravity
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.Button
+import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.RelativeLayout
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
@@ -236,6 +242,8 @@ class Playfield (private val activity: Activity) {
         })
     }
 
+
+
     private fun createButton(
         x: Int,
         y: Int,
@@ -440,6 +448,14 @@ class Playfield (private val activity: Activity) {
         return false
     }
 
+    fun setWizardField(row:Int, col:Int, value:Int){
+        val button = buttons[row][col]
+        //button.setOnClickListener(null)
+        button.textSize = 34f
+        button.text = value.toString()
+        button.setTextColor(ContextCompat.getColor(activity, R.color.sudoku_wizard))
+    }
+
     fun setErrors(errors: MutableList<Pair<Int, Int>>) {
         for ((row,col) in errors){
             // keep the existing background color
@@ -466,6 +482,50 @@ class Playfield (private val activity: Activity) {
                 buttons[row][col].background = regularSettings
             }
         }
+    }
+
+    fun finish() {
+        activity.runOnUiThread(Runnable {
+            val builder = AlertDialog.Builder(activity)
+            var dialog: AlertDialog? = null
+
+            val layout = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = ViewGroup.LayoutParams(200, 100)
+                gravity = Gravity.CENTER
+            }
+            val background: Drawable? = ContextCompat.getDrawable(activity, R.drawable.finish_dialog_background)
+            layout.background = background
+
+            val textView = TextView(activity).apply {
+                text = activity.getString(R.string.text_dialog_finish)
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            textView.setTextColor(Color.BLACK)
+            layout.addView(textView)
+
+            val okButton = Button(activity).apply {
+                text = activity.getString(R.string.text_btn_finish)
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            okButton.setOnClickListener {
+                val backButton: ImageButton = activity.findViewById(R.id.btn_back)
+                backButton.performClick()
+                dialog?.dismiss()
+            }
+            val okButtonLayout = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(ContextCompat.getColor(activity,  R.color.game_green))
+                setStroke(0, Color.BLACK)
+                cornerRadius = 16f // Corner radius
+            }
+            okButton.background = okButtonLayout
+            layout.addView(okButton)
+
+            builder.setView(layout)
+            dialog = builder.create()
+            dialog.show()
+        })
     }
 
 
