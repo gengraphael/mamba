@@ -3,7 +3,6 @@ package com.geng.sudoku.game
 import EasyLineView
 import android.app.Activity
 import android.app.AlertDialog
-import android.app.Dialog
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -33,7 +32,7 @@ enum class AdditionalButtonType{
 
 class PlayfieldAction(val buttonType: String, val row:Int, val col:Int)
 
-class Playfield (private val activity: Activity) {
+class Playfield (val activity: Activity) {
 
     private val color_sudokue_numpad = "#898C71"
     val color_sudokue_field_highligh_border = "#A8876A"
@@ -64,7 +63,13 @@ class Playfield (private val activity: Activity) {
     private var wizard: Button? = null
     var actions: MutableList<PlayfieldAction> = mutableListOf()
     var initialized:Boolean = false
+    var textFieldLevel: TextView? = null
+    var textFieldMistakes: TextView? = null
 
+    fun setupButtons(){
+        this.setDimensionsAndGaps()
+    }
+    
     fun createSudokuLines(){
         val lineVertical1 = EasyLineView(activity).apply {
             coords = line_vertical_1
@@ -90,9 +95,35 @@ class Playfield (private val activity: Activity) {
         }
         activity.findViewById<RelativeLayout>(R.id.game_line_horizontal_2)
             .addView(lineHorizontal2, lineHorizontal2.layoutParams)
+    }
 
+    private fun setDimensionsAndGaps(){
+        val density: Float? = (SystemApplication.instance as SystemApplication).density
+        val layout = this.getLayout()
+        layout?.viewTreeObserver?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                // Remove the listener to prevent multiple calls
+                layout.viewTreeObserver.removeOnGlobalLayoutListener(this)
 
+                if (density != null){
+                    //height = (layout.height / density).toInt()
+                    //width = (layout.width / density).toInt()
+                    height = (layout.height ).toInt()
+                    width = (layout.width ).toInt()
 
+                    // remaining size for buttons
+                    val remaining = width - button_gap_total
+                    button_width = (remaining / 9).toInt()
+                    button_height = button_width
+
+                    createButtons()
+                    createSudokuLines()
+                    createNumpad()
+                    initialized = true
+                }
+
+            }
+        })
     }
 
     fun createButtons(){
@@ -156,14 +187,15 @@ class Playfield (private val activity: Activity) {
         val numpad_button_width = ((height-start_y)/3) //todo max value
         val numpad_button_height = ((height-start_y)/3)
         val gap = (numpad_button_width/20).toInt()
+        val gapped_numpad_button_width = numpad_button_width - (gap*2)
+        val gapped_numpad_button_height = numpad_button_height - (gap*2)
         val start_x = (width / 2) - ((numpad_button_width*3)/2)
         for (x in 1..3){
             val buttonsOfLine:MutableList<Button> = mutableListOf()
             for (y in 1..3){
                 val x_position = start_x + ((x-1)*numpad_button_width) + gap
                 val y_position = start_y + ((y-1)*numpad_button_height) + gap
-                val gapped_numpad_button_width = numpad_button_width - (gap*2)
-                val gapped_numpad_button_height = numpad_button_height - (gap*2)
+                
 
                 if (y==1 && x==1){
                     val end_x = x_position
@@ -175,6 +207,14 @@ class Playfield (private val activity: Activity) {
                     createAdditionlButton(AdditionalButtonType.WIZARD, color, y_position, 0, end_x, gapped_numpad_button_height )
                 }
 
+                if (y==3 && x==3){
+                    val meta_start_x = x_position + gapped_numpad_button_width + gap
+                    val meta_start_y = start_y + gap
+                    val meta_end_x = width
+                    val meta_height = (y_position+gapped_numpad_button_height)-meta_start_y
+                    createMetadataField(meta_start_x, meta_start_y, meta_end_x, meta_height, color)
+                }
+
                 val text = (x+((y-1)*3)).toString()
                 val button = this.createButton(x_position,y_position, gapped_numpad_button_width, gapped_numpad_button_height, text, color ,ButtonType.NUMPAD, x-1, y-1, 10f, borderSize = 0)
                 buttonsOfLine.add(button)
@@ -183,6 +223,47 @@ class Playfield (private val activity: Activity) {
         }
 
 
+    }
+
+    private fun createMetadataField(
+        metaStartX: Int,
+        metaStartY: Int,
+        metaEndX: Int,
+        height: Int,
+        backgroundColor: Int
+    ) {
+        val width = metaEndX-metaStartX
+        val linearLayout = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT,
+                RelativeLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 16f // Rounded edges
+            setColor(ContextCompat.getColor(activity, backgroundColor))
+        }
+        linearLayout.background = background
+
+        val params = RelativeLayout.LayoutParams(width, height).apply {
+            leftMargin = metaStartX // x position
+            topMargin = metaStartY  // y position
+        }
+
+        // Schwierigkeit
+        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_level), false, width))
+        textFieldLevel = createTextfield(activity, "", true, width)
+        linearLayout.addView(textFieldLevel)
+        linearLayout.addView(createVerticalSpacer(activity, 20))
+        // Fehler
+        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_mistakes), false, width))
+        textFieldMistakes = createTextfield(activity, "0", true, width)
+        linearLayout.addView(textFieldMistakes)
+
+
+        this.getLayout()?.addView(linearLayout, params)
     }
 
     fun createAdditionlButton(type: AdditionalButtonType, color:Int, start_y: Int, start_x: Int, end_x: Int, height: Int) {
@@ -213,34 +294,7 @@ class Playfield (private val activity: Activity) {
     }
 
 
-    private fun setDimensionsAndGaps(){
-        val density: Float? = (SystemApplication.instance as SystemApplication).density
-        val layout = this.getLayout()
-        layout?.viewTreeObserver?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
-            override fun onGlobalLayout() {
-                // Remove the listener to prevent multiple calls
-                layout.viewTreeObserver.removeOnGlobalLayoutListener(this)
-
-                if (density != null){
-                    //height = (layout.height / density).toInt()
-                    //width = (layout.width / density).toInt()
-                    height = (layout.height ).toInt()
-                    width = (layout.width ).toInt()
-
-                    // remaining size for buttons
-                    val remaining = width - button_gap_total
-                    button_width = (remaining / 9).toInt()
-                    button_height = button_width
-
-                    createButtons()
-                    createSudokuLines()
-                    createNumpad()
-                    initialized = true
-                }
-
-            }
-        })
-    }
+    
 
 
 
@@ -425,9 +479,7 @@ class Playfield (private val activity: Activity) {
         crossColor(row, col, true)
     }
 
-    fun setupButtons(){
-        this.setDimensionsAndGaps()
-    }
+    
 
     fun setNumber2HighlightedButton(value: String): Boolean {
         val (hrow, hcol) = highlighted

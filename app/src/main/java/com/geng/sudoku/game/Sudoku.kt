@@ -1,5 +1,6 @@
 package com.geng.sudoku.game
 
+import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
 import com.geng.sudoku.helper.ManagerNewGame
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -25,6 +26,10 @@ class Sudoku(private val playfield: Playfield) {
         // listen to button actions
         GlobalScope.launch {
             listenButtons()
+        }
+
+        GlobalScope.launch {
+            updateMeatadata()
         }
     }
 
@@ -113,6 +118,36 @@ class Sudoku(private val playfield: Playfield) {
 
     fun saveAndStop() {
         running = false
+    }
+
+    private fun updateMeatadata() {
+        val metaTextfieldLevel = playfield.textFieldLevel
+        if (engine.hardness_level == SudokuGenerator.Difficulty.SUPEREASY.toString()){
+            if (metaTextfieldLevel != null) {
+                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l1)
+            }
+        }
+        else if (engine.hardness_level == SudokuGenerator.Difficulty.EASY.toString()){
+            if (metaTextfieldLevel != null) {
+                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l2)
+            }
+        }
+        else if (engine.hardness_level == SudokuGenerator.Difficulty.MEDIUM.toString()){
+            if (metaTextfieldLevel != null) {
+                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l3)
+            }
+        }
+        else if (engine.hardness_level == SudokuGenerator.Difficulty.HARD.toString()){
+            if (metaTextfieldLevel != null) {
+                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l4)
+            }
+        }
+        else if (engine.hardness_level == SudokuGenerator.Difficulty.EXPERT.toString()){
+            if (metaTextfieldLevel != null) {
+                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l5)
+            }
+        }
+
     }
 
 

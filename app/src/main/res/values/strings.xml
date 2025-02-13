@@ -14,4 +14,7 @@
     <string name="text_dialog_finish">Congratulations! You have completely solved the Sudoku.</string>
     <string name="text_btn_finish">OK</string>
 
+    <string name="text_meta_level">Difficulty</string>
+    <string name="text_meta_mistakes">Mistakes</string>
+
 </resources>
