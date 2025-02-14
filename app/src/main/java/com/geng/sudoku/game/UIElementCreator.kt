@@ -8,6 +8,11 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 
+
+fun textfieldUpdateText(textview: TextView, updatetext:String){
+    textview.text = updatetext
+}
+
 fun createTextfield(activity: Activity, textfieldText: String, isBold: Boolean, width: Int): TextView {
     val textView = TextView(activity).apply {
         text = textfieldText

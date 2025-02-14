@@ -16,5 +16,7 @@
 
     <string name="text_meta_level">Schwierigkeit</string>
     <string name="text_meta_mistakes">Fehler</string>
+    <string name="text_meta_time">Zeit</string>
+    <string name="text_meta_open">Offen</string>
 
 </resources>

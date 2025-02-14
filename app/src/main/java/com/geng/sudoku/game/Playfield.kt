@@ -65,6 +65,8 @@ class Playfield (val activity: Activity) {
     var initialized:Boolean = false
     var textFieldLevel: TextView? = null
     var textFieldMistakes: TextView? = null
+    var textFieldTime: TextView? = null
+    var textFieldOpen: TextView? = null
 
     fun setupButtons(){
         this.setDimensionsAndGaps()
@@ -225,6 +227,12 @@ class Playfield (val activity: Activity) {
 
     }
 
+    fun updateMetadata(durationFormatted: String, totalOpenFields: String, errorCounter: String) {
+        textFieldTime?.let { textfieldUpdateText(it, durationFormatted) }
+        textFieldOpen?.let { textfieldUpdateText(it, totalOpenFields) }
+        textFieldMistakes?.let { textfieldUpdateText(it, errorCounter) }
+    }
+
     private fun createMetadataField(
         metaStartX: Int,
         metaStartY: Int,
@@ -232,7 +240,8 @@ class Playfield (val activity: Activity) {
         height: Int,
         backgroundColor: Int
     ) {
-        val width = metaEndX-metaStartX
+        var width = metaEndX-metaStartX
+        width = ((width)*0.8f).toInt()
         val linearLayout = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = RelativeLayout.LayoutParams(
@@ -248,11 +257,12 @@ class Playfield (val activity: Activity) {
         linearLayout.background = background
 
         val params = RelativeLayout.LayoutParams(width, height).apply {
-            leftMargin = metaStartX // x position
+            leftMargin = metaEndX-width // x position
             topMargin = metaStartY  // y position
         }
 
         // Schwierigkeit
+        linearLayout.addView(createVerticalSpacer(activity, 20))
         linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_level), false, width))
         textFieldLevel = createTextfield(activity, "", true, width)
         linearLayout.addView(textFieldLevel)
@@ -261,7 +271,16 @@ class Playfield (val activity: Activity) {
         linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_mistakes), false, width))
         textFieldMistakes = createTextfield(activity, "0", true, width)
         linearLayout.addView(textFieldMistakes)
-
+        linearLayout.addView(createVerticalSpacer(activity, 20))
+        // Remaining
+        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_open), false, width))
+        textFieldOpen = createTextfield(activity, "0", true, width)
+        linearLayout.addView(textFieldOpen)
+        linearLayout.addView(createVerticalSpacer(activity, 20))
+        // Time
+        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_time), false, width))
+        textFieldTime = createTextfield(activity, "00:00", true, width)
+        linearLayout.addView(textFieldTime)
 
         this.getLayout()?.addView(linearLayout, params)
     }

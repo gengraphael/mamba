@@ -13,6 +13,9 @@ class SudokuEngine(private val playfield: Playfield) {
     var sudoku_start: MutableList<MutableList<Int>> = mutableListOf()
     var sudoku_solution: MutableList<MutableList<Int>> = mutableListOf()
     var hardness_level: String = SudokuGenerator.Difficulty.SUPEREASY.toString()
+    var errorCounter = 0
+    var durationMinutes = 0
+    var durationSeconds = 0
 
     init {
         for (x in 0..8){
@@ -91,11 +94,13 @@ class SudokuEngine(private val playfield: Playfield) {
     }
 
     fun validateForErrors(): MutableList<Pair<Int, Int>> {
+        errorCounter = 0
         val errors = mutableListOf<Pair<Int,Int>>()
 
         // Check rows
         for (row in 0 until 9) {
             val numbers = findDuplicateNumber(sudoku_field[row])
+            errorCounter += numbers.distinct().size
             if (numbers.isNotEmpty()) {
                 for (duplicateNumber in numbers) {
                     for (col in 0 until 9){
@@ -111,6 +116,7 @@ class SudokuEngine(private val playfield: Playfield) {
         for (col in 0 until 9) {
             val column = List(9) { sudoku_field[it][col] }
             val numbers = findDuplicateNumber(column)
+            errorCounter += numbers.distinct().size
             if (numbers.isNotEmpty()) {
                 for (duplicateNumber in numbers) {
                     for (row in 0 until 9){
@@ -133,6 +139,7 @@ class SudokuEngine(private val playfield: Playfield) {
                     }
                 }
                 val numbers = findDuplicateNumber(subgrid)
+                errorCounter += numbers.distinct().size
                 if (numbers.isNotEmpty()) {
                     for (duplicateNumber in numbers) {
                         for (k in 0 until 3) {
@@ -187,7 +194,6 @@ class SudokuEngine(private val playfield: Playfield) {
 
     fun validateFinish(): Boolean {
         val errors = if (validateForErrors().size==0) false else true
-
         var complete = true
         for(row in 0..8){
             for (col in 0..8){
@@ -196,7 +202,18 @@ class SudokuEngine(private val playfield: Playfield) {
                 }
             }
         }
-
         return (!errors && complete)
+    }
+
+    fun validateOpenFields(): Int {
+        var totalOpenFields = 0
+        for(row in 0..8){
+            for (col in 0..8){
+                if (sudoku_field[row][col]==0){
+                    totalOpenFields+=1
+                }
+            }
+        }
+        return totalOpenFields
     }
 }

@@ -1,7 +1,6 @@
 package com.geng.sudoku.helper
 
 import android.app.Activity
-import android.graphics.Color
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.Space
@@ -47,6 +46,9 @@ class ManagerMainPage(private val activity: Activity){
             layout.removeView(spacer)
             layout.removeView(btnContinueGame)
         }
+
+
+
 
     }
 }

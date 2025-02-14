@@ -12,6 +12,8 @@ import java.io.IOException
 const val file_name_save = "save.json"
 
 class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEngine) {
+    val key_durationseconds = "durationseconds"
+    val key_durationminutes = "durationminutes"
     val key_hardeness = "hardeness"
     val key_start = "start"
     val key_field = "field"
@@ -20,6 +22,10 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
 
     fun save() {
         var sudokuStateMap = emptyMap<String, Any>().toMutableMap()
+
+        //duration
+        sudokuStateMap[key_durationminutes] = engine.durationMinutes
+        sudokuStateMap[key_durationseconds] = engine.durationSeconds
 
         //hardeness
         sudokuStateMap[key_hardeness] = engine.hardness_level
@@ -122,6 +128,9 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
         jsonObject.keys().forEach { key ->
             sudokuStateMap[key] = jsonObject.get(key)
         }
+
+        engine.durationMinutes = sudokuStateMap[key_durationminutes].toString().toInt()
+        engine.durationSeconds = sudokuStateMap[key_durationseconds].toString().toInt()
 
         //hardeness
         engine.hardness_level = sudokuStateMap[key_hardeness].toString()
