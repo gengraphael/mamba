@@ -2,11 +2,12 @@ package com.geng.sudoku.game
 
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
-import com.geng.sudoku.helper.ManagerNewGame
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import kotlin.math.log
+import java.time.Duration
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 class Sudoku(private val playfield: Playfield) {
     val engine: SudokuEngine = SudokuEngine(playfield)
@@ -104,8 +105,14 @@ class Sudoku(private val playfield: Playfield) {
                         engine.updateSudoku(valueWizardField, row, col)
                     }
                 }
+
+                // save
                 saver.save()
+
+                // errors
                 playfield.setErrors(engine.validateForErrors())
+
+                // check finished
                 if (engine.validateFinish()) {
                     saver.clear()
                     playfield.finish()
@@ -121,6 +128,10 @@ class Sudoku(private val playfield: Playfield) {
     }
 
     private fun updateMeatadata() {
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+        val startTime = LocalDateTime.now()
+        val savedDuration = Duration.ofMinutes(engine.durationMinutes.toLong()).plusSeconds(engine.durationSeconds.toLong())
+
         val metaTextfieldLevel = playfield.textFieldLevel
         if (engine.hardness_level == SudokuGenerator.Difficulty.SUPEREASY.toString()){
             if (metaTextfieldLevel != null) {
@@ -146,6 +157,25 @@ class Sudoku(private val playfield: Playfield) {
             if (metaTextfieldLevel != null) {
                 metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l5)
             }
+        }
+
+        while (running){
+
+            // time
+            val endTime = LocalDateTime.now()
+            var duration = Duration.between(startTime, endTime)
+            duration = duration.plus(savedDuration)
+            val minutes = duration.toMinutes()
+            engine.durationMinutes = minutes.toInt()
+            val seconds = duration.seconds % 60
+            engine.durationSeconds = seconds.toInt()
+            val durationFormatted = String.format("%02d:%02d", minutes, seconds)
+
+            // open
+            val totalOpenFields = engine.validateOpenFields()
+            playfield.updateMetadata(durationFormatted, totalOpenFields.toString(), engine.errorCounter.toString())
+
+            Thread.sleep(999)
         }
 
     }
