@@ -1,5 +1,8 @@
 package com.geng.sudoku.game
 
+import android.app.Activity
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -9,7 +12,7 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-class Sudoku(private val playfield: Playfield) {
+class Sudoku(private val activity: Activity, private val playfield: Playfield) {
     val engine: SudokuEngine = SudokuEngine(playfield)
     val saver: SudokuSaver = SudokuSaver(playfield, engine)
     var running: Boolean = true
@@ -50,59 +53,69 @@ class Sudoku(private val playfield: Playfield) {
     private fun listenButtons(): Boolean {
         var listState = 0
         while (running) {
-            Thread.sleep(100)
+            Thread.sleep(50)
             var newState = playfield.actions.size
             if (listState != newState){
                 if ((SystemApplication.instance as SystemApplication).verbose) println("action.list.change: ${playfield.actions} ")
                 val oldstate = listState
                 listState = newState
                 val actions = playfield.actions.subList(oldstate, newState)
-                for (action:PlayfieldAction in actions){
-                    val row = action.row
-                    val col = action.col
-                    if (action.buttonType == ButtonType.NUMPAD.toString()){
-                        val (hrow, hcol) = playfield.highlighted
-                        var button = playfield.numpad[row][col]
-                        val value = button.text.toString()
-                        val changed = playfield.setNumber2HighlightedButton(value)
+                //val actionsCopy = actions.toList()
+                synchronized(actions) {
+                    for (action: PlayfieldAction in actions) {
+                        val row = action.row
+                        val col = action.col
+                        if (action.buttonType == ButtonType.NUMPAD.toString()) {
+                            val (hrow, hcol) = playfield.highlighted
+                            var button = playfield.numpad[row][col]
+                            val value = button.text.toString()
+                            val changed = playfield.setNumber2HighlightedButton(value)
 
-                        // update the value in the engine
-                        if (changed){
-                            engine.updateSudoku(value.toInt(), hrow, hcol)
+                            // update the value in the engine
+                            if (changed) {
+                                engine.updateSudoku(value.toInt(), hrow, hcol)
+                            }
+                            //engine todo
+
                         }
-                        //engine todo
 
-                    }
+                        if (action.buttonType == ButtonType.FIELD.toString()) {
+                            playfield.removeErrors() // remove and came back later if not corrected
+                            var button = playfield.buttons[row][col]
+                            val buttonText = button.text.toString()
 
-                    if (action.buttonType == ButtonType.FIELD.toString()){
-                        playfield.removeErrors() // remove and came back later if not corrected
-                        var button = playfield.buttons[row][col]
-                        val buttonText = button.text.toString()
-
-                        if (buttonText == ""){
-                            playfield.highlightButton(button, row, col)
-                        } else {
-                            button.text = ""
-                            engine.updateSudoku(0, row, col)
+                            if (buttonText == "") {
+                                playfield.highlightButton(button, row, col)
+                            } else {
+                                button.text = ""
+                                engine.updateSudoku(0, row, col)
+                            }
                         }
-                    }
 
-                    if (action.buttonType == ButtonType.REVERT.toString()){
-                        playfield.removeErrors() // remove and came back later if not corrected
-                        if (engine.sudoku_log.size >= 1 ){
-                            val logEntry = engine.sudoku_log.last()
-                            engine.updateSudoku(logEntry.valueOld, logEntry.x, logEntry.y)
-                            var button = playfield.buttons[logEntry.x][ logEntry.y]
-                            button.text =  if(logEntry.valueOld==0) "" else logEntry.valueOld.toString()
-                            engine.sudoku_log = engine.sudoku_log.dropLast(2).toMutableList()
+                        if (action.buttonType == ButtonType.REVERT.toString()) {
+                            playfield.removeErrors() // remove and came back later if not corrected
+                            if (engine.sudoku_log.size >= 1) {
+                                val logEntry = engine.sudoku_log.last()
+                                engine.updateSudoku(logEntry.valueOld, logEntry.x, logEntry.y)
+                                var button = playfield.buttons[logEntry.x][logEntry.y]
+                                button.text =
+                                    if (logEntry.valueOld == 0) "" else logEntry.valueOld.toString()
+                                engine.sudoku_log = engine.sudoku_log.dropLast(2).toMutableList()
+                            }
                         }
-                    }
 
-                    if (action.buttonType == ButtonType.WIZARD.toString()){
-                        val (row, col) = engine.wizard()
-                        val valueWizardField = engine.sudoku_solution[row][col]
-                        playfield.setWizardField(row, col, valueWizardField)
-                        engine.updateSudoku(valueWizardField, row, col)
+                        if (action.buttonType == ButtonType.WIZARD.toString()) {
+                            try {
+                                val (row, col) = engine.wizard()
+                                val valueWizardField = engine.sudoku_solution[row][col]
+                                playfield.setWizardField(row, col, valueWizardField)
+                                engine.updateSudoku(valueWizardField, row, col)
+                            } catch (e: Exception) {
+                                println("An error occurred: ${e.message}")
+                            } finally {
+                                println("")
+                            }
+                        }
                     }
                 }
 

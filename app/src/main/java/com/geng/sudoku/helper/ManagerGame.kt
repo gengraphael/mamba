@@ -18,7 +18,7 @@ class ManagerGame(private val activity: Activity) {
     private val adInterval: Long = 30000
 
     val playfield: Playfield = Playfield(activity)
-    val sudoku: Sudoku = Sudoku(playfield)
+    val sudoku: Sudoku = Sudoku(activity, playfield)
 
     fun general(manager: Manager) {
         activity.setContentView(R.layout.game_page)
@@ -34,14 +34,16 @@ class ManagerGame(private val activity: Activity) {
         playfield.setupButtons()
 
         // adds banner
-        MobileAds.initialize(activity)
-        adView = activity.findViewById(R.id.adViewGame)
-        adJob = CoroutineScope(Dispatchers.Main).launch {
-            val adRequest = AdRequest.Builder().build()
-            adView.loadAd(adRequest)
-            while (isActive) {
-                delay(adInterval)
-                loadAd()
+        if (true) {
+            MobileAds.initialize(activity)
+            adView = activity.findViewById(R.id.adViewGame)
+            adJob = CoroutineScope(Dispatchers.Main).launch {
+                val adRequest = AdRequest.Builder().build()
+                adView.loadAd(adRequest)
+                while (isActive) {
+                    delay(adInterval)
+                    loadAd()
+                }
             }
         }
     }

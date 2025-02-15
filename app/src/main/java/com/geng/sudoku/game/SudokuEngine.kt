@@ -27,6 +27,11 @@ class SudokuEngine(private val playfield: Playfield) {
             var y:MutableList<Int> = mutableListOf(0,0,0,0,0,0,0,0,0)
             sudoku_field.add(y)
         }
+
+        for (x in 0..8){
+            var y:MutableList<Int> = mutableListOf(0,0,0,0,0,0,0,0,0)
+            sudoku_solution.add(y)
+        }
     }
 
     fun translateCreator2internal(created: MutableMap<Int, MutableMap<Int, Int>>): MutableList<MutableList<Int>> {

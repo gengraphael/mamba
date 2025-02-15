@@ -17,6 +17,7 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
     val key_hardeness = "hardeness"
     val key_start = "start"
     val key_field = "field"
+    val key_solution = "solution"
     val key_action = "action"
     val separator = "#"
 
@@ -44,6 +45,15 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
             for (y in 0..8){
                 val value = engine.sudoku_field[x][y]
                 val key ="$key_field$separator${x.toString()}$separator${y.toString()}"
+                sudokuStateMap[key] = value
+            }
+        }
+
+        //sudoku solution
+        for (x in 0..8){
+            for (y in 0..8){
+                val value = engine.sudoku_solution[x][y]
+                val key ="$key_solution$separator${x.toString()}$separator${y.toString()}"
                 sudokuStateMap[key] = value
             }
         }
@@ -152,6 +162,14 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
                 val x = parts[1].toInt()
                 val y = parts[2].toInt()
                 engine.sudoku_field[x][y]=value as Int
+            }
+
+            // start solution
+            if (key.startsWith(key_solution)){
+                val parts = key.split("#")
+                val x = parts[1].toInt()
+                val y = parts[2].toInt()
+                engine.sudoku_solution[x][y]=value as Int
             }
         }
 
