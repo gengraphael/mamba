@@ -1,5 +1,7 @@
 package com.geng.sudoku.helper
 
+import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
 import com.geng.sudoku.SystemApplication
 import com.google.gson.Gson
@@ -9,6 +11,10 @@ import java.io.IOException
 import java.io.FileInputStream
 
 const val file_name_config = "config_main.json"
+
+const val preferenceName = "SudokuPreference"
+const val preferenceKeyHelp = "SettingsHelp"
+const val preferenceKeyLanguage = "SettingsLanguageSelected"
 
 data class ConfigMain(
     var languageSelected: String,
@@ -84,6 +90,32 @@ class ConfigMainHelper{
 
             }
         }
+
+    @SuppressLint("CommitPrefEdits")
+    fun writeHelp(activity: Activity, active: Boolean) {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val editor = sharedPreferences.edit()
+        editor.putBoolean(preferenceKeyHelp, active)
+        editor.apply()
+    }
+
+    fun readHelp(activity: Activity): Boolean {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        return sharedPreferences.getBoolean(preferenceKeyHelp, false)
+    }
+
+    @SuppressLint("CommitPrefEdits")
+    fun writeLanguage(activity: Activity, language: String) {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val editor = sharedPreferences.edit()
+        editor.putString(preferenceKeyLanguage, language)
+        editor.apply()
+    }
+
+    fun readLanguage(activity: Activity): String? {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        return sharedPreferences.getString(preferenceKeyLanguage, "English")
+    }
 
 }
 

@@ -6,10 +6,16 @@ import com.geng.sudoku.R
 import com.geng.sudoku.game.Playfield
 import com.geng.sudoku.game.Sudoku
 import com.geng.sudoku.game.SudokuGenerator
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.MobileAds
 import kotlinx.coroutines.*
 
 
 class ManagerGame(private val activity: Activity) {
+    lateinit var adView: AdView
+    private var adJob: Job? = null
+    private val adInterval: Long = 30000
 
     val playfield: Playfield = Playfield(activity)
     val sudoku: Sudoku = Sudoku(playfield)
@@ -26,7 +32,21 @@ class ManagerGame(private val activity: Activity) {
 
         // setup Buttons
         playfield.setupButtons()
+
+        // adds banner
+        MobileAds.initialize(activity)
+        adView = activity.findViewById(R.id.adViewGame)
+        adJob = CoroutineScope(Dispatchers.Main).launch {
+            val adRequest = AdRequest.Builder().build()
+            adView.loadAd(adRequest)
+            while (isActive) {
+                delay(adInterval)
+                loadAd()
+            }
+        }
     }
+
+
 
     @OptIn(DelicateCoroutinesApi::class)
     fun gamePage(manager: Manager, difficulty: SudokuGenerator.Difficulty){
@@ -46,5 +66,10 @@ class ManagerGame(private val activity: Activity) {
         GlobalScope.launch{
             sudoku.continueGame()
         }
+    }
+
+    fun loadAd() {
+        val adRequest = AdRequest.Builder().build()
+        adView.loadAd(adRequest)
     }
 }

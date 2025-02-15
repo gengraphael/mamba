@@ -6,6 +6,8 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.ImageButton
 import android.widget.Spinner
+import android.widget.SpinnerAdapter
+import android.widget.ToggleButton
 import com.geng.sudoku.R
 
 class ManagerSettings(private val activity: Activity){
@@ -20,34 +22,51 @@ class ManagerSettings(private val activity: Activity){
             manager.mainPage()
         }
 
+        // ------------------------------------
         // setup language spinner
-        val language_spinner: Spinner = activity.findViewById(R.id.language_spinner)
-        ArrayAdapter.createFromResource(
+        // ------------------------------------
+        val adapter = ArrayAdapter.createFromResource(
             activity,
             R.array.languages_array,
-            R.layout.language_spinner_item
-        ).also { adapter ->
+            R.layout.language_spinner_item)
+        val language_spinner: Spinner = activity.findViewById(R.id.language_spinner)
+
+        adapter.also { adapter ->
             // Specify the layout to use when the list of choices appears.
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             // Apply the adapter to the spinner.
             language_spinner.adapter = adapter
         }
-
-
         language_spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
                 val selectedlanguageBySpinner = parent.getItemAtPosition(position).toString()
-                println("Config - languageSelected: $selectedlanguageBySpinner")
-                ConfigMainHelper().writeLanguageSelected(selectedlanguageBySpinner)
+                ConfigMainHelper().writeLanguage(activity, selectedlanguageBySpinner)
                 LanguageHelper().changeLanguage(selectedlanguageBySpinner)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>) {
                 println("Nichts ausgewählt")
             }
-
-
-
         }
+
+        val selectedLanguage = ConfigMainHelper().readLanguage(activity)
+        val position = adapter.getPosition(selectedLanguage)
+        language_spinner.setSelection(position)
+
+
+        // ------------------------------------
+        // setup help button
+        // ------------------------------------
+        val helpButton: ToggleButton = activity.findViewById(R.id.btn_hint_toggle)
+        helpButton.setOnCheckedChangeListener{_, isChecked ->
+            if (isChecked){
+                ConfigMainHelper().writeHelp(activity, true)
+            }
+            else {
+                ConfigMainHelper().writeHelp(activity,false)
+            }
+        }
+        val active = ConfigMainHelper().readHelp(activity)
+        helpButton.isChecked = active
     }
 }

@@ -1,5 +1,6 @@
 package com.geng.sudoku
 
+import android.content.Context
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.geng.sudoku.databinding.MainPageBinding
@@ -18,9 +19,7 @@ import kotlinx.coroutines.launch
 
 
 class MainActivity : AppCompatActivity() {
-    lateinit var adView: AdView
-    private var adJob: Job? = null
-    private val adInterval: Long = 30000
+
     private lateinit var binding: MainPageBinding
     val manager: Manager = Manager(this)
 
@@ -49,52 +48,12 @@ class MainActivity : AppCompatActivity() {
         manager.mainPage()
 
 
-        // on below line we are initializing
-        // our mobile ads.
-        MobileAds.initialize(this)
-
-        // on below line we are initializing
-        // our ad view with its id
-        adView = findViewById(R.id.adView)
-
-        // on below line we are
-        // initializing our ad request.
-        //adRequest = AdRequest.Builder().build()
-
-        // on below line we are loading our
-        // ad view with the ad request
-        //adView.loadAd(adRequest)
-
-        adJob = CoroutineScope(Dispatchers.Main).launch {
-            val adRequest = AdRequest.Builder().build()
-            adView.loadAd(adRequest)
-            while (isActive) {
-                delay(adInterval)
-                loadAd()
-            }
-        }
 
         // https://developers.google.com/admob/android/quick-start?hl=de#kotlin
+        // https://developers.google.com/android/reference/com/google/android/gms/ads/AdSize
+        // https://play.google.com/sdks/details/com-google-android-gms-play-services-ads
+        // https://admob.google.com/signup?pli=1&sac=true
+        // app:adUnitId="ca-app-pub-5813141346456864~8767389689"
 
     }
-
-    private fun updateBanner() {
-        while (true) {
-            //adRequest = AdRequest.Builder().build()
-            //adView.loadAd(adRequest)
-            //Thread.sleep(30000)
-        }
-    }
-
-    private fun loadAd() {
-        val adRequest = AdRequest.Builder().build()
-        adView.loadAd(adRequest)
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        adJob?.cancel()
-    }
-
-
 }
