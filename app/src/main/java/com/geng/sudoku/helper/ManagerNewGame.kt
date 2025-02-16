@@ -9,6 +9,9 @@ import com.geng.sudoku.game.SudokuGenerator
 class ManagerNewGame(private val activity: Activity) {
 
     fun newGamePage(manager: Manager){
+        // init Language
+        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+
         activity.setContentView(R.layout.newgame_page)
 
         // listener back button

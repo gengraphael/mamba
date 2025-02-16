@@ -11,7 +11,14 @@
     <string name="btn_newgame_page_l4">HARD</string>
     <string name="btn_newgame_page_l5">SUPER HARD</string>
 
+    <string name="text_settings_help">HELP</string>
+    <string name="text_settings_help_off">OFF</string>
+    <string name="text_settings_help_on">ON</string>
+    <string name="text_settings_language">LANGUAGE</string>
+
+
     <string name="text_dialog_finish">Congratulations! You have completely solved the Sudoku.</string>
+    <string name="text_dialog_nohelp">The help function is not activated! \n \nIt can be switched on under "Settings" -> "Help".\n</string>
     <string name="text_btn_finish">OK</string>
 
     <string name="text_meta_level">Difficulty</string>

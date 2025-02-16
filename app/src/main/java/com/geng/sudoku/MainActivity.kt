@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.geng.sudoku.databinding.MainPageBinding
+import com.geng.sudoku.helper.ConfigMainHelper
+import com.geng.sudoku.helper.LanguageHelper
 import com.geng.sudoku.helper.Manager
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
@@ -28,6 +30,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         (SystemApplication.instance as SystemApplication).context = this
         (SystemApplication.instance as SystemApplication).density = resources.displayMetrics.density
+
+        // init Language
+        ConfigMainHelper().readLanguage(this)?.let { LanguageHelper().changeLanguage(it) }
 
         // Init Everything
         //Initalisation.init_everything(this)

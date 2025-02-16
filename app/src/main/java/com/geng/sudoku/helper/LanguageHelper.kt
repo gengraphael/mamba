@@ -7,7 +7,7 @@ import java.util.Locale
 
 class LanguageHelper {
 
-    fun changeLanguage(selectedLanguage: String): Boolean{
+    fun changeLanguage(selectedLanguage: String): Context? {
         val context: Context? = (SystemApplication.instance as SystemApplication).context
         if (context != null) {
 
@@ -23,9 +23,9 @@ class LanguageHelper {
             val config = context.resources.configuration
             config.setLocale(locale)
             context.resources.updateConfiguration(config, context.resources.displayMetrics)
-            return true
+            return context.createConfigurationContext(config)
         }
-        return false
+        return null
     }
 
 

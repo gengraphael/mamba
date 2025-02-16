@@ -13,6 +13,9 @@ import com.geng.sudoku.R
 class ManagerSettings(private val activity: Activity){
 
     fun settingsPage(manager: Manager){
+        // init Language
+        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+
         // settings page
         activity.setContentView(R.layout.settings_page)
 

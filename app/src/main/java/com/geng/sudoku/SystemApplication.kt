@@ -2,6 +2,8 @@ package com.geng.sudoku
 
 import android.app.Application
 import android.content.Context
+import com.geng.sudoku.helper.ConfigMainHelper
+import com.geng.sudoku.helper.LanguageHelper
 
 
 class SystemApplication : Application() {
@@ -9,6 +11,7 @@ class SystemApplication : Application() {
     var density: Float? = null
     var verbose: Boolean = true
     var continueGame: Boolean = false
+
 
     override fun onCreate() {
         super.onCreate()

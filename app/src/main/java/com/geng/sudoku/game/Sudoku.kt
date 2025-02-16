@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
+import com.geng.sudoku.helper.ConfigMainHelper
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -16,6 +17,7 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
     val engine: SudokuEngine = SudokuEngine(playfield)
     val saver: SudokuSaver = SudokuSaver(playfield, engine)
     var running: Boolean = true
+    var help: Boolean = ConfigMainHelper().readHelp(activity)
 
     fun waitPlayfieldReady() {
         //todo abbruchkriterium
@@ -29,10 +31,12 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
         var finished = false
         // listen to button actions
         GlobalScope.launch {
+            Thread.sleep(500)
             listenButtons()
         }
 
         GlobalScope.launch {
+            Thread.sleep(500)
             updateMeatadata()
         }
     }
@@ -105,15 +109,21 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
                         }
 
                         if (action.buttonType == ButtonType.WIZARD.toString()) {
-                            try {
-                                val (row, col) = engine.wizard()
-                                val valueWizardField = engine.sudoku_solution[row][col]
-                                playfield.setWizardField(row, col, valueWizardField)
-                                engine.updateSudoku(valueWizardField, row, col)
-                            } catch (e: Exception) {
-                                println("An error occurred: ${e.message}")
-                            } finally {
-                                println("")
+                            if (help){
+                                try {
+                                    if(engine.validateOpenFields()>0) {
+                                        val (row, col) = engine.wizard()
+                                        val valueWizardField = engine.sudoku_solution[row][col]
+                                        playfield.setWizardField(row, col, valueWizardField)
+                                        engine.updateSudoku(valueWizardField, row, col)
+                                    }
+                                } catch (e: Exception) {
+                                    println("An error occurred: ${e.message}")
+                                } finally {
+                                    println("")
+                                }
+                            } else {
+                                playfield.helpNotActivated()
                             }
                         }
                     }
@@ -123,7 +133,9 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
                 saver.save()
 
                 // errors
-                playfield.setErrors(engine.validateForErrors())
+                if (help){
+                    playfield.setErrors(engine.validateForErrors())
+                }
 
                 // check finished
                 if (engine.validateFinish()) {
@@ -145,32 +157,29 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
         val startTime = LocalDateTime.now()
         val savedDuration = Duration.ofMinutes(engine.durationMinutes.toLong()).plusSeconds(engine.durationSeconds.toLong())
 
-        val metaTextfieldLevel = playfield.textFieldLevel
+
+        var metaTextvieldText = ""
         if (engine.hardness_level == SudokuGenerator.Difficulty.SUPEREASY.toString()){
-            if (metaTextfieldLevel != null) {
-                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l1)
-            }
+            metaTextvieldText = playfield.activity.getString(R.string.btn_newgame_page_l1)
         }
         else if (engine.hardness_level == SudokuGenerator.Difficulty.EASY.toString()){
-            if (metaTextfieldLevel != null) {
-                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l2)
-            }
+            metaTextvieldText = playfield.activity.getString(R.string.btn_newgame_page_l2)
         }
         else if (engine.hardness_level == SudokuGenerator.Difficulty.MEDIUM.toString()){
-            if (metaTextfieldLevel != null) {
-                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l3)
-            }
+            metaTextvieldText = playfield.activity.getString(R.string.btn_newgame_page_l3)
         }
         else if (engine.hardness_level == SudokuGenerator.Difficulty.HARD.toString()){
-            if (metaTextfieldLevel != null) {
-                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l4)
-            }
+            metaTextvieldText = playfield.activity.getString(R.string.btn_newgame_page_l4)
         }
         else if (engine.hardness_level == SudokuGenerator.Difficulty.EXPERT.toString()){
-            if (metaTextfieldLevel != null) {
-                metaTextfieldLevel.text = playfield.activity.getString(R.string.btn_newgame_page_l5)
-            }
+            metaTextvieldText = playfield.activity.getString(R.string.btn_newgame_page_l5)
         }
+        activity.runOnUiThread(Runnable {
+            val metaTextfieldLevel = playfield.textFieldLevel
+            if (metaTextfieldLevel != null) {
+                metaTextfieldLevel.text = metaTextvieldText
+            }
+        })
 
         while (running){
 

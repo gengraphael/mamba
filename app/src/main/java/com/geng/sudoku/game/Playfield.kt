@@ -555,6 +555,49 @@ class Playfield (val activity: Activity) {
         }
     }
 
+    fun helpNotActivated(){
+        activity.runOnUiThread(Runnable {
+            val builder = AlertDialog.Builder(activity)
+            var dialog: AlertDialog? = null
+
+            val layout = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = ViewGroup.LayoutParams(200, 100)
+                gravity = Gravity.CENTER
+            }
+            val background: Drawable? = ContextCompat.getDrawable(activity, R.drawable.finish_dialog_background)
+            layout.background = background
+
+            val textView = TextView(activity).apply {
+                text = activity.getString(R.string.text_dialog_nohelp)
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            textView.setTextColor(Color.BLACK)
+            layout.addView(textView)
+
+            val okButton = Button(activity).apply {
+                text = activity.getString(R.string.text_btn_finish)
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            okButton.setOnClickListener {
+                val backButton: ImageButton = activity.findViewById(R.id.btn_back)
+                dialog?.dismiss()
+            }
+            val okButtonLayout = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(ContextCompat.getColor(activity,  R.color.game_green))
+                setStroke(0, Color.BLACK)
+                cornerRadius = 16f // Corner radius
+            }
+            okButton.background = okButtonLayout
+            layout.addView(okButton)
+
+            builder.setView(layout)
+            dialog = builder.create()
+            dialog.show()
+        })
+    }
+
     fun finish() {
         activity.runOnUiThread(Runnable {
             val builder = AlertDialog.Builder(activity)

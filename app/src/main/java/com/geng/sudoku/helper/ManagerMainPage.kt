@@ -10,6 +10,9 @@ import com.geng.sudoku.SystemApplication
 class ManagerMainPage(private val activity: Activity){
 
     fun mainPage(manager: Manager){
+        // inti Language
+        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+
         // main page
         activity.setContentView(R.layout.main_page)
 

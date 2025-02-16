@@ -21,6 +21,9 @@ class ManagerGame(private val activity: Activity) {
     val sudoku: Sudoku = Sudoku(activity, playfield)
 
     fun general(manager: Manager) {
+        // init Language
+        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+
         activity.setContentView(R.layout.game_page)
 
         // listener back button

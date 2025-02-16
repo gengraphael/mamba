@@ -7,6 +7,9 @@ import com.geng.sudoku.R
 class ManagerNoAdds(private val activity: Activity) {
 
     fun noaddsPage(manager: Manager){
+        // init Language
+        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+
         activity.setContentView(R.layout.noadds_page)
 
         // listener back button
