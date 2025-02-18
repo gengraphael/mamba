@@ -32,12 +32,10 @@
 
         <Button
             android:id="@+id/btn_new_game"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/game_green"
             android:text="@string/btn_main_page_newgame"
             android:textColor="#000000"
-            android:textSize="48sp"/>
+            style="@style/MainButton"/>
 
         <Space
             android:id="@+id/spacer_continue"
@@ -46,12 +44,10 @@
 
         <Button
             android:id="@+id/btn_continue"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/game_gray"
             android:text="@string/btn_main_page_continue"
             android:textColor="#000000"
-            android:textSize="48sp" />
+            style="@style/MainButton"/>
 
         <Space
             android:layout_width="match_parent"
@@ -59,12 +55,10 @@
 
         <Button
             android:id="@+id/btn_settings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/game_nude"
             android:text="@string/btn_main_page_settings"
             android:textColor="#000000"
-            android:textSize="48sp" />
+            style="@style/MainButton"/>
 
         <Space
             android:layout_width="match_parent"
@@ -72,12 +66,10 @@
 
         <Button
             android:id="@+id/btn_noadds"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/game_red"
             android:text="@string/btn_main_page_noadds"
             android:textColor="#000000"
-            android:textSize="48sp" />
+            style="@style/MainButton" />
     </LinearLayout>
 
     <ImageView

@@ -13,10 +13,10 @@ fun textfieldUpdateText(textview: TextView, updatetext:String){
     textview.text = updatetext
 }
 
-fun createTextfield(activity: Activity, textfieldText: String, isBold: Boolean, width: Int): TextView {
+fun createTextfield(activity: Activity, textfieldText: String, isBold: Boolean, width: Int, textsize: Float = 12f): TextView {
     val textView = TextView(activity).apply {
         text = textfieldText
-        textSize = 12f
+        textSize = textsize
         gravity = Gravity.CENTER
         setTextColor(Color.BLACK)
         setPadding(2, 2, 2, 2)

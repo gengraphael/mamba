@@ -21,7 +21,7 @@
     <string name="text_dialog_nohelp">The help function is not activated! \n \nIt can be switched on under "Settings" -> "Help".\n</string>
     <string name="text_btn_finish">OK</string>
 
-    <string name="text_meta_level">Difficulty</string>
+    <string name="text_meta_level">Level</string>
     <string name="text_meta_mistakes">Mistakes</string>
     <string name="text_meta_time">Time</string>
     <string name="text_meta_open">Open</string>

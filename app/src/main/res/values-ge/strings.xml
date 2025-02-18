@@ -20,7 +20,7 @@
     <string name="text_dialog_nohelp">Die Hilfsfunktion ist nicht aktiviert! \n \nDiese kann unter "Einstellungen" -> "Hilfe" angeschaltet werden. \n</string>
     <string name="text_btn_finish">OK</string>
 
-    <string name="text_meta_level">Schwierigkeit</string>
+    <string name="text_meta_level">Level</string>
     <string name="text_meta_mistakes">Fehler</string>
     <string name="text_meta_time">Zeit</string>
     <string name="text_meta_open">Offen</string>

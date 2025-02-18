@@ -184,7 +184,7 @@ class Playfield (val activity: Activity) {
 
 
     fun createNumpad(){
-        val color = R.color.game_gray
+        val color = R.color.sudoku_field
         val start_y = max_y_sudoku_buttons + 40 //todo dynamically
         val numpad_button_width = ((height-start_y)/3) //todo max value
         val numpad_button_height = ((height-start_y)/3)
@@ -262,23 +262,23 @@ class Playfield (val activity: Activity) {
         }
 
         // Schwierigkeit
-        linearLayout.addView(createVerticalSpacer(activity, 20))
-        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_level), false, width))
+        linearLayout.addView(createVerticalSpacer(activity, 5))
+        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_level), false, width, 10f))
         textFieldLevel = createTextfield(activity, "", true, width)
         linearLayout.addView(textFieldLevel)
         linearLayout.addView(createVerticalSpacer(activity, 20))
         // Fehler
-        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_mistakes), false, width))
+        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_mistakes), false, width, 10f))
         textFieldMistakes = createTextfield(activity, "0", true, width)
         linearLayout.addView(textFieldMistakes)
         linearLayout.addView(createVerticalSpacer(activity, 20))
         // Remaining
-        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_open), false, width))
+        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_open), false, width, 10f))
         textFieldOpen = createTextfield(activity, "0", true, width)
         linearLayout.addView(textFieldOpen)
         linearLayout.addView(createVerticalSpacer(activity, 20))
         // Time
-        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_time), false, width))
+        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_time), false, width, 10f))
         textFieldTime = createTextfield(activity, "00:00", true, width)
         linearLayout.addView(textFieldTime)
 
@@ -409,7 +409,7 @@ class Playfield (val activity: Activity) {
         spannableString.setSpan(StyleSpan(Typeface.BOLD), 0, text.length, 0)
         spannableString.setSpan(StyleSpan(Typeface.ITALIC), 0, text.length, 0)
         button.text = spannableString
-        button.setTextColor(Color.BLUE)
+        button.setTextColor(ContextCompat.getColor(activity, R.color.text_inital))
     }
 
     fun crossColor(row:Int, col:Int, plus:Boolean){
@@ -431,7 +431,7 @@ class Playfield (val activity: Activity) {
         val selectedCenterSettings = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(Color.LTGRAY)
-            setStroke(8, Color.GREEN)
+            setStroke(12, ContextCompat.getColor(activity, R.color.game_green))
         }
 
         val selectedOtherSettings = GradientDrawable().apply {

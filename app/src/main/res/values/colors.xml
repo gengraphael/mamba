@@ -17,5 +17,9 @@
     <color name="game_red">#A8876A</color>
     <color name="game_darkred">#634b36</color>
     <color name="sudoku_field">#B2B8AA</color>
-    <color name="sudoku_wizard">#62673C</color>
+
+    <color name="sudoku_wizard">#555e0f</color>
+    <color name="text_inital">#634b36</color>
+
+
 </resources>

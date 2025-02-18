@@ -159,6 +159,18 @@ class SudokuEngine(private val playfield: Playfield) {
             }
         }
 
+        // distinct
+        val distinctErrors = errors.distinct().toMutableList()
+        val cleanedErrors= mutableListOf<Pair<Int,Int>>()
+        // remove inital fields
+        for (row in 0..8) {
+            for (col in 0..8) {
+                if (distinctErrors.contains(Pair(row, col)) && sudoku_start[row][col]==0){
+                    cleanedErrors.add(Pair(row, col))
+                }
+            }
+        }
+        errorCounter = cleanedErrors.size
         return errors
     }
 

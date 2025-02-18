@@ -49,9 +49,5 @@ class ManagerMainPage(private val activity: Activity){
             layout.removeView(spacer)
             layout.removeView(btnContinueGame)
         }
-
-
-
-
     }
 }
