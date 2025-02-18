@@ -47,6 +47,11 @@ class ConfigMainHelper{
         return sharedPreferences.getString(preferenceKeyLanguage, "English")
     }
 
+    fun readLanguage(context: Context): String? {
+        val sharedPreferences = context.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        return sharedPreferences.getString(preferenceKeyLanguage, "English")
+    }
+
 }
 
 

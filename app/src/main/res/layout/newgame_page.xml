@@ -33,12 +33,10 @@
 
         <Button
             android:id="@+id/btn_newgame_page_l1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/game_green"
             android:text="@string/btn_newgame_page_l1"
             android:textColor="#000000"
-            android:textSize="48sp" />
+            style="@style/NewGameButton" />
 
         <Space
             android:layout_width="match_parent"
@@ -46,12 +44,10 @@
 
         <Button
             android:id="@+id/btn_newgame_page_l2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/game_gray"
             android:text="@string/btn_newgame_page_l2"
             android:textColor="#000000"
-            android:textSize="48sp" />
+            style="@style/NewGameButton"/>
 
         <Space
             android:layout_width="match_parent"
@@ -59,12 +55,10 @@
 
         <Button
             android:id="@+id/btn_newgame_page_l3"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/game_nude"
             android:text="@string/btn_newgame_page_l3"
             android:textColor="#000000"
-            android:textSize="48sp" />
+            style="@style/NewGameButton" />
 
         <Space
             android:layout_width="match_parent"
@@ -72,12 +66,10 @@
 
         <Button
             android:id="@+id/btn_newgame_page_l4"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/game_red"
             android:text="@string/btn_newgame_page_l4"
             android:textColor="#000000"
-            android:textSize="48sp" />
+            style="@style/NewGameButton" />
 
         <Space
             android:layout_width="match_parent"
@@ -85,12 +77,10 @@
 
         <Button
             android:id="@+id/btn_newgame_page_l5"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
             android:background="@color/game_darkred"
             android:text="@string/btn_newgame_page_l5"
             android:textColor="#000000"
-            android:textSize="48sp" />
+            style="@style/NewGameButton" />
 
     </LinearLayout>
 

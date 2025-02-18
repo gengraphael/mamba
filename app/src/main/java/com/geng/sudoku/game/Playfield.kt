@@ -39,8 +39,8 @@ class Playfield (val activity: Activity) {
 
     private var width: Int = 0
     private var height: Int = 0
-    private var button_gap: Int = 0
-    private var block_gap: Int = 4
+    private var button_gap: Int = 10
+    private var block_gap: Int = 25
     private var button_gap_total = (button_gap*8)+(block_gap*2)
     private var button_width: Int = 0
     private var button_height: Int = 0
@@ -175,7 +175,7 @@ class Playfield (val activity: Activity) {
                 }
                 val xPosition = xGap + ((x-1)*button_width)
                 val yPosition = yGap + ((y-1)*button_height)
-                val button = this.createButton(xPosition,yPosition, button_width, button_height , "", R.color.sudoku_field, ButtonType.FIELD, x-1, y-1)
+                val button = this.createButton(xPosition,yPosition, button_width, button_height , "", R.color.sudoku_field, ButtonType.FIELD, x-1, y-1, borderSize = 3)
                 buttonsOfLine.add(button)
             }
             buttons.add(buttonsOfLine)
@@ -339,18 +339,28 @@ class Playfield (val activity: Activity) {
 
         val button = Button(activity).apply {
             setTypeface(null, Typeface.BOLD)
-            setPadding(0, 0, 0, 0)
+            setPadding(0, -10, 0, 0)
             background = buttonBackground
             text = value
-            layoutParams = RelativeLayout.LayoutParams(
-                width,
-                height
+            gravity = Gravity.CENTER
+            minHeight = 0
+            minWidth = 0
+            //gravity = Gravity.CENTER_VERTICAL or Gravity.CENTER_HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                addRule(RelativeLayout.CENTER_IN_PARENT, RelativeLayout.TRUE)
+                gravity = Gravity.CENTER
+                setMargins(0, 0, 0, 0)
             }
         }
         button.setTextColor(Color.parseColor("#000000"))
         button.textSize = 34f // todo dynamic
+
+        //setTypeface(null, if(isBold) Typeface.BOLD else Typeface.NORMAL)
+        //layoutParams = LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        //    setMargins(2, 2, 2, 2)
+        //}
 
 
         val params = RelativeLayout.LayoutParams(width, height).apply {
