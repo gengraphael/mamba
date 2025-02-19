@@ -37,9 +37,11 @@ class Playfield (val activity: Activity) {
     private val color_sudokue_numpad = "#898C71"
     val color_sudokue_field_highligh_border = "#A8876A"
 
+    private var border_field_size: Int = 4
+
     private var width: Int = 0
     private var height: Int = 0
-    private var button_gap: Int = 10
+    private var button_gap: Int = 0
     private var block_gap: Int = 25
     private var button_gap_total = (button_gap*8)+(block_gap*2)
     private var button_width: Int = 0
@@ -333,12 +335,12 @@ class Playfield (val activity: Activity) {
         val buttonBackground = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(ContextCompat.getColor(activity, backgroundColor))
-            setStroke(borderSize, Color.BLACK)
+            setStroke(borderSize, ContextCompat.getColor(activity, R.color.border_field))
             cornerRadius = radius
         }
 
         val button = Button(activity).apply {
-            setTypeface(null, Typeface.BOLD)
+            //setTypeface(null, Typeface.BOLD)
             setPadding(0, -10, 0, 0)
             background = buttonBackground
             text = value
@@ -354,7 +356,7 @@ class Playfield (val activity: Activity) {
                 setMargins(0, 0, 0, 0)
             }
         }
-        button.setTextColor(Color.parseColor("#000000"))
+        button.setTextColor(ContextCompat.getColor(activity, R.color.text_set))
         button.textSize = 34f // todo dynamic
 
         //setTypeface(null, if(isBold) Typeface.BOLD else Typeface.NORMAL)
@@ -416,8 +418,8 @@ class Playfield (val activity: Activity) {
         button.setOnClickListener(null)
         button.textSize = 34f
         val spannableString = SpannableString(text)
-        spannableString.setSpan(StyleSpan(Typeface.BOLD), 0, text.length, 0)
-        spannableString.setSpan(StyleSpan(Typeface.ITALIC), 0, text.length, 0)
+        //spannableString.setSpan(StyleSpan(Typeface.BOLD), 0, text.length, 0)
+        //spannableString.setSpan(StyleSpan(Typeface.ITALIC), 0, text.length, 0)
         button.text = spannableString
         button.setTextColor(ContextCompat.getColor(activity, R.color.text_inital))
     }
@@ -436,24 +438,23 @@ class Playfield (val activity: Activity) {
             }
         }
 
-        val colorRegular = R.color.sudoku_field
 
         val selectedCenterSettings = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(Color.LTGRAY)
-            setStroke(12, ContextCompat.getColor(activity, R.color.game_green))
+            setColor(ContextCompat.getColor(activity, R.color.sudoku_highlighted_center))
+            setStroke(0, ContextCompat.getColor(activity, R.color.border_field))
         }
 
         val selectedOtherSettings = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(Color.LTGRAY)
-            setStroke(3, Color.BLACK)
+            setColor(ContextCompat.getColor(activity, R.color.sudoku_highlighted))
+            setStroke(border_field_size, ContextCompat.getColor(activity, R.color.border_field))
         }
 
         val notSelectedSettings = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            setColor(ContextCompat.getColor(activity, colorRegular))
-            setStroke(2, Color.BLACK)
+            setColor(ContextCompat.getColor(activity, R.color.sudoku_field))
+            setStroke(border_field_size, ContextCompat.getColor(activity, R.color.border_field))
             //cornerRadius = 8f // Corner radius
         }
 
@@ -556,7 +557,7 @@ class Playfield (val activity: Activity) {
         val regularSettings = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(ContextCompat.getColor(activity, R.color.sudoku_field))
-            setStroke(2, Color.BLACK)
+            setStroke(border_field_size, ContextCompat.getColor(activity, R.color.border_field))
         }
         for (row in 0 until 9) {
             for (col in 0 until 9) {

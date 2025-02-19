@@ -16,10 +16,17 @@
     <color name="game_nude">#C6AC91</color>
     <color name="game_red">#A8876A</color>
     <color name="game_darkred">#634b36</color>
-    <color name="sudoku_field">#8F9791</color>
 
-    <color name="sudoku_wizard">#555e0f</color>
-    <color name="text_inital">#634b36</color>
+    <color name="sudoku_field">#ffffff</color>
+    <color name="sudoku_highlighted">#e8e9eb</color>
+    <color name="sudoku_highlighted_center">#a9caff</color>
+
+    <color name="border_field">#e0e0e0</color>
+
+    <color name="sudoku_wizard">#4CBB17</color>
+    <color name="text_inital">#383838</color>
+    <color name="text_set">#0c61d7</color>
+
 
 
 </resources>

@@ -3,7 +3,7 @@
     <string name="btn_main_page_newgame">NEUES SPIEL</string>
     <string name="btn_main_page_continue">FORTSETZEN</string>
     <string name="btn_main_page_settings">EINSTELLUNGEN</string>
-    <string name="btn_main_page_noadds">KEINE WERBUNG</string>
+    <string name="btn_main_page_noadds">WERBEFREI</string>
 
     <string name="btn_newgame_page_l1">SEHR EINFACH</string>
     <string name="btn_newgame_page_l2">EINFACH</string>
@@ -24,5 +24,12 @@
     <string name="text_meta_mistakes">Fehler</string>
     <string name="text_meta_time">Zeit</string>
     <string name="text_meta_open">Offen</string>
+
+    <string name="adfree_1">Zahle 0.20€ für WERBEFREI</string>
+    <string name="adfree_2">Zahle 0.50€ für WERBEFREI</string>
+    <string name="adfree_3">Zahle 1.00€ für WERBEFREI</string>
+    <string name="adfree_4">Zahle 2.00€ für WERBEFREI</string>
+    <string name="adfree_5">Zahle 5.00€ für WERBEFREI</string>
+    <string name="adfree_6">Zahle 10.00€ für WERBEFREI</string>
 
 </resources>
