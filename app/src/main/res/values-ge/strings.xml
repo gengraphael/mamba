@@ -4,6 +4,7 @@
     <string name="btn_main_page_continue">FORTSETZEN</string>
     <string name="btn_main_page_settings">EINSTELLUNGEN</string>
     <string name="btn_main_page_noadds">WERBEFREI</string>
+    <string name="btn_main_page_howto">ANLEITUNG</string>
 
     <string name="btn_newgame_page_l1">SEHR EINFACH</string>
     <string name="btn_newgame_page_l2">EINFACH</string>

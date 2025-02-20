@@ -50,5 +50,11 @@ class ManagerMainPage(private val activity: Activity){
             layout.removeView(spacer)
             layout.removeView(btnContinueGame)
         }
+
+        // listener continue
+        val btnHowto: Button = activity.findViewById((R.id.btn_howto))
+        btnHowto.setOnClickListener{
+            manager.howtoPage()
+        }
     }
 }

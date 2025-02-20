@@ -46,6 +46,7 @@ class ManagerSettings(private val activity: Activity){
                 val selectedlanguageBySpinner = parent.getItemAtPosition(position).toString()
                 ConfigMainHelper().writeLanguage(activity, selectedlanguageBySpinner)
                 LanguageHelper().changeLanguage(selectedlanguageBySpinner)
+                ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
             }
 
             override fun onNothingSelected(parent: AdapterView<*>) {

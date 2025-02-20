@@ -57,6 +57,10 @@ class Manager(private val activity: Activity) {
         ManagerGame(activity).gamePageContinue(this)
     }
 
+    fun howtoPage() {
+        ManagerHowto(activity).howtoPage(this)
+    }
+
     private fun loadAd() {
         val adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)
