@@ -17,7 +17,7 @@
     <string name="text_settings_language">SPRACHE</string>
 
     <string name="text_settings_addfree">WERBUNG</string>
-    <string name="text_settings_addfree_sub">Thank you for playing with my app. Here you can deactivate the advertising banner until the next time you start the app.</string>
+    <string name="text_settings_addfree_sub">Vielen Dank, dass Sie mit meiner App spielen. Hier können Sie den Werbebanner bis zum nächsten Start der App deaktivieren.</string>
     <string name="text_settings_addfree_off">AUS</string>
     <string name="text_settings_addfree_on">AN</string>
 
