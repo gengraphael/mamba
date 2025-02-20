@@ -124,4 +124,66 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/btn_hint_toggle" />
 
+    <EditText
+        android:id="@+id/text_addfree"
+        android:layout_width="300dp"
+        android:layout_height="30dp"
+        android:layout_marginTop="12dp"
+        android:background="@android:color/transparent"
+        android:inputType="text"
+        android:text="@string/text_settings_addfree"
+        android:textAlignment="center"
+        android:textColor="#000000"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/divider_hint"/>
+
+    <EditText
+        android:id="@+id/text_addfree_sub"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="0dp"
+        android:minLines="1"
+        android:maxLines="10"
+        android:inputType="textMultiLine"
+        android:background="@android:color/transparent"
+        android:text="@string/text_settings_addfree_sub"
+        android:textAlignment="center"
+        android:textColor="#000000"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/text_addfree"/>
+
+    <ToggleButton
+        android:id="@+id/btn_addfree"
+        android:layout_width="300dp"
+        android:layout_height="30dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/toggle_button_background"
+        android:text="ToggleButton"
+        android:textColor="#000000"
+        android:textOff="@string/text_settings_addfree_off"
+        android:textOn="@string/text_settings_addfree_on"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:checked="false"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/text_addfree_sub" />
+
+    <View
+        android:id="@+id/divider_addfree"
+        android:layout_width="320dp"
+        android:layout_height="2dp"
+        android:layout_marginTop="4dp"
+        android:background="@color/black"
+        android:foregroundTint="#000000"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btn_addfree" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

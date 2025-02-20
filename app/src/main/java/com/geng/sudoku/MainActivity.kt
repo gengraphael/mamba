@@ -19,8 +19,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+var isAdfree: Boolean = false
 
 class MainActivity : AppCompatActivity() {
+
+
 
     private lateinit var binding: MainPageBinding
     val manager: Manager = Manager(this)

@@ -9,6 +9,7 @@ import android.widget.Spinner
 import android.widget.SpinnerAdapter
 import android.widget.ToggleButton
 import com.geng.sudoku.R
+import com.geng.sudoku.isAdfree
 
 class ManagerSettings(private val activity: Activity){
 
@@ -71,5 +72,18 @@ class ManagerSettings(private val activity: Activity){
         }
         val active = ConfigMainHelper().readHelp(activity)
         helpButton.isChecked = active
+
+        // ------------------------------------
+        // setup addfree button
+        // ------------------------------------
+        val addfreeButton: ToggleButton = activity.findViewById(R.id.btn_addfree)
+        addfreeButton.setOnCheckedChangeListener { compoundButton, isChecked ->
+            if(isChecked){
+                isAdfree = true
+            }else {
+                isAdfree = false
+            }
+        }
+        addfreeButton.isChecked = isAdfree
     }
 }

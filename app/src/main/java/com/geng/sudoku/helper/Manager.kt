@@ -3,6 +3,7 @@ package com.geng.sudoku.helper
 import android.app.Activity
 import com.geng.sudoku.R
 import com.geng.sudoku.game.SudokuGenerator
+import com.geng.sudoku.isAdfree
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
@@ -22,14 +23,16 @@ class Manager(private val activity: Activity) {
         ManagerMainPage(activity).mainPage(this)
 
         // adds banner
-        MobileAds.initialize(activity)
-        adView = activity.findViewById(R.id.adView)
-        adJob = CoroutineScope(Dispatchers.Main).launch {
-            val adRequest = AdRequest.Builder().build()
-            adView.loadAd(adRequest)
-            while (isActive) {
-                delay(adInterval)
-                loadAd()
+        if (!isAdfree) {
+            MobileAds.initialize(activity)
+            adView = activity.findViewById(R.id.adView)
+            adJob = CoroutineScope(Dispatchers.Main).launch {
+                val adRequest = AdRequest.Builder().build()
+                adView.loadAd(adRequest)
+                while (isActive) {
+                    delay(adInterval)
+                    loadAd()
+                }
             }
         }
     }

@@ -26,6 +26,7 @@ class ManagerMainPage(private val activity: Activity){
         val btnNoadds: Button = activity.findViewById(R.id.btn_noadds)
         btnNoadds.setOnClickListener {
             manager.noaddsPage()
+            manager.settingsPage()
         }
 
         // listener newgame button
