@@ -39,6 +39,7 @@ class Playfield (val activity: Activity) {
 
     private var border_field_size: Int = 4
 
+    private var width_offset: Int = 0
     private var width: Int = 0
     private var height: Int = 0
     private var button_gap: Int = 0
@@ -115,6 +116,18 @@ class Playfield (val activity: Activity) {
                     height = (layout.height ).toInt()
                     width = (layout.width ).toInt()
 
+                    var factor = 5f/8f
+                    var calc_width = (height * factor).toInt()
+                    var calc_height = (width / factor).toInt()
+
+                    if (calc_width>width){
+                        height = calc_height
+                    } else {
+                        width_offset = ((width-calc_width)/2).toInt()
+                        width = calc_width
+
+                    }
+
                     // remaining size for buttons
                     val remaining = width - button_gap_total
                     button_width = (remaining / 9).toInt()
@@ -137,12 +150,12 @@ class Playfield (val activity: Activity) {
         for (x in 1..9){
             val buttonsOfLine:MutableList<Button> = mutableListOf()
             if (x==4){
-                line_vertical_1[0] = (xGap + ((x-1)*button_width)) + (block_gap/2)
-                line_vertical_1[2] = (xGap + ((x-1)*button_width)) + (block_gap/2)
+                line_vertical_1[0] = width_offset + (xGap + ((x-1)*button_width)) + (block_gap/2)
+                line_vertical_1[2] = width_offset + (xGap + ((x-1)*button_width)) + (block_gap/2)
             }
             if (x==7){
-                line_vertical_2[0] = (xGap + ((x-1)*button_width)) + (block_gap/2)
-                line_vertical_2[2] = (xGap + ((x-1)*button_width)) + (block_gap/2)
+                line_vertical_2[0] = width_offset + (xGap + ((x-1)*button_width)) + (block_gap/2)
+                line_vertical_2[2] = width_offset + (xGap + ((x-1)*button_width)) + (block_gap/2)
             }
             if (x in listOf(4,7)){
                 xGap += block_gap
@@ -150,8 +163,10 @@ class Playfield (val activity: Activity) {
                 xGap += button_gap
             }
             if (x==9){
-                line_horizontal_1[2] = (xGap + ((x)*button_width))
-                line_horizontal_2[2] = (xGap + ((x)*button_width))
+                line_horizontal_1[0] = width_offset
+                line_horizontal_2[0] = width_offset
+                line_horizontal_1[2] = width_offset + (xGap + ((x)*button_width))
+                line_horizontal_2[2] = width_offset + (xGap + ((x)*button_width))
             }
             yGap = 0
             for (y in 1..9){
@@ -173,9 +188,10 @@ class Playfield (val activity: Activity) {
                 if (y==9){
                     line_vertical_1[3] = (yGap + ((y)*button_height))
                     line_vertical_2[3] = (yGap + ((y)*button_height))
+
                     max_y_sudoku_buttons = (yGap + ((y)*button_height))
                 }
-                val xPosition = xGap + ((x-1)*button_width)
+                val xPosition = width_offset + (xGap + ((x-1)*button_width))
                 val yPosition = yGap + ((y-1)*button_height)
                 val button = this.createButton(xPosition,yPosition, button_width, button_height , "", R.color.sudoku_field, ButtonType.FIELD, x-1, y-1, borderSize = 3)
                 buttonsOfLine.add(button)
@@ -193,7 +209,7 @@ class Playfield (val activity: Activity) {
         val gap = (numpad_button_width/20).toInt()
         val gapped_numpad_button_width = numpad_button_width - (gap*2)
         val gapped_numpad_button_height = numpad_button_height - (gap*2)
-        val start_x = (width / 2) - ((numpad_button_width*3)/2)
+        val start_x = width_offset + ((width / 2) - ((numpad_button_width*3)/2))
         for (x in 1..3){
             val buttonsOfLine:MutableList<Button> = mutableListOf()
             for (y in 1..3){
@@ -203,18 +219,18 @@ class Playfield (val activity: Activity) {
 
                 if (y==1 && x==1){
                     val end_x = x_position
-                    createAdditionlButton(AdditionalButtonType.REVERT, color, y_position, 0, end_x, gapped_numpad_button_height )
+                    createAdditionlButton(AdditionalButtonType.REVERT, color, y_position, width_offset, end_x, gapped_numpad_button_height )
                 }
 
                 if (y==3 && x==1){
                     val end_x = x_position
-                    createAdditionlButton(AdditionalButtonType.WIZARD, color, y_position, 0, end_x, gapped_numpad_button_height )
+                    createAdditionlButton(AdditionalButtonType.WIZARD, color, y_position, width_offset, end_x, gapped_numpad_button_height )
                 }
 
                 if (y==3 && x==3){
                     val meta_start_x = x_position + gapped_numpad_button_width + gap
                     val meta_start_y = start_y + gap
-                    val meta_end_x = width
+                    val meta_end_x = width_offset + width
                     val meta_height = (y_position+gapped_numpad_button_height)-meta_start_y
                     createMetadataField(meta_start_x, meta_start_y, meta_end_x, meta_height, color)
                 }
@@ -291,7 +307,7 @@ class Playfield (val activity: Activity) {
         val width = end_x-start_x
         val button_width = ((width)*0.8f).toInt()
         val button_height = height
-        val x_position = 0 //((width-button_width)/2).toInt()
+        val x_position = start_x //((width-button_width)/2).toInt()
         val y_position = start_y
 
         var icon = R.drawable.revert
