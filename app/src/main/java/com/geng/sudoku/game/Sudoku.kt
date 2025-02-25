@@ -50,7 +50,9 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
     fun setupGame(difficulty: SudokuGenerator.Difficulty) {
         saver.clear()
         this.waitPlayfieldReady()
-        engine.newGame(difficulty)
+        activity.runOnUiThread(Runnable {
+            engine.newGame(difficulty)
+        })
         general()
     }
 
@@ -195,7 +197,13 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
 
             // open
             val totalOpenFields = engine.validateOpenFields()
-            playfield.updateMetadata(durationFormatted, totalOpenFields.toString(), engine.errorCounter.toString())
+            activity.runOnUiThread(Runnable {
+                playfield.updateMetadata(
+                    durationFormatted,
+                    totalOpenFields.toString(),
+                    engine.errorCounter.toString()
+                )
+            })
 
             Thread.sleep(999)
         }

@@ -19,10 +19,10 @@ fun createTextfield(activity: Activity, textfieldText: String, isBold: Boolean, 
         textSize = textsize
         gravity = Gravity.CENTER
         setTextColor(Color.BLACK)
-        setPadding(2, 2, 2, 2)
+        //setPadding(2, 2, 2, 2)
         setTypeface(null, if(isBold) Typeface.BOLD else Typeface.NORMAL)
         layoutParams = LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            setMargins(2, 2, 2, 2)
+            setMargins(1, 1, 1, 1)
         }
     }
     return textView

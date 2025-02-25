@@ -11,6 +11,14 @@ import android.widget.ToggleButton
 import com.geng.sudoku.R
 import com.geng.sudoku.isAdfree
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import com.geng.sudoku.MainActivity
+import kotlin.system.exitProcess
+
+
 class ManagerSettings(private val activity: Activity){
 
     fun settingsPage(manager: Manager){
@@ -87,4 +95,6 @@ class ManagerSettings(private val activity: Activity){
         }
         addfreeButton.isChecked = isAdfree
     }
+
 }
+

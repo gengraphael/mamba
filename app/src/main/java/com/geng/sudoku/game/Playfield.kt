@@ -1,14 +1,14 @@
 package com.geng.sudoku.game
 
 import EasyLineView
+import android.R.attr.buttonStyle
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.SpannableString
-import android.text.style.StyleSpan
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -20,6 +20,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
+
 
 enum class ButtonType{
     FIELD, NUMPAD, REVERT, WIZARD
@@ -36,6 +37,9 @@ class Playfield (val activity: Activity) {
 
     private val color_sudokue_numpad = "#898C71"
     val color_sudokue_field_highligh_border = "#A8876A"
+
+    //private val styledContextFieldButton = ContextThemeWrapper(activity, R.style.FieldButton)
+    //private val styledContextNumpadButton = ContextThemeWrapper(activity, R.style.NumpadButton)
 
     private var border_field_size: Int = 4
 
@@ -72,7 +76,9 @@ class Playfield (val activity: Activity) {
     var textFieldOpen: TextView? = null
 
     fun setupButtons(){
-        this.setDimensionsAndGaps()
+        activity.runOnUiThread(Runnable {
+            this.setDimensionsAndGaps()
+        })
     }
     
     fun createSudokuLines(){
@@ -230,7 +236,7 @@ class Playfield (val activity: Activity) {
                 if (y==3 && x==3){
                     val meta_start_x = x_position + gapped_numpad_button_width + gap
                     val meta_start_y = start_y + gap
-                    val meta_end_x = width_offset + width
+                    val meta_end_x = width_offset + width + width_offset
                     val meta_height = (y_position+gapped_numpad_button_height)-meta_start_y
                     createMetadataField(meta_start_x, meta_start_y, meta_end_x, meta_height, color)
                 }
@@ -260,6 +266,7 @@ class Playfield (val activity: Activity) {
     ) {
         var width = metaEndX-metaStartX
         width = ((width)*0.8f).toInt()
+
         val linearLayout = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = RelativeLayout.LayoutParams(
@@ -279,22 +286,38 @@ class Playfield (val activity: Activity) {
             topMargin = metaStartY  // y position
         }
 
+        var spacerSize = 15
+        var textSizeLabel = 10f
+        var textsizeValue = 12f
+        var withSpacer = true
+        if (height < 300){
+            textSizeLabel = 0f
+            textsizeValue = 0f
+            withSpacer = false
+            spacerSize = 3
+        }
+
         // Schwierigkeit
-        linearLayout.addView(createVerticalSpacer(activity, 5))
+        linearLayout.addView(createVerticalSpacer(activity, 2))
         linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_level), false, width, 10f))
         textFieldLevel = createTextfield(activity, "", true, width)
         linearLayout.addView(textFieldLevel)
-        linearLayout.addView(createVerticalSpacer(activity, 20))
+        linearLayout.addView(createVerticalSpacer(activity, spacerSize))
         // Fehler
         linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_mistakes), false, width, 10f))
         textFieldMistakes = createTextfield(activity, "0", true, width)
         linearLayout.addView(textFieldMistakes)
-        linearLayout.addView(createVerticalSpacer(activity, 20))
+        linearLayout.addView(createVerticalSpacer(activity, spacerSize))
+
+
         // Remaining
-        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_open), false, width, 10f))
-        textFieldOpen = createTextfield(activity, "0", true, width)
+        linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_open), false, width, textSizeLabel))
+        textFieldOpen = createTextfield(activity, "0", true, width, textsizeValue)
         linearLayout.addView(textFieldOpen)
-        linearLayout.addView(createVerticalSpacer(activity, 20))
+        if (withSpacer){
+            linearLayout.addView(createVerticalSpacer(activity, spacerSize))
+        }
+
         // Time
         linearLayout.addView(createTextfield(activity, activity.getString(R.string.text_meta_time), false, width, 10f))
         textFieldTime = createTextfield(activity, "00:00", true, width)
@@ -327,11 +350,11 @@ class Playfield (val activity: Activity) {
         newButton.compoundDrawablePadding = 0
         newButton.setPadding(0, 0, 0, 0)
         newButton.gravity = Gravity.CENTER
+        // newButton.apply{context.setTheme(R.style.NumpadButton)}
+        // newButton.setTextAppearance(R.style.FieldButton)
         button = newButton
     }
 
-
-    
 
 
 
@@ -355,7 +378,7 @@ class Playfield (val activity: Activity) {
             cornerRadius = radius
         }
 
-        val button = Button(activity).apply {
+        val button = Button(ContextThemeWrapper(activity, R.style.FieldButton)).apply {
             //setTypeface(null, Typeface.BOLD)
             setPadding(0, -10, 0, 0)
             background = buttonBackground
@@ -373,7 +396,11 @@ class Playfield (val activity: Activity) {
             }
         }
         button.setTextColor(ContextCompat.getColor(activity, R.color.text_set))
-        button.textSize = 34f // todo dynamic
+        //button.textSize = 34f // todo dynamic
+
+
+        // button.apply{context.setTheme(R.style.FieldButton)}
+        //button.setTextAppearance(R.style.FieldButton)
 
         //setTypeface(null, if(isBold) Typeface.BOLD else Typeface.NORMAL)
         //layoutParams = LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.WRAP_CONTENT).apply {

@@ -1,5 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <style name="EmptyStyle">
+    </style>
+
+    <style name="FieldButton">
+        <item name="android:textSize">48sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">48sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
+
+    <style name="NumpadButton">
+        <item name="android:textSize">48sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">30sp</item>
+        <item name="android:autoSizeMaxTextSize">48sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+    </style>
     <style name="MainButton">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
