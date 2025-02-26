@@ -19,11 +19,10 @@
         app:srcCompat="@drawable/logo"
         tools:layout_editor_absoluteX="11dp" />
 
-    <LinearLayout
-        android:id="@+id/button_container"
+    <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="300dp"
         android:layout_height="match_parent"
-        android:layout_marginTop="100dp"
+        android:layout_marginTop="90dp"
         android:layout_marginBottom="110dp"
         android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
@@ -31,58 +30,65 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <Button
-            android:id="@+id/btn_newgame_page_l1"
-            android:background="@color/game_green"
-            android:text="@string/btn_newgame_page_l1"
-            android:textColor="#000000"
-            style="@style/NewGameButton" />
-
-        <Space
+        <LinearLayout
+            android:id="@+id/button_container"
             android:layout_width="match_parent"
-            android:layout_height="10dp" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-        <Button
-            android:id="@+id/btn_newgame_page_l2"
-            android:background="@color/game_gray"
-            android:text="@string/btn_newgame_page_l2"
-            android:textColor="#000000"
-            style="@style/NewGameButton"/>
+            <Button
+                android:id="@+id/btn_newgame_page_l1"
+                android:background="@color/game_green"
+                android:text="@string/btn_newgame_page_l1"
+                android:textColor="#000000"
+                style="@style/NewGameButton" />
 
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="10dp" />
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="10dp" />
 
-        <Button
-            android:id="@+id/btn_newgame_page_l3"
-            android:background="@color/game_nude"
-            android:text="@string/btn_newgame_page_l3"
-            android:textColor="#000000"
-            style="@style/NewGameButton" />
+            <Button
+                android:id="@+id/btn_newgame_page_l2"
+                android:background="@color/game_gray"
+                android:text="@string/btn_newgame_page_l2"
+                android:textColor="#000000"
+                style="@style/NewGameButton"/>
 
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="10dp" />
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="10dp" />
 
-        <Button
-            android:id="@+id/btn_newgame_page_l4"
-            android:background="@color/game_red"
-            android:text="@string/btn_newgame_page_l4"
-            android:textColor="#000000"
-            style="@style/NewGameButton" />
+            <Button
+                android:id="@+id/btn_newgame_page_l3"
+                android:background="@color/game_nude"
+                android:text="@string/btn_newgame_page_l3"
+                android:textColor="#000000"
+                style="@style/NewGameButton" />
 
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="10dp" />
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="10dp" />
 
-        <Button
-            android:id="@+id/btn_newgame_page_l5"
-            android:background="@color/game_darkred"
-            android:text="@string/btn_newgame_page_l5"
-            android:textColor="#000000"
-            style="@style/NewGameButton" />
+            <Button
+                android:id="@+id/btn_newgame_page_l4"
+                android:background="@color/game_red"
+                android:text="@string/btn_newgame_page_l4"
+                android:textColor="#000000"
+                style="@style/NewGameButton" />
 
-    </LinearLayout>
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="10dp" />
+
+            <Button
+                android:id="@+id/btn_newgame_page_l5"
+                android:background="@color/game_darkred"
+                android:text="@string/btn_newgame_page_l5"
+                android:textColor="#000000"
+                style="@style/NewGameButton" />
+
+        </LinearLayout>
+    </ScrollView>
 
     <ImageView
         android:id="@+id/publishing_logo"
