@@ -56,5 +56,17 @@ class ManagerMainPage(private val activity: Activity){
         btnHowto.setOnClickListener{
             manager.howtoPage()
         }
+
+
+        // all textsizes to the same
+        val language = ConfigMainHelper().readLanguage(activity)
+        val localOfLanguage = language?.let { languageToLocale(it) }
+        val textsize_mainpage = (SystemApplication.instance as SystemApplication).textsizes.getOrDefault(localOfLanguage+"_"+"mainpage", 24f)
+        btnNewGame.textSize = textsize_mainpage
+        btnContinueGame.textSize = textsize_mainpage
+        btnSettings.textSize = textsize_mainpage
+        btnNoadds.textSize = textsize_mainpage
+        btnHowto.textSize = textsize_mainpage
+
     }
 }

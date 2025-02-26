@@ -13,6 +13,7 @@
     <string name="btn_newgame_page_l5">SUPER SCHWER</string>
 
     <string name="text_settings_help">HILFE</string>
+    <string name="text_settings_help_sub">Mit dieser \'HILFE\' Einstellung auf \'AN\' werden fehlerhafte Felder im 9x9 Spielfeld rot markiert und mit dem Wizard-Symbol Knopf kann ein weiteres Feld mit einem richtigen Wert befüllt werden.</string>
     <string name="text_settings_help_off">AUS</string>
     <string name="text_settings_help_on">AN</string>
     <string name="text_settings_language">SPRACHE</string>

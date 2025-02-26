@@ -12,6 +12,13 @@ class SystemApplication : Application() {
     var verbose: Boolean = true
     var continueGame: Boolean = false
 
+    var textsizes: Map<String, Float> = mapOf(
+        "en_mainpage" to 40f,
+        "en_newgamepage" to 40f,
+        "ge_mainpage" to 37f,
+        "ge_newgamepage" to 37f,
+    )
+
 
     override fun onCreate() {
         super.onCreate()

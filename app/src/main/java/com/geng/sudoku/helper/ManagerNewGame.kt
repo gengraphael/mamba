@@ -4,6 +4,7 @@ import android.app.Activity
 import android.widget.Button
 import android.widget.ImageButton
 import com.geng.sudoku.R
+import com.geng.sudoku.SystemApplication
 import com.geng.sudoku.game.SudokuGenerator
 
 class ManagerNewGame(private val activity: Activity) {
@@ -44,5 +45,15 @@ class ManagerNewGame(private val activity: Activity) {
         btnL5.setOnClickListener {
             manager.gamePage(SudokuGenerator.Difficulty.EXPERT)
         }
+
+        // all textsizes to the same
+        val language = ConfigMainHelper().readLanguage(activity)
+        val localOfLanguage = language?.let { languageToLocale(it) }
+        val textsize_mainpage = (SystemApplication.instance as SystemApplication).textsizes.getOrDefault(localOfLanguage+"_"+"newgamepage", 24f)
+        btnL1.textSize = textsize_mainpage
+        btnL2.textSize = textsize_mainpage
+        btnL3.textSize = textsize_mainpage
+        btnL4.textSize = textsize_mainpage
+        btnL5.textSize = textsize_mainpage
     }
 }

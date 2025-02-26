@@ -2,11 +2,15 @@ package com.geng.sudoku
 
 import android.content.Context
 import android.os.Bundle
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.Space
 import androidx.appcompat.app.AppCompatActivity
 import com.geng.sudoku.databinding.MainPageBinding
 import com.geng.sudoku.helper.ConfigMainHelper
 import com.geng.sudoku.helper.LanguageHelper
 import com.geng.sudoku.helper.Manager
+import com.geng.sudoku.helper.languageToLocale
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
@@ -62,6 +66,8 @@ class MainActivity : AppCompatActivity() {
         // https://play.google.com/sdks/details/com-google-android-gms-play-services-ads
         // https://admob.google.com/signup?pli=1&sac=true
         // app:adUnitId="ca-app-pub-5813141346456864~8767389689"
+
+
 
     }
 }

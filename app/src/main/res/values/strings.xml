@@ -13,6 +13,7 @@
     <string name="btn_newgame_page_l5">SUPER HARD</string>
 
     <string name="text_settings_help">HELP</string>
+    <string name="text_settings_help_sub">With this \'HELP\' setting to \'ON\' incorrect fields in the 9x9 playcard are marked red and with the wizard-symbol button another field can be filled with a correct value. </string>
     <string name="text_settings_help_off">OFF</string>
     <string name="text_settings_help_on">ON</string>
     <string name="text_settings_language">LANGUAGE</string>
