@@ -11,9 +11,11 @@
 
     <ImageView
         android:id="@+id/main_logo"
-        android:layout_width="389dp"
+        android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginLeft="15dp"
+        android:layout_marginRight="15dp"
         android:cropToPadding="false"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/logo"
@@ -102,10 +104,10 @@
 
     <ImageButton
         android:id="@+id/btn_back"
-        android:layout_width="80dp"
+        android:layout_width="60dp"
         android:layout_height="60dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginStart="15dp"
+        android:layout_marginTop="15dp"
         android:backgroundTint="#00000000"
         android:scaleX="2"
         android:scaleY="2"
