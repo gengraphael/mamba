@@ -44,12 +44,12 @@ class ConfigMainHelper{
 
     fun readLanguage(activity: Activity): String? {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
-        return sharedPreferences.getString(preferenceKeyLanguage, "English")
+        return sharedPreferences.getString(preferenceKeyLanguage, "Deutsch")
     }
 
     fun readLanguage(context: Context): String? {
         val sharedPreferences = context.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
-        return sharedPreferences.getString(preferenceKeyLanguage, "English")
+        return sharedPreferences.getString(preferenceKeyLanguage, "Deutsch")
     }
 
 }

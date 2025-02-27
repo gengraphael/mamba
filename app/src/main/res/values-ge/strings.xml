@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Sudoku</string>
+    <string name="app_name">Simple Sudoku</string>
     <string name="btn_main_page_newgame">NEUES SPIEL</string>
     <string name="btn_main_page_continue">FORTSETZEN</string>
     <string name="btn_main_page_settings">EINSTELLUNGEN</string>

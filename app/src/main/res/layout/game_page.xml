@@ -11,9 +11,11 @@
 
     <ImageView
         android:id="@+id/main_logo"
-        android:layout_width="389dp"
+        android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginLeft="15dp"
+        android:layout_marginRight="15dp"
         android:cropToPadding="false"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/logo"
@@ -31,10 +33,10 @@
 
     <ImageButton
         android:id="@+id/btn_back"
-        android:layout_width="80dp"
+        android:layout_width="60dp"
         android:layout_height="60dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginStart="15dp"
+        android:layout_marginTop="15dp"
         android:backgroundTint="#00000000"
         android:scaleX="2"
         android:scaleY="2"
@@ -90,7 +92,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         app:adSize="FULL_BANNER"
-        app:adUnitId="ca-app-pub-3940256099942544/6300978111"
+        app:adUnitId="ca-app-pub-5813141346456864/8767389689"
         app:layout_constraintBottom_toBottomOf="parent"
         tools:layout_editor_absoluteX="0dp" />
 

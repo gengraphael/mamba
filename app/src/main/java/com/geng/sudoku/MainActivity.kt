@@ -1,27 +1,16 @@
 package com.geng.sudoku
 
-import android.content.Context
+import android.os.Build
 import android.os.Bundle
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.Space
+import android.view.Window
+import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.geng.sudoku.databinding.MainPageBinding
 import com.geng.sudoku.helper.ConfigMainHelper
 import com.geng.sudoku.helper.LanguageHelper
 import com.geng.sudoku.helper.Manager
-import com.geng.sudoku.helper.languageToLocale
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.MobileAds
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 
 var isAdfree: Boolean = false
 
@@ -35,6 +24,9 @@ class MainActivity : AppCompatActivity() {
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        hideStatusBar()
+
         (SystemApplication.instance as SystemApplication).context = this
         (SystemApplication.instance as SystemApplication).density = resources.displayMetrics.density
 
@@ -70,4 +62,9 @@ class MainActivity : AppCompatActivity() {
 
 
     }
+
+    private fun hideStatusBar(){
+        supportActionBar?.hide()
+    }
+
 }
