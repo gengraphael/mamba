@@ -9,6 +9,8 @@ import com.geng.sudoku.SystemApplication
 const val preferenceName = "SudokuPreference"
 const val preferenceKeyHelp = "SettingsHelp"
 const val preferenceKeyLanguage = "SettingsLanguageSelected"
+const val preferenceKeyContinue = "ContinueValue"
+const val preferenceKeyContinueState = "ContinueState"
 
 
 
@@ -19,6 +21,30 @@ class ConfigMainHelper{
         } else {
             return false
         }
+    }
+
+    fun writeContinue(activity: Activity, continueState: Boolean) {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val editor = sharedPreferences.edit()
+        editor.putBoolean(preferenceKeyContinueState, continueState)
+        editor.apply()
+    }
+
+    fun readContinue(activity: Activity): Boolean {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        return sharedPreferences.getBoolean(preferenceKeyContinueState, false)
+    }
+
+    fun writeContinueValues(activity: Activity, encodeToString: String) {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val editor = sharedPreferences.edit()
+        editor.putString(preferenceKeyContinue, encodeToString)
+        editor.apply()
+    }
+
+    fun readContinueValues(activity: Activity): String? {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        return sharedPreferences.getString(preferenceKeyContinue, "")
     }
 
     @SuppressLint("CommitPrefEdits")
@@ -51,6 +77,8 @@ class ConfigMainHelper{
         val sharedPreferences = context.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         return sharedPreferences.getString(preferenceKeyLanguage, "Deutsch")
     }
+
+
 
 }
 

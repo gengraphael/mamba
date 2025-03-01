@@ -40,7 +40,9 @@ class ManagerMainPage(private val activity: Activity){
         btnContinueGame.setOnClickListener{
             manager.gamePageContinue()
         }
-        if((SystemApplication.instance as SystemApplication).continueGame == false){
+
+        val continueGame = ConfigMainHelper().readContinue(activity)
+        if(!continueGame){
             //btnContinueGame.isEnabled = false
             //btnContinueGame.alpha = 0.4f
             //btnContinueGame.setBackgroundColor(Color.WHITE)
@@ -69,4 +71,6 @@ class ManagerMainPage(private val activity: Activity){
         btnHowto.textSize = textsize_mainpage
 
     }
+
+
 }

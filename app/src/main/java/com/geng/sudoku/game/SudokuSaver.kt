@@ -1,17 +1,21 @@
 package com.geng.sudoku.game
 
-import android.content.Context
+import android.app.Activity
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.geng.sudoku.SystemApplication
-import com.google.gson.Gson
+import com.geng.sudoku.helper.ConfigMainHelper
 import org.json.JSONObject
-import java.io.File
-import java.io.FileInputStream
-import java.io.FileWriter
-import java.io.IOException
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
+import java.util.Base64
 
 const val file_name_save = "save.json"
 
 class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEngine) {
+    val cmh =  ConfigMainHelper()
     val key_durationseconds = "durationseconds"
     val key_durationminutes = "durationminutes"
     val key_hardeness = "hardeness"
@@ -21,7 +25,7 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
     val key_action = "action"
     val separator = "#"
 
-    fun save() {
+    fun save(activity: Activity) {
         var sudokuStateMap = emptyMap<String, Any>().toMutableMap()
 
         //duration
@@ -75,69 +79,60 @@ class SudokuSaver(private val playfield: Playfield, private val engine: SudokuEn
 
 
         // write file
-        write(sudokuStateMap)
-        (SystemApplication.instance as SystemApplication).continueGame = true
+        write(activity, sudokuStateMap)
+        cmh.writeContinue(activity, true)
     }
 
-    fun clear() {
+    fun clear(activity: Activity) {
         val sudokuStateMap = emptyMap<String, Any>().toMutableMap()
-        write(sudokuStateMap)
-        (SystemApplication.instance as SystemApplication).continueGame = false
+        write(activity, sudokuStateMap)
+        cmh.writeContinue(activity, false)
     }
 
-    fun write(sudokuStateMap: MutableMap<String, Any>) {
-        val context: Context? = (SystemApplication.instance as SystemApplication).context
-        if (context != null) {
-            val jsonString = Gson().toJson(sudokuStateMap)
-            val file = File(context.filesDir, file_name_save)
-            try {
-                FileWriter(file).use { writer ->
-                    writer.write(jsonString)
-                }
-                println("Savefile erfolgreich geschrieben: ${file.absolutePath}")
-            } catch (e: IOException) {
-                e.printStackTrace()
-                println("Fehler beim Schreiben des Savefile: ${e.message}")
-            }
+    fun write(activity: Activity, sudokuStateMap: MutableMap<String, Any>) {
+        val byteArrayOutputStream = ByteArrayOutputStream()
+        val objectOutputStream = ObjectOutputStream(byteArrayOutputStream)
+        objectOutputStream.writeObject(sudokuStateMap)
+        objectOutputStream.close()
+        cmh.writeContinueValues(activity, Base64.getEncoder().encodeToString(byteArrayOutputStream.toByteArray()))
+    }
+
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun read(activity: Activity): Map<String, Any> {
+        val contentBase64 = cmh.readContinueValues(activity)
+        val bytes = Base64.getDecoder().decode(contentBase64)
+        val byteArrayInputStream = ByteArrayInputStream(bytes)
+        val objectInputStream = ObjectInputStream(byteArrayInputStream)
+        val saveFileContent = objectInputStream.readObject()
+
+        if (saveFileContent is String){
+            return mutableMapOf<String, Any>()
         }
+        return  saveFileContent as MutableMap<String, Any>
     }
 
-
-    fun read(): String {
-        val context: Context? = (SystemApplication.instance as SystemApplication).context
-        if (context != null){
-            val file = File(context.filesDir, file_name_save)
-            return try {
-                FileInputStream(file).use { inputStream ->
-                    val content = inputStream.bufferedReader().use { it.readText() }
-                    return content
-                }
-            } catch (e: IOException) {
-                e.printStackTrace()
-                println("Fehler beim Lesen der JSON-Datei: ${e.message}")
-                return ""
-            }
-        } else {
-            return ""
-        }
-    }
-
-    fun restore(checkOnly: Boolean): Boolean {
-        val saveFileContent: String = read()
+    fun restore(activity: Activity, checkOnly: Boolean): Boolean {
+        val sudokuStateMap = read(activity)
 
         if (checkOnly){
-            if (saveFileContent == "{}"){
+            if (sudokuStateMap is Map<*, *> && sudokuStateMap.isEmpty()){
                 return false
             }
             return true
         }
 
         // json back to map
-        val jsonObject = JSONObject(saveFileContent)
-        val sudokuStateMap = mutableMapOf<String, Any>()
-        jsonObject.keys().forEach { key ->
-            sudokuStateMap[key] = jsonObject.get(key)
-        }
+        //val jsonObject = JSONObject(saveFileContent)
+        //val sudokuStateMap = mutableMapOf<String, Any>()
+        //jsonObject.keys().forEach { key ->
+        //    sudokuStateMap[key] = jsonObject.get(key)
+        //}
+
+        //var sudokuStateMap = mutableMapOf<String, Any>()
+        //if (savefile is Map<*, *>){
+        //    sudokuStateMap = savefile as MutableMap<String, Any>
+        //}
 
         engine.durationMinutes = sudokuStateMap[key_durationminutes].toString().toInt()
         engine.durationSeconds = sudokuStateMap[key_durationseconds].toString().toInt()

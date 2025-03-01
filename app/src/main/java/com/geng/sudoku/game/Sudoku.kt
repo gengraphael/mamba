@@ -1,8 +1,6 @@
 package com.geng.sudoku.game
 
 import android.app.Activity
-import android.os.Build
-import androidx.annotation.RequiresApi
 import com.geng.sudoku.R
 import com.geng.sudoku.SystemApplication
 import com.geng.sudoku.helper.ConfigMainHelper
@@ -43,12 +41,12 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
 
     fun continueGame() {
         this.waitPlayfieldReady()
-        saver.restore(checkOnly=false)
+        saver.restore(activity, checkOnly=false)
         general()
     }
 
     fun setupGame(difficulty: SudokuGenerator.Difficulty) {
-        saver.clear()
+        saver.clear(activity)
         this.waitPlayfieldReady()
         activity.runOnUiThread(Runnable {
             engine.newGame(difficulty)
@@ -132,7 +130,7 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
                 }
 
                 // save
-                saver.save()
+                saver.save(activity)
 
                 // errors
                 if (help){
@@ -141,7 +139,7 @@ class Sudoku(private val activity: Activity, private val playfield: Playfield) {
 
                 // check finished
                 if (engine.validateFinish()) {
-                    saver.clear()
+                    saver.clear(activity)
                     playfield.finish()
                 }
             }

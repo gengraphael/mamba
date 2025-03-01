@@ -209,6 +209,7 @@ class Playfield (val activity: Activity) {
 
     fun createNumpad(){
         val color = R.color.sudoku_field
+        val wizardcolor = R.color.sudoku_wizard
         val start_y = max_y_sudoku_buttons + 40 //todo dynamically
         val numpad_button_width = ((height-start_y)/3) //todo max value
         val numpad_button_height = ((height-start_y)/3)
