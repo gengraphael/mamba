@@ -15,8 +15,8 @@ class SystemApplication : Application() {
     var textsizes: Map<String, Float> = mapOf(
         "en_mainpage" to 40f,
         "en_newgamepage" to 40f,
-        "ge_mainpage" to 37f,
-        "ge_newgamepage" to 37f,
+        "de_mainpage" to 37f,
+        "de_newgamepage" to 37f,
     )
 
 

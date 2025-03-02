@@ -9,7 +9,7 @@ fun languageToLocale(language: String): String{
     if (language == "English"){
         new_local = "en"
     } else if (language == "Deutsch"){
-        new_local = "ge"
+        new_local = "de"
     }
     return new_local
 }
