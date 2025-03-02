@@ -105,12 +105,12 @@
         app:srcCompat="@drawable/publishing_logo" />
 
     <com.google.android.gms.ads.AdView
-        android:id="@+id/adView"
+        android:id="@+id/addMainPageView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         app:adSize="FULL_BANNER"
-        app:adUnitId="ca-app-pub-5813141346456864/8767389689"
+        app:adUnitId="ca-app-pub-5813141346456864/8923026687"
         app:layout_constraintBottom_toBottomOf="parent"
         tools:layout_editor_absoluteX="0dp" />
 

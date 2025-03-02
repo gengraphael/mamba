@@ -13,19 +13,19 @@
     <string name="btn_newgame_page_l5">SUPER HARD</string>
 
     <string name="text_settings_help">HELP</string>
-    <string name="text_settings_help_sub">With this \'HELP\' setting to \'ON\' incorrect fields in the 9x9 playcard are marked red and with the wizard-symbol button another field can be filled with a correct value. </string>
-    <string name="text_settings_help_off">OFF</string>
-    <string name="text_settings_help_on">ON</string>
+    <string name="text_settings_help_sub">With this \'HELP\' setting incorrect fields in the 9x9 playcard are marked red.\nWith the wizard-symbol button another field can be filled with a correct value.</string>
+    <string name="text_settings_help_off">NO HELP</string>
+    <string name="text_settings_help_on">HELP ACTIVE</string>
     <string name="text_settings_language">LANGUAGE</string>
 
     <string name="text_settings_addfree">AD-FREE</string>
-    <string name="text_settings_addfree_sub">Thank you for playing with my app. Here you can deactivate the advertising banner until the next time you start the app.</string>
-    <string name="text_settings_addfree_off">OFF</string>
-    <string name="text_settings_addfree_on">ON</string>
+    <string name="text_settings_addfree_sub">Thank you for playing with my app.\nHere you can deactivate the advertising banner until the next time you start the app.</string>
+    <string name="text_settings_addfree_off">WITH ADDS</string>
+    <string name="text_settings_addfree_on">AD-FREE</string>
 
 
-    <string name="text_dialog_finish">Congratulations! You have completely solved the Sudoku.</string>
-    <string name="text_dialog_nohelp">The help function is not activated! \n \nIt can be switched on under "Settings" -> "Help".\n</string>
+    <string name="text_dialog_finish">Congratulations! You have completely solved the Sudoku.\n\n</string>
+    <string name="text_dialog_nohelp">The help function is not activated! \n\nIt can be switched on under "Settings" -> "Help".\n\nThen you can use this button to automatically fill in fields and errors will be marked in red.\n\n</string>
     <string name="text_btn_finish">OK</string>
 
     <string name="text_meta_level">Level</string>

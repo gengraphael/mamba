@@ -17,7 +17,8 @@ import kotlinx.coroutines.launch
 class Manager(private val activity: Activity) {
     lateinit var adView: AdView
     private var adJob: Job? = null
-    private val adInterval: Long = 15000
+    private val adInterval: Long = 20000
+    private var isActiveAdd: Boolean = true
 
     fun mainPage(){
         ManagerMainPage(activity).mainPage(this)
@@ -25,11 +26,12 @@ class Manager(private val activity: Activity) {
         // adds banner
         if (!isAdfree) {
             MobileAds.initialize(activity)
-            adView = activity.findViewById(R.id.adView)
+            adView = activity.findViewById(R.id.addMainPageView)
             adJob = CoroutineScope(Dispatchers.Main).launch {
                 val adRequest = AdRequest.Builder().build()
                 adView.loadAd(adRequest)
-                while (isActive) {
+                isActiveAdd = true
+                while (isActiveAdd) {
                     delay(adInterval)
                     loadAd()
                 }
@@ -39,35 +41,36 @@ class Manager(private val activity: Activity) {
 
     fun newGamePage(){
         ManagerNewGame(activity).newGamePage(this)
+        isActiveAdd = false
     }
 
     fun settingsPage(){
         ManagerSettings(activity).settingsPage(this)
+        isActiveAdd = false
     }
 
     fun noaddsPage(){
         ManagerNoAdds(activity).noaddsPage(this)
+        isActiveAdd = false
     }
 
     fun gamePage(difficulty: SudokuGenerator.Difficulty) {
         ManagerGame(activity).gamePage(this, difficulty)
+        isActiveAdd = false
     }
 
     fun gamePageContinue() {
         ManagerGame(activity).gamePageContinue(this)
+        isActiveAdd = false
     }
 
     fun howtoPage() {
         ManagerHowto(activity).howtoPage(this)
+        isActiveAdd = false
     }
 
     private fun loadAd() {
         val adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)
     }
-
-    //override fun onDestroy() {
-        //super.onDestroy()
-        //    adJob?.cancel()
-    //}
 }

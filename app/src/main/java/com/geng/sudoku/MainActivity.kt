@@ -10,13 +10,18 @@ import com.geng.sudoku.databinding.MainPageBinding
 import com.geng.sudoku.helper.ConfigMainHelper
 import com.geng.sudoku.helper.LanguageHelper
 import com.geng.sudoku.helper.Manager
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.MobileAds
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 var isAdfree: Boolean = false
 
 class MainActivity : AppCompatActivity() {
-
-
 
     private lateinit var binding: MainPageBinding
     val manager: Manager = Manager(this)
@@ -50,7 +55,6 @@ class MainActivity : AppCompatActivity() {
         //setContentView(R.layout.main_page)
 
         manager.mainPage()
-
 
 
         // https://developers.google.com/admob/android/quick-start?hl=de#kotlin

@@ -13,18 +13,18 @@
     <string name="btn_newgame_page_l5">SUPER SCHWER</string>
 
     <string name="text_settings_help">HILFE</string>
-    <string name="text_settings_help_sub">Mit dieser \'HILFE\' Einstellung auf \'AN\' werden fehlerhafte Felder im 9x9 Spielfeld rot markiert und mit dem Wizard-Symbol Knopf kann ein weiteres Feld mit einem richtigen Wert befüllt werden.</string>
-    <string name="text_settings_help_off">AUS</string>
-    <string name="text_settings_help_on">AN</string>
+    <string name="text_settings_help_sub">Mit dieser \'HILFE\' Einstellung werden fehlerhafte Felder im 9x9 Spielfeld rot markiert.\nMit dem Wizard-Symbol Knopf kann ein weiteres Feld mit einem richtigen Wert befüllt werden.</string>
+    <string name="text_settings_help_off">KEINE HILFE</string>
+    <string name="text_settings_help_on">HILFE AKTIV</string>
     <string name="text_settings_language">SPRACHE</string>
 
     <string name="text_settings_addfree">WERBUNG</string>
-    <string name="text_settings_addfree_sub">Vielen Dank, dass Sie mit meiner App spielen. Hier können Sie den Werbebanner bis zum nächsten Start der App deaktivieren.</string>
-    <string name="text_settings_addfree_off">AUS</string>
-    <string name="text_settings_addfree_on">AN</string>
+    <string name="text_settings_addfree_sub">Vielen Dank, dass Sie mit meiner App spielen.\nHier können Sie den Werbebanner bis zum nächsten Start der App deaktivieren.</string>
+    <string name="text_settings_addfree_off">MIT WERBUNG</string>
+    <string name="text_settings_addfree_on">WERBEFREI</string>
 
-    <string name="text_dialog_finish">Gratulation! Sie haben das Sudoku vollständig gelöst.</string>
-    <string name="text_dialog_nohelp">Die Hilfsfunktion ist nicht aktiviert! \n \nDiese kann unter "Einstellungen" -> "Hilfe" angeschaltet werden. \n</string>
+    <string name="text_dialog_finish">Gratulation! Sie haben das Sudoku vollständig gelöst.\n\n</string>
+    <string name="text_dialog_nohelp">Die Hilfsfunktion ist aktuell nicht aktiviert!\n \nDiese kann unter "Einstellungen" -> "Hilfe" aktiviert werden.\n \nDann können mit diesem Button Felder automatisch befüllt werden und Fehler werden rot markiert.\n\n</string>
     <string name="text_btn_finish">OK</string>
 
     <string name="text_meta_level">Level</string>
