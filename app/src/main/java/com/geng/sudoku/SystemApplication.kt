@@ -17,6 +17,10 @@ class SystemApplication : Application() {
         "en_newgamepage" to 40f,
         "de_mainpage" to 37f,
         "de_newgamepage" to 37f,
+        "fr_mainpage" to 37f,
+        "fr_newgamepage" to 37f,
+        "es_mainpage" to 35f,
+        "es_newgamepage" to 32f,
     )
 
 

@@ -16,7 +16,7 @@ import com.geng.sudoku.isAdfree
 class ManagerGame(private val activity: Activity) {
     lateinit var adView: AdView
     private var adJob: Job? = null
-    private val adInterval: Long = 30000
+    private val adInterval: Long = 60000
     private var isActiveAdd: Boolean = true
 
     val playfield: Playfield = Playfield(activity)

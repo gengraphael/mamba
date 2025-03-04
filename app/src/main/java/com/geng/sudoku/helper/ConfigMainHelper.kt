@@ -69,13 +69,18 @@ class ConfigMainHelper{
     }
 
     fun readLanguage(activity: Activity): String? {
+        //val sharedPreferences2 = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        //val editor = sharedPreferences2.edit()
+        //editor.remove(preferenceKeyLanguage)
+        //editor.apply()
+
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
-        return sharedPreferences.getString(preferenceKeyLanguage, "Deutsch")
+        return sharedPreferences.getString(preferenceKeyLanguage, getDefaultLanguage())
     }
 
     fun readLanguage(context: Context): String? {
         val sharedPreferences = context.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
-        return sharedPreferences.getString(preferenceKeyLanguage, "Deutsch")
+        return sharedPreferences.getString(preferenceKeyLanguage, getDefaultLanguage())
     }
 
 

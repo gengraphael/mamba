@@ -1,0 +1,42 @@
+<resources>
+    <string name="app_name">Simple Sudoku</string>
+    <string name="btn_main_page_newgame">NOUVEAU JEU</string>
+    <string name="btn_main_page_continue">CONTINUER</string>
+    <string name="btn_main_page_settings">PARAMÈTRES</string>
+    <string name="btn_main_page_noadds">SANS PUBLICITÉ</string>
+    <string name="btn_main_page_howto">COMMENT FAIRE</string>
+
+    <string name="btn_newgame_page_l1">SUPER FACILE</string>
+    <string name="btn_newgame_page_l2">FACILE</string>
+    <string name="btn_newgame_page_l3">MÉDIOCRE</string>
+    <string name="btn_newgame_page_l4">DIFFICILE</string>
+    <string name="btn_newgame_page_l5">TRÈS DIFFICILE</string>
+
+    <string name="text_settings_help">AIDE</string>
+    <string name="text_settings_help_sub">Avec ce paramètre \'AIDE\' les champs incorrects dans le champ de jeu 9x9 sont marqués en rouge.\nAvec le bouton symbole de l\'assistant, un autre champ peut être rempli avec une valeur correcte.</string>
+    <string name="text_settings_help_off">AUCUNE AIDE</string>
+    <string name="text_settings_help_on">AIDE ACTIVE</string>
+    <string name="text_settings_language">LANGUE</string>
+
+    <string name="text_settings_addfree">SANS PUBLICITÉ</string>
+    <string name="text_settings_addfree_sub">Merci d\'avoir joué à mon application.\nIci, vous pouvez désactiver la bannière publicitaire jusqu\'au prochain démarrage de l\'application.</string>
+    <string name="text_settings_addfree_off">AVEC PUBLICITÉ</string>
+    <string name="text_settings_addfree_on">SANS PUBLICITÉ</string>
+
+    <string name="text_dialog_finish">Félicitations! Vous avez complètement résolu le Sudoku.\n\n</string>
+    <string name="text_dialog_nohelp">La fonction d\'aide n\'est actuellement pas activée!\n\nElle peut être activée sous "Paramètres" -> "Aide".\n\nLes champs peuvent ensuite être remplis automatiquement avec ce bouton et les erreurs sont marquées en rouge.\n\n</string>
+    <string name="text_btn_finish">D\'ACCORD</string>
+
+    <string name="text_meta_level">Niveau</string>
+    <string name="text_meta_mistakes">Erreur</string>
+    <string name="text_meta_time">Temps</string>
+    <string name="text_meta_open">Ouvrir</string>
+
+    <string name="adfree_1">tbd</string>
+    <string name="adfree_2">tbd</string>
+    <string name="adfree_3">tbd</string>
+    <string name="adfree_4">tbd</string>
+    <string name="adfree_5">tbd</string>
+    <string name="adfree_6">tbd</string>
+
+</resources>

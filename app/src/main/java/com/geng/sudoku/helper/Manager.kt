@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 class Manager(private val activity: Activity) {
     lateinit var adView: AdView
     private var adJob: Job? = null
-    private val adInterval: Long = 20000
+    private val adInterval: Long = 60000
     private var isActiveAdd: Boolean = true
 
     fun mainPage(){

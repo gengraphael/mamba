@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Simple Sudoku</string>
+    <string name="btn_main_page_newgame">NUEVO JUEGO</string>
+    <string name="btn_main_page_continue">CONTINUAR</string>
+    <string name="btn_main_page_settings">AJUSTES</string>
+    <string name="btn_main_page_noadds">SIN PUBLICIDAD</string>
+    <string name="btn_main_page_howto">INSTRUCCIONES</string>
+    <string name="btn_newgame_page_l1">MUY SIMPLEMENTE</string>
+    <string name="btn_newgame_page_l2">SIMPLEMENTE</string>
+    <string name="btn_newgame_page_l3">MEDIO</string>
+    <string name="btn_newgame_page_l4">DIFÍCIL</string>
+    <string name="btn_newgame_page_l5">MUY DIFÍCIL</string>
+    <string name="text_settings_help">AYUDA</string>
+    <string name="text_settings_help_sub">Con esta configuración de \'AYUDA\', los campos incorrectos en el campo de juego 9x9 se marcan en rojo.\nCon el botón del símbolo del asistente, se puede completar otro campo con un valor correcto.</string>
+    <string name="text_settings_help_off">NO HAY AYUDA</string>
+    <string name="text_settings_help_on">AYUDA ACTIVA</string>
+    <string name="text_settings_language">IDIOMA</string>
+    <string name="text_settings_addfree">SIN PUBLICIDAD</string>
+    <string name="text_settings_addfree_sub">Gracias por jugar a mi aplicación.\nAquí puedes desactivar el banner publicitario hasta la próxima vez que inicies la aplicación.</string>
+    <string name="text_settings_addfree_off">CON PUBLICIDAD</string>
+    <string name="text_settings_addfree_on">SIN PUBLICIDAD</string>
+    <string name="text_dialog_nohelp">¡La función de ayuda no está activada actualmente!\n \nSe puede activar en "Configuración" -> "Ayuda".\n \nLuego, los campos se pueden completar automáticamente con este botón y los errores se marcan en rojo.\n\n</string>
+    <string name="text_btn_finish">DE ACUERDO</string>
+    <string name="text_meta_level">Nivel</string>
+    <string name="text_meta_mistakes">Error</string>
+    <string name="text_meta_time">Tiempo</string>
+    <string name="text_meta_open">Abierto</string>
+    <string name="adfree_1">tbd</string>
+    <string name="adfree_2">tbd</string>
+    <string name="adfree_3">tbd</string>
+    <string name="adfree_4">tbd</string>
+    <string name="adfree_5">tbd</string>
+    <string name="adfree_6">tbd</string>
+    <string name="text_dialog_finish">¡Felicidades! Has resuelto completamente el Sudoku.\n\n</string>
+</resources>
