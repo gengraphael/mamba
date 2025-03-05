@@ -6,9 +6,9 @@
     <string name="btn_main_page_noadds">SANS PUBLICITÉ</string>
     <string name="btn_main_page_howto">COMMENT FAIRE</string>
 
-    <string name="btn_newgame_page_l1">SUPER FACILE</string>
-    <string name="btn_newgame_page_l2">FACILE</string>
-    <string name="btn_newgame_page_l3">MÉDIOCRE</string>
+    <string name="btn_newgame_page_l1">TRÈS FACILE</string>
+    <string name="btn_newgame_page_l2">SIMPLEMENT</string>
+    <string name="btn_newgame_page_l3">MOYEN</string>
     <string name="btn_newgame_page_l4">DIFFICILE</string>
     <string name="btn_newgame_page_l5">TRÈS DIFFICILE</string>
 
