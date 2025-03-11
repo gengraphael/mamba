@@ -11,22 +11,14 @@
     <color name="toogle_default">#A8876A</color>
     <color name="text_blue">#A8876A</color>
 
-    <color name="game_green">#898C71</color>
-    <color name="game_gray">#8F9791</color>
-    <color name="game_nude">#C6AC91</color>
-    <color name="game_red">#A8876A</color>
-    <color name="game_darkred">#634b36</color>
-
-    <color name="sudoku_field">#ffffff</color>
-    <color name="sudoku_highlighted">#e8e9eb</color>
-    <color name="sudoku_highlighted_center">#a9caff</color>
-
-    <color name="border_field">#e0e0e0</color>
-
-    <color name="sudoku_wizard">#4CBB17</color>
-    <color name="text_inital">#383838</color>
-    <color name="text_set">#0c61d7</color>
-
-
+    <color name="game_green_bright">#c7cfba</color>
+    <color name="game_green_middle">#a4ae96</color>
+    <color name="game_green_dark">#7c866e</color>
+    <color name="game_blue_bright">#becbc2</color>
+    <color name="game_brown_bright">#d6c8ae</color>
+    <color name="game_brown_dark">#b0a98f</color>
+    <color name="game_red">#ab886c</color>
+    <color name="game_white">#fffefc</color>
+    <color name="game_mamba">#00ffff</color>
 
 </resources>

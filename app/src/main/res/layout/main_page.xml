@@ -4,8 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal"
     android:background="@drawable/background"
+    android:orientation="horizontal"
     app:layoutDescription="@xml/main_page_scene">
 
 
@@ -39,10 +39,10 @@
 
             <Button
                 android:id="@+id/btn_new_game"
-                android:background="@color/game_green"
+                style="@style/MainButton"
+                android:background="@color/game_green_middle"
                 android:text="@string/btn_main_page_newgame"
-                android:textColor="#000000"
-                style="@style/MainButton"/>
+                android:textColor="#000000" />
 
             <Space
                 android:id="@+id/spacer_continue"
@@ -51,10 +51,10 @@
 
             <Button
                 android:id="@+id/btn_continue"
-                android:background="@color/game_gray"
+                style="@style/MainButton"
+                android:background="@color/game_red"
                 android:text="@string/btn_main_page_continue"
-                android:textColor="#000000"
-                style="@style/MainButton"/>
+                android:textColor="#000000" />
 
             <Space
                 android:layout_width="match_parent"
@@ -62,10 +62,10 @@
 
             <Button
                 android:id="@+id/btn_settings"
-                android:background="@color/game_nude"
+                style="@style/MainButton"
+                android:background="@color/game_blue_bright"
                 android:text="@string/btn_main_page_settings"
-                android:textColor="#000000"
-                style="@style/MainButton"/>
+                android:textColor="#000000" />
 
             <Space
                 android:layout_width="match_parent"
@@ -73,10 +73,10 @@
 
             <Button
                 android:id="@+id/btn_noadds"
-                android:background="@color/game_red"
+                style="@style/MainButton"
+                android:background="@color/game_brown_dark"
                 android:text="@string/btn_main_page_noadds"
-                android:textColor="#000000"
-                style="@style/MainButton" />
+                android:textColor="#000000" />
 
             <Space
                 android:layout_width="match_parent"
@@ -84,12 +84,12 @@
 
             <Button
                 android:id="@+id/btn_howto"
-                android:background="@color/game_darkred"
+                style="@style/MainButton"
+                android:background="@color/game_white"
+                android:enabled="false"
                 android:text="@string/btn_main_page_howto"
                 android:textColor="#000000"
-                android:visibility="invisible"
-                android:enabled="false"
-                style="@style/MainButton" />
+                android:visibility="visible" />
 
         </LinearLayout>
     </ScrollView>

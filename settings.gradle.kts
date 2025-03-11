@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Sudoku"
+rootProject.name = "Mamba"
 include(":app")
  

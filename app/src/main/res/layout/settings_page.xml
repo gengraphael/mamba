@@ -99,67 +99,6 @@
                 app:layout_constraintTop_toBottomOf="@+id/language_spinner" />
 
 
-            <EditText
-                android:id="@+id/text_hints"
-                android:layout_width="300dp"
-                android:layout_height="30dp"
-                android:layout_marginTop="20dp"
-                android:background="@android:color/transparent"
-                android:inputType="text"
-                android:text="@string/text_settings_help"
-                android:textAlignment="center"
-                android:textColor="#000000"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/divider_language"/>
-
-            <EditText
-                android:id="@+id/text_hints_sub"
-                android:layout_width="300dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:minLines="1"
-                android:maxLines="10"
-                android:inputType="textMultiLine"
-                android:background="@android:color/transparent"
-                android:text="@string/text_settings_help_sub"
-                android:textAlignment="center"
-                android:textColor="#000000"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/text_hints"/>
-
-            <ToggleButton
-                android:id="@+id/btn_hint_toggle"
-                android:layout_width="300dp"
-                android:layout_height="30dp"
-                android:layout_marginTop="4dp"
-                android:background="@drawable/toggle_button_background"
-                android:text="ToggleButton"
-                android:textColor="#000000"
-                android:textOff="@string/text_settings_help_off"
-                android:textOn="@string/text_settings_help_on"
-                android:checked="true"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/text_hints_sub" />
-
-            <View
-                android:id="@+id/divider_hint"
-                android:layout_width="320dp"
-                android:layout_height="2dp"
-                android:layout_marginTop="20dp"
-                android:background="@color/black"
-                android:foregroundTint="#000000"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/btn_hint_toggle" />
 
             <EditText
                 android:id="@+id/text_addfree"
@@ -175,7 +114,7 @@
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/divider_hint"/>
+                app:layout_constraintTop_toBottomOf="@+id/divider_language"/>
 
             <EditText
                 android:id="@+id/text_addfree_sub"

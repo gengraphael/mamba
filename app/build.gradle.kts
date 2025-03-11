@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.geng.sudoku"
+    namespace = "com.geng.mamba"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.geng.sudoku"
+        applicationId = "com.geng.mamba"
         minSdk = 24
         targetSdk = 34
         versionCode = 3

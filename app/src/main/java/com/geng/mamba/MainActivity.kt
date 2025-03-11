@@ -1,0 +1,38 @@
+package com.geng.mamba
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import com.geng.mamba.helper.ConfigMainHelper
+import com.geng.mamba.helper.LanguageHelper
+import com.geng.mamba.helper.Manager
+import kotlinx.coroutines.DelicateCoroutinesApi
+
+var isAdfree: Boolean = false
+
+class MainActivity : AppCompatActivity() {
+
+    val manager: Manager = Manager(this)
+
+    @OptIn(DelicateCoroutinesApi::class)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        hideStatusBar()
+
+        (SystemApplication.instance as SystemApplication).context = this
+        (SystemApplication.instance as SystemApplication).density = resources.displayMetrics.density
+
+        // init Language
+        ConfigMainHelper().readLanguage(this)?.let { LanguageHelper().changeLanguage(it) }
+
+
+        manager.mainPage()
+
+        // https://archive.org/details/mamba_spiel
+    }
+
+    private fun hideStatusBar(){
+        supportActionBar?.hide()
+    }
+
+}
