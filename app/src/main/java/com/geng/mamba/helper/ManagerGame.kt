@@ -4,6 +4,7 @@ import android.app.Activity
 import android.widget.ImageButton
 import com.geng.mamba.R
 import com.geng.mamba.game.Mamba
+import com.geng.mamba.game.Spider
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
@@ -18,6 +19,7 @@ class ManagerGame(private val activity: Activity) {
     private var isActiveAdd: Boolean = true
 
     private  var mamba: Mamba = Mamba(activity)
+    private  var spider: Spider = Spider(activity)
 
 
     fun general(manager: Manager) {
@@ -51,6 +53,14 @@ class ManagerGame(private val activity: Activity) {
 
     }
 
+    fun waitBothReady() {
+        while(mamba.initialized==false){
+            Thread.sleep(25)
+        }
+        while(spider.initialized==false){
+            Thread.sleep(25)
+        }
+    }
 
 
     @OptIn(DelicateCoroutinesApi::class)
@@ -58,9 +68,17 @@ class ManagerGame(private val activity: Activity) {
         general(manager)
 
         // setup Game
-        GlobalScope.launch{
-            // nothing
-            mamba.walk()
+        mamba.init()
+        spider.init()
+
+        GlobalScope.launch {
+            waitBothReady()
+            GlobalScope.launch {
+                mamba.walk()
+            }
+            GlobalScope.launch {
+                spider.walk()
+            }
         }
     }
 

@@ -8,10 +8,46 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
+import kotlin.random.Random
+
+enum class Direction {
+    NORTH, SOUTH, EAST, WEST
+}
+
+fun getRandomDirection(oldDirection: Direction?): Direction {
+    var forbidden: Direction? = null
+    if (oldDirection != null){
+        when (oldDirection) {
+            Direction.NORTH -> forbidden = Direction.SOUTH
+            Direction.SOUTH -> forbidden = Direction.NORTH
+            Direction.EAST -> forbidden = Direction.WEST
+            Direction.WEST -> forbidden = Direction.EAST
+        }
+    }
+    val directions = Direction.entries.toTypedArray()
+    val newDirection = directions[Random.nextInt(directions.size)]
+
+    if (forbidden == null){
+        return newDirection
+    } else {
+        if (forbidden == newDirection){
+            return getRandomDirection(oldDirection)
+        }
+        return newDirection
+    }
+}
+
+fun getRandomValue(min: Int, max: Int): Int {
+    return Random.nextInt(min, max + 1)
+}
 
 class Mamba(val activity: Activity) {
-    private var layoutwidth:Int = 0
-    private var layoutheight:Int = 0
+    private lateinit var dot: View
+    var initialized: Boolean = false
+    private val minDistance: Int = 10
+    private var width:Int = 0
+    private var height:Int = 0
+    private var currentPosition: Pair<Int, Int> = Pair(0,0)
 
 
 
@@ -19,34 +55,128 @@ class Mamba(val activity: Activity) {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
     }
 
-    fun walk() {
-        val layout = getLayout()
-        layout?.viewTreeObserver?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
-            override fun onGlobalLayout() {
-                layout.viewTreeObserver?.removeOnGlobalLayoutListener(this)
+    fun init() {
+        activity.runOnUiThread(Runnable {
+            val layout = getLayout()
+            layout?.viewTreeObserver?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    layout.viewTreeObserver?.removeOnGlobalLayoutListener(this)
 
-                layoutwidth =  (layout.width ).toInt()
-                layoutheight =  (layout.height ).toInt()
+                    width = (layout.width ).toInt()
+                    height = (layout.height ).toInt()
 
-                startMamba()
-            }
+                    // startpoint
+                    currentPosition = Pair((width/2).toInt(), (height/2).toInt())
+
+                    dot = View(activity).apply {
+                        layoutParams = RelativeLayout.LayoutParams(20, 20).apply {
+                            leftMargin = currentPosition.first  // X coordinate
+                            topMargin = currentPosition.second   // Y coordinate
+                        }
+                        setBackgroundColor(Color.RED)
+                    }
+                    getLayout()?.addView(dot)
+
+                    initialized = true
+                }
+            })
         })
+
+
     }
 
 
+
+
     @SuppressLint("ClickableViewAccessibility")
-    fun startMamba(){
-        val dot = View(activity).apply {
-            layoutParams = RelativeLayout.LayoutParams(20, 20).apply {
-                leftMargin = (layoutwidth/2).toInt()  // X coordinate
-                topMargin = (layoutheight/2).toInt()   // Y coordinate
+    fun walk(){
+        var newDirection = getRandomDirection(null)
+        while (true){
+            // decide direction
+            newDirection = getRandomDirection(newDirection)
+
+            // decide distance
+            val togoDistance = getDistance(newDirection)
+
+            // go & check after each step if nothing in the way
+            if(togoDistance>0){
+                move(newDirection, togoDistance, dot)
             }
-            setBackgroundColor(Color.RED)
+
+            //reactGestures(dot)
         }
-        getLayout()?.addView(dot)
+    }
 
-        reactGestures(dot)
+    private fun move(newDirection: Direction, togoDistance: Int, dot: View) {
+        val distance_per_second = 400
+        val speed = (1000/distance_per_second).toLong() //higher = slower
+        var finished = false
+        var distanceWalked = 0
 
+        while (!finished){
+            when (newDirection) {
+                Direction.NORTH -> {
+                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                        val params = dot.layoutParams as RelativeLayout.LayoutParams
+                        params.topMargin -= 1
+                        dot.layoutParams = params
+                        distanceWalked += 1
+                        currentPosition = Pair(params.leftMargin, params.topMargin)
+                    })
+                }
+                Direction.SOUTH -> {
+                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                        val params = dot.layoutParams as RelativeLayout.LayoutParams
+                        params.topMargin += 1
+                        dot.layoutParams = params
+                        distanceWalked += 1
+                        currentPosition = Pair(params.leftMargin, params.topMargin)
+                    })
+                }
+                Direction.EAST -> {
+                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                        val params = dot.layoutParams as RelativeLayout.LayoutParams
+                        params.leftMargin += 1
+                        dot.layoutParams = params
+                        distanceWalked += 1
+                        currentPosition = Pair(params.leftMargin, params.topMargin)
+                    })
+                }
+                Direction.WEST -> {
+                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                        val params = dot.layoutParams as RelativeLayout.LayoutParams
+                        params.leftMargin -= 1
+                        dot.layoutParams = params
+                        distanceWalked += 1
+                        currentPosition = Pair(params.leftMargin, params.topMargin)
+                    })
+                }
+            }
+
+            // check finish
+            if (distanceWalked >= togoDistance){
+                finished = true
+            }
+
+            Thread.sleep(speed)
+        }
+    }
+
+    fun getDistance(newDirection: Direction): Int {
+        var maxDistance: Int = 0
+
+        when (newDirection) {
+            Direction.NORTH -> maxDistance = currentPosition.second
+            Direction.SOUTH -> maxDistance = height - currentPosition.second
+            Direction.EAST -> maxDistance = width - currentPosition.first
+            Direction.WEST -> maxDistance = currentPosition.first
+        }
+
+        if (maxDistance < minDistance){
+            return 0
+        }
+
+        return getRandomValue(minDistance, maxDistance)
     }
 
     @SuppressLint("ClickableViewAccessibility")
