@@ -8,23 +8,37 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
+import kotlin.properties.Delegates
 
 enum class MoveDirection {
     NORTH, SOUTH, EAST, WEST
 }
 
-class Spider(val activity: Activity) {
+class Spider(val activity: Activity, currentLevel: Level) {
     private lateinit var dot: View
-    var initialized: Boolean = false
     private var width:Int = 0
     private var height:Int = 0
-    private var currentPosition: Pair<Int, Int> = Pair(0,0)
     private var moveDirection: MoveDirection = MoveDirection.WEST
+    var currentPosition: Pair<Int, Int> = Pair(0,0)
+    var initialized: Boolean = false
+    lateinit var callback: MovementCallback
 
-
+    //var currentLevel = level
+    var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
+        resetSpider()
+    }
 
     private fun getLayout(): RelativeLayout? {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
+    }
+
+    fun resetSpider(){
+        // startpoint
+        currentPosition = Pair(0, (height/2).toInt())
+        val params = dot.layoutParams as RelativeLayout.LayoutParams
+        params.leftMargin = currentPosition.first
+        params.topMargin = currentPosition.second
+        dot.layoutParams = params
     }
 
     fun init() {
@@ -37,17 +51,15 @@ class Spider(val activity: Activity) {
                     width = (layout.width ).toInt()
                     height = (layout.height ).toInt()
 
-                    // startpoint
-                    currentPosition = Pair(0, (height/2).toInt())
-
                     dot = View(activity).apply {
-                        layoutParams = RelativeLayout.LayoutParams(20, 20).apply {
-                            leftMargin = currentPosition.first  // X coordinate
-                            topMargin = currentPosition.second   // Y coordinate
+                        layoutParams = RelativeLayout.LayoutParams(50, 50).apply {
+                            leftMargin = 0  // X coordinate
+                            topMargin = 0   // Y coordinate
                         }
                         setBackgroundColor(Color.GREEN)
                     }
                     getLayout()?.addView(dot)
+                    resetSpider()
                     initialized = true
                 }
             })
@@ -55,7 +67,7 @@ class Spider(val activity: Activity) {
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    fun walk(){
+    fun walk() {
         geastureListener()
 
         // move until wall
@@ -78,6 +90,7 @@ class Spider(val activity: Activity) {
                             params.topMargin -= 1
                             dot.layoutParams = params
                             currentPosition = Pair(params.leftMargin, params.topMargin)
+                            callback.movement(CallbackCaller.Spider)
                         }
                     })
                 }
@@ -88,6 +101,7 @@ class Spider(val activity: Activity) {
                             params.topMargin += 1
                             dot.layoutParams = params
                             currentPosition = Pair(params.leftMargin, params.topMargin)
+                            callback.movement(CallbackCaller.Spider)
                         }
                     })
                 }
@@ -98,6 +112,7 @@ class Spider(val activity: Activity) {
                             params.leftMargin += 1
                             dot.layoutParams = params
                             currentPosition = Pair(params.leftMargin, params.topMargin)
+                            callback.movement(CallbackCaller.Spider)
                         }
                     })
                 }
@@ -108,6 +123,7 @@ class Spider(val activity: Activity) {
                             params.leftMargin -= 1
                             dot.layoutParams = params
                             currentPosition = Pair(params.leftMargin, params.topMargin)
+                            callback.movement(CallbackCaller.Spider)
                         }
                     })
                 }

@@ -3,6 +3,9 @@ package com.geng.mamba.helper
 import android.app.Activity
 import android.widget.ImageButton
 import com.geng.mamba.R
+import com.geng.mamba.game.Gameplay
+import com.geng.mamba.game.Gametype
+import com.geng.mamba.game.Levelconfig
 import com.geng.mamba.game.Mamba
 import com.geng.mamba.game.Spider
 import com.google.android.gms.ads.AdRequest
@@ -18,8 +21,9 @@ class ManagerGame(private val activity: Activity) {
     private val adInterval: Long = 60000
     private var isActiveAdd: Boolean = true
 
-    private  var mamba: Mamba = Mamba(activity)
-    private  var spider: Spider = Spider(activity)
+    private lateinit var mamba: Mamba
+    private lateinit var spider: Spider
+    private lateinit var gp: Gameplay
 
 
     fun general(manager: Manager) {
@@ -64,12 +68,22 @@ class ManagerGame(private val activity: Activity) {
 
 
     @OptIn(DelicateCoroutinesApi::class)
-    fun gamePage(manager: Manager){
+    fun gamePage(manager: Manager, gametype: Gametype){
         general(manager)
+
+        val levels = Levelconfig().getLevel(gametype)
+
+        mamba = Mamba(activity, levels[0])
+        spider = Spider(activity, levels[0])
+        gp = Gameplay(mamba, spider, levels, gametype)
 
         // setup Game
         mamba.init()
         spider.init()
+
+        // callbacks
+        mamba.callback = gp.movementCallback
+        spider.callback = gp.movementCallback
 
         GlobalScope.launch {
             waitBothReady()

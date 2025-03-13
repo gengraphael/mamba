@@ -1,0 +1,55 @@
+package com.geng.mamba.game
+
+enum class Gametype {
+    CATCH, TRAP
+}
+
+enum class CallbackCaller{
+    Mamba, Spider
+}
+
+interface MovementCallback{
+    fun movement(caller: CallbackCaller)
+}
+
+class Gameplay(val mamba: Mamba, val spider: Spider, levels: MutableList<Level>, val gametype: Gametype) {
+    var alllevels = levels
+    var currentlevel: Int = 0
+
+    val movementCallback = object : MovementCallback {
+        override fun movement(caller: CallbackCaller) {
+            if (caller == CallbackCaller.Spider) {
+                print("spider")
+            }
+            if (caller == CallbackCaller.Mamba) {
+                print("mamba")
+            }
+
+            if (gametype == Gametype.CATCH){
+                val catched: Boolean = checkCatched()
+                if (catched){
+                    currentlevel += 1
+                    mamba.currentLevel = alllevels[currentlevel]
+                    spider.currentLevel = alllevels[currentlevel]
+                }
+            }
+        }
+    }
+
+    private fun checkCatched(): Boolean {
+        val size = 50
+        val positionMamba = mamba.currentPosition
+        val positionSpider = spider.currentPosition
+
+        if (positionSpider.first in positionMamba.first..positionMamba.first+size && positionSpider.second in positionMamba.second..positionMamba.second+size){
+            print("catched")
+            return true
+        }
+
+        if (positionMamba.first in positionSpider.first..positionSpider.first+size && positionMamba.second in positionSpider.second..positionSpider.second+size){
+            print("catched")
+            return true
+        }
+        return false
+    }
+}

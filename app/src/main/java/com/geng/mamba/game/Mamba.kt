@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
+import kotlin.properties.Delegates
 import kotlin.random.Random
 
 enum class Direction {
@@ -41,18 +42,32 @@ fun getRandomValue(min: Int, max: Int): Int {
     return Random.nextInt(min, max + 1)
 }
 
-class Mamba(val activity: Activity) {
+class Mamba(val activity: Activity, currentLevel: Level) {
+    lateinit var callback: MovementCallback
     private lateinit var dot: View
     var initialized: Boolean = false
-    private val minDistance: Int = 10
+    private val minDistance: Int = 60
     private var width:Int = 0
     private var height:Int = 0
-    private var currentPosition: Pair<Int, Int> = Pair(0,0)
+    var currentPosition: Pair<Int, Int> = Pair(0,0)
 
+    //var currentLevel = level
+    var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
+        resetMamba()
+    }
 
 
     private fun getLayout(): RelativeLayout? {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
+    }
+
+    fun resetMamba(){
+        // startpoint
+        currentPosition = Pair((width/2).toInt(), (height/2).toInt())
+        val params = dot.layoutParams as RelativeLayout.LayoutParams
+        params.leftMargin = currentPosition.first
+        params.topMargin = currentPosition.second
+        dot.layoutParams = params
     }
 
     fun init() {
@@ -65,18 +80,15 @@ class Mamba(val activity: Activity) {
                     width = (layout.width ).toInt()
                     height = (layout.height ).toInt()
 
-                    // startpoint
-                    currentPosition = Pair((width/2).toInt(), (height/2).toInt())
-
                     dot = View(activity).apply {
-                        layoutParams = RelativeLayout.LayoutParams(20, 20).apply {
-                            leftMargin = currentPosition.first  // X coordinate
-                            topMargin = currentPosition.second   // Y coordinate
+                        layoutParams = RelativeLayout.LayoutParams(50, 50).apply {
+                            leftMargin = 0  // X coordinate
+                            topMargin = 0   // Y coordinate
                         }
                         setBackgroundColor(Color.RED)
                     }
                     getLayout()?.addView(dot)
-
+                    resetMamba()
                     initialized = true
                 }
             })
@@ -89,7 +101,7 @@ class Mamba(val activity: Activity) {
 
 
     @SuppressLint("ClickableViewAccessibility")
-    fun walk(){
+    fun walk() {
         var newDirection = getRandomDirection(null)
         while (true){
             // decide direction
@@ -122,6 +134,7 @@ class Mamba(val activity: Activity) {
                         dot.layoutParams = params
                         distanceWalked += 1
                         currentPosition = Pair(params.leftMargin, params.topMargin)
+                        callback.movement(CallbackCaller.Mamba)
                     })
                 }
                 Direction.SOUTH -> {
@@ -131,6 +144,7 @@ class Mamba(val activity: Activity) {
                         dot.layoutParams = params
                         distanceWalked += 1
                         currentPosition = Pair(params.leftMargin, params.topMargin)
+                        callback.movement(CallbackCaller.Mamba)
                     })
                 }
                 Direction.EAST -> {
@@ -140,6 +154,7 @@ class Mamba(val activity: Activity) {
                         dot.layoutParams = params
                         distanceWalked += 1
                         currentPosition = Pair(params.leftMargin, params.topMargin)
+                        callback.movement(CallbackCaller.Mamba)
                     })
                 }
                 Direction.WEST -> {
@@ -149,6 +164,7 @@ class Mamba(val activity: Activity) {
                         dot.layoutParams = params
                         distanceWalked += 1
                         currentPosition = Pair(params.leftMargin, params.topMargin)
+                        callback.movement(CallbackCaller.Mamba)
                     })
                 }
             }

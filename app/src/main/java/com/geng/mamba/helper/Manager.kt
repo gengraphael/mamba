@@ -2,6 +2,7 @@ package com.geng.mamba.helper
 
 import android.app.Activity
 import com.geng.mamba.R
+import com.geng.mamba.game.Gametype
 import com.geng.mamba.isAdfree
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
@@ -45,7 +46,7 @@ class Manager(private val activity: Activity) {
     }
 
     fun gamePage() {
-        ManagerGame(activity).gamePage(this)
+        ManagerGame(activity).gamePage(this, Gametype.CATCH)
         isActiveAdd = false
     }
 
