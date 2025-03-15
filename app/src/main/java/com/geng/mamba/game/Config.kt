@@ -25,6 +25,13 @@ class Levelconfig {
             levels.add(Level(mambaspeed = 25, mambaamount = 4, spiderspeed = 35))
             levels.add(Level(mambaspeed = 45, mambaamount = 4, spiderspeed = 40))
         }
+
+        if (gametype==Gametype.TRAP){
+            levels = mutableListOf()
+            levels.add(Level(mambaspeed = 10, mambaamount = 1, spiderspeed = 20))
+            levels.add(Level(mambaspeed = 20, mambaamount = 1, spiderspeed = 25))
+            levels.add(Level(mambaspeed = 30, mambaamount = 1, spiderspeed = 30))
+        }
         return levels
     }
 }

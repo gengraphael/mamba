@@ -36,6 +36,7 @@ class ManagerGame(private val activity: Activity) {
         // listener back button
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
         btn_back.setOnClickListener {
+            gp.stop()
             manager.mainPage()
         }
 
@@ -75,7 +76,7 @@ class ManagerGame(private val activity: Activity) {
 
         mamba = Mamba(activity, levels[0])
         spider = Spider(activity, levels[0])
-        gp = Gameplay(mamba, spider, levels, gametype)
+        gp = Gameplay(activity, mamba, spider, levels, gametype)
 
         // setup Game
         mamba.init()

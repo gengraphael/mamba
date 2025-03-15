@@ -2,9 +2,7 @@ package com.geng.mamba.game
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.graphics.Color
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
@@ -15,9 +13,10 @@ enum class MoveDirection {
 }
 
 class Spider(val activity: Activity, currentLevel: Level) {
-    private lateinit var dot: View
+    private lateinit var dot: CircleView
     private var width:Int = 0
     private var height:Int = 0
+    private var moving:Boolean = true
     private var moveDirection: MoveDirection = MoveDirection.WEST
     var currentPosition: Pair<Int, Int> = Pair(0,0)
     var initialized: Boolean = false
@@ -33,12 +32,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetSpider(){
-        // startpoint
-        currentPosition = Pair(0, (height/2).toInt())
-        val params = dot.layoutParams as RelativeLayout.LayoutParams
-        params.leftMargin = currentPosition.first
-        params.topMargin = currentPosition.second
-        dot.layoutParams = params
+        dot.updatePosition(0f, (height/2).toFloat())
+        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
     }
 
     fun init() {
@@ -51,14 +46,20 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     width = (layout.width ).toInt()
                     height = (layout.height ).toInt()
 
-                    dot = View(activity).apply {
-                        layoutParams = RelativeLayout.LayoutParams(50, 50).apply {
-                            leftMargin = 0  // X coordinate
-                            topMargin = 0   // Y coordinate
-                        }
-                        setBackgroundColor(Color.GREEN)
-                    }
-                    getLayout()?.addView(dot)
+                    dot = CircleView(activity, null)
+                    dot.setColor(activity, R.color.game_red)
+                    dot.setSize((width*0.05).toFloat())
+
+                    // Set layout parameters for the CircleView
+                    val layoutParams = RelativeLayout.LayoutParams(
+                        RelativeLayout.LayoutParams.MATCH_PARENT,
+                        RelativeLayout.LayoutParams.MATCH_PARENT
+                    )
+
+                    // Add the CircleView to the RelativeLayout
+                    getLayout()?.addView(dot, layoutParams)
+
+
                     resetSpider()
                     initialized = true
                 }
@@ -71,62 +72,57 @@ class Spider(val activity: Activity, currentLevel: Level) {
         geastureListener()
 
         // move until wall
-        while (true){
+        while (moving){
             move()
         }
     }
 
     private fun move() {
-        val distance_per_second = 400
-        val speed = (1000/distance_per_second).toLong() //higher = slower
-        var finished = false
+        val (speed:Long, distance:Int) = speedCalculation(width, height, currentLevel.spiderspeed)
 
-        while (!finished){
+
+        while (true){
             when (moveDirection) {
                 MoveDirection.NORTH -> {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        val params = dot.layoutParams as RelativeLayout.LayoutParams
-                        if (params.topMargin != 0){
-                            params.topMargin -= 1
-                            dot.layoutParams = params
-                            currentPosition = Pair(params.leftMargin, params.topMargin)
+                        if (currentPosition.second > 0){
+                            dot.updatePosition(dot.circleX, dot.circleY-distance)
+                            currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                             callback.movement(CallbackCaller.Spider)
                         }
                     })
                 }
                 MoveDirection.SOUTH -> {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        val params = dot.layoutParams as RelativeLayout.LayoutParams
-                        if (params.topMargin != height){
-                            params.topMargin += 1
-                            dot.layoutParams = params
-                            currentPosition = Pair(params.leftMargin, params.topMargin)
+                        if (currentPosition.second < height){
+                            dot.updatePosition(dot.circleX, dot.circleY+distance)
+                            currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                             callback.movement(CallbackCaller.Spider)
                         }
                     })
                 }
                 MoveDirection.EAST -> {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        val params = dot.layoutParams as RelativeLayout.LayoutParams
-                        if (params.leftMargin != width){
-                            params.leftMargin += 1
-                            dot.layoutParams = params
-                            currentPosition = Pair(params.leftMargin, params.topMargin)
+                        if (currentPosition.first < width){
+                            dot.updatePosition(dot.circleX+distance, dot.circleY)
+                            currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                             callback.movement(CallbackCaller.Spider)
                         }
                     })
                 }
                 MoveDirection.WEST -> {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        val params = dot.layoutParams as RelativeLayout.LayoutParams
-                        if (params.leftMargin != 0){
-                            params.leftMargin -= 1
-                            dot.layoutParams = params
-                            currentPosition = Pair(params.leftMargin, params.topMargin)
+                        if (currentPosition.first > 0){
+                            dot.updatePosition(dot.circleX-distance, dot.circleY)
+                            currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                             callback.movement(CallbackCaller.Spider)
                         }
                     })
                 }
+            }
+
+            if(!moving){
+                return
             }
 
             Thread.sleep(speed)
@@ -175,5 +171,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 else -> false
             }
         }
+    }
+
+    fun stop() {
+        moving = false
     }
 }

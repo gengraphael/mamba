@@ -49,6 +49,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     private val minDistance: Int = 60
     private var width:Int = 0
     private var height:Int = 0
+    private var moving:Boolean = true
     var currentPosition: Pair<Int, Int> = Pair(0,0)
 
     //var currentLevel = level
@@ -103,7 +104,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     @SuppressLint("ClickableViewAccessibility")
     fun walk() {
         var newDirection = getRandomDirection(null)
-        while (true){
+        while (moving){
             // decide direction
             newDirection = getRandomDirection(newDirection)
 
@@ -120,8 +121,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     }
 
     private fun move(newDirection: Direction, togoDistance: Int, dot: View) {
-        val distance_per_second = 400
-        val speed = (1000/distance_per_second).toLong() //higher = slower
+        val (speed:Long, distance:Int) = speedCalculation(width, height, currentLevel.mambaspeed)
         var finished = false
         var distanceWalked = 0
 
@@ -132,7 +132,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                         val params = dot.layoutParams as RelativeLayout.LayoutParams
                         params.topMargin -= 1
                         dot.layoutParams = params
-                        distanceWalked += 1
+                        distanceWalked += distance
                         currentPosition = Pair(params.leftMargin, params.topMargin)
                         callback.movement(CallbackCaller.Mamba)
                     })
@@ -142,7 +142,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                         val params = dot.layoutParams as RelativeLayout.LayoutParams
                         params.topMargin += 1
                         dot.layoutParams = params
-                        distanceWalked += 1
+                        distanceWalked += distance
                         currentPosition = Pair(params.leftMargin, params.topMargin)
                         callback.movement(CallbackCaller.Mamba)
                     })
@@ -152,7 +152,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                         val params = dot.layoutParams as RelativeLayout.LayoutParams
                         params.leftMargin += 1
                         dot.layoutParams = params
-                        distanceWalked += 1
+                        distanceWalked += distance
                         currentPosition = Pair(params.leftMargin, params.topMargin)
                         callback.movement(CallbackCaller.Mamba)
                     })
@@ -162,7 +162,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                         val params = dot.layoutParams as RelativeLayout.LayoutParams
                         params.leftMargin -= 1
                         dot.layoutParams = params
-                        distanceWalked += 1
+                        distanceWalked += distance
                         currentPosition = Pair(params.leftMargin, params.topMargin)
                         callback.movement(CallbackCaller.Mamba)
                     })
@@ -172,6 +172,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             // check finish
             if (distanceWalked >= togoDistance){
                 finished = true
+            }
+
+            if(!moving){
+                return
             }
 
             Thread.sleep(speed)
@@ -218,5 +222,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                 else -> false
             }
         }
+    }
+
+    fun stop() {
+        moving = false
     }
 }

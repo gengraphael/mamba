@@ -1,5 +1,7 @@
 package com.geng.mamba.game
 
+import android.app.Activity
+
 enum class Gametype {
     CATCH, TRAP
 }
@@ -12,7 +14,13 @@ interface MovementCallback{
     fun movement(caller: CallbackCaller)
 }
 
-class Gameplay(val mamba: Mamba, val spider: Spider, levels: MutableList<Level>, val gametype: Gametype) {
+class Gameplay(
+    val activity: Activity,
+    val mamba: Mamba,
+    val spider: Spider,
+    levels: MutableList<Level>,
+    val gametype: Gametype
+) {
     var alllevels = levels
     var currentlevel: Int = 0
 
@@ -33,6 +41,15 @@ class Gameplay(val mamba: Mamba, val spider: Spider, levels: MutableList<Level>,
                     spider.currentLevel = alllevels[currentlevel]
                 }
             }
+
+            if (gametype == Gametype.TRAP){
+                val catched: Boolean = checkCatched()
+                if (catched){
+                    gameover(activity)
+                    mamba.stop()
+                    spider.stop()
+                }
+            }
         }
     }
 
@@ -51,5 +68,10 @@ class Gameplay(val mamba: Mamba, val spider: Spider, levels: MutableList<Level>,
             return true
         }
         return false
+    }
+
+    fun stop() {
+        mamba.stop()
+        spider.stop()
     }
 }

@@ -46,7 +46,7 @@ class Manager(private val activity: Activity) {
     }
 
     fun gamePage() {
-        ManagerGame(activity).gamePage(this, Gametype.CATCH)
+        ManagerGame(activity).gamePage(this, Gametype.TRAP)
         isActiveAdd = false
     }
 
