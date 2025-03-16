@@ -16,6 +16,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private lateinit var dot: CircleView
     private var width:Int = 0
     private var height:Int = 0
+    private var minx:Int = 0
+    private var maxx:Int = 0
+    private var miny:Int = 0
+    private var maxy:Int = 0
     private var moving:Boolean = true
     private var moveDirection: MoveDirection = MoveDirection.WEST
     var currentPosition: Pair<Int, Int> = Pair(0,0)
@@ -45,18 +49,18 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
                     width = (layout.width ).toInt()
                     height = (layout.height ).toInt()
+                    minx = (width*boarderratio).toInt()
+                    maxx = width-(width*boarderratio).toInt()
+                    miny = (height*boarderratio).toInt()
+                    maxy = height-(height*boarderratio).toInt()
 
                     dot = CircleView(activity, null)
-                    dot.setColor(activity, R.color.game_red)
-                    dot.setSize((width*0.05).toFloat())
-
-                    // Set layout parameters for the CircleView
+                    dot.setColor(activity, R.color.teal_200)
+                    dot.setSize((width* dotratio).toFloat())
                     val layoutParams = RelativeLayout.LayoutParams(
                         RelativeLayout.LayoutParams.MATCH_PARENT,
                         RelativeLayout.LayoutParams.MATCH_PARENT
                     )
-
-                    // Add the CircleView to the RelativeLayout
                     getLayout()?.addView(dot, layoutParams)
 
 

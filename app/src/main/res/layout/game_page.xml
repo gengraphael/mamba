@@ -58,11 +58,10 @@
         android:id="@+id/layout_game_main_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="80dp"
+        android:layout_marginTop="75dp"
         android:layout_marginBottom="65dp"
-        android:layout_marginLeft="10dp"
-        android:layout_marginRight="10dp"
-        android:background="@color/game_mamba">
+        android:layout_marginLeft="5dp"
+        android:layout_marginRight="5dp">
 
         <!-- Add your child views here -->
         <RelativeLayout

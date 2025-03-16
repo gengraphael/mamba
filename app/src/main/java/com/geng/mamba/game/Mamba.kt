@@ -2,7 +2,6 @@ package com.geng.mamba.game
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.graphics.Color
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
@@ -44,11 +43,18 @@ fun getRandomValue(min: Int, max: Int): Int {
 
 class Mamba(val activity: Activity, currentLevel: Level) {
     lateinit var callback: MovementCallback
-    private lateinit var dot: View
+    private lateinit var dot: CircleView
+    private var dots  = mutableListOf<CircleView>()
     var initialized: Boolean = false
     private val minDistance: Int = 60
     private var width:Int = 0
     private var height:Int = 0
+    private var minx:Int = 0
+    private var maxx:Int = 0
+    private var miny:Int = 0
+    private var maxy:Int = 0
+
+    private var dotsize: Int = 0
     private var moving:Boolean = true
     var currentPosition: Pair<Int, Int> = Pair(0,0)
 
@@ -56,19 +62,45 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
         resetMamba()
     }
-
-
     private fun getLayout(): RelativeLayout? {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
     }
 
     fun resetMamba(){
-        // startpoint
-        currentPosition = Pair((width/2).toInt(), (height/2).toInt())
-        val params = dot.layoutParams as RelativeLayout.LayoutParams
-        params.leftMargin = currentPosition.first
-        params.topMargin = currentPosition.second
-        dot.layoutParams = params
+        val layoutParams = RelativeLayout.LayoutParams(
+            RelativeLayout.LayoutParams.MATCH_PARENT,
+            RelativeLayout.LayoutParams.MATCH_PARENT
+        )
+
+        dot = CircleView(activity, null)
+        dot.setColor(activity, R.color.purple_700)
+        dot.setSize(dotsize.toFloat()*1.35f)
+        getLayout()?.addView(dot, layoutParams)
+        dot.updatePosition((width/2).toFloat(), (height/2).toFloat())
+        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+
+        dots = mutableListOf<CircleView>()
+        dots.add(dot)
+        for (j in 1 .. dotsize){
+            for (i in 1..10){
+                val newdot = CircleView(activity, null)
+                newdot.setColor(activity, R.color.purple_700)
+                newdot.setSize(dotsize.toFloat())
+                //newdot.updatePosition(dots.last().circleX, dots.last().circleY+((j*dotsize)+i))
+                newdot.updatePosition(dots.last().circleX, dots.last().circleY)
+                getLayout()?.addView(newdot, layoutParams)
+                dots.add(newdot)
+            }
+        }
+    }
+
+    fun movedots(moveX: Float, moveY: Float) {
+        for (i in dots.size - 1 downTo 0) {
+            if (i!=0){
+                dots[i].updatePosition(dots[i-1].circleX, dots[i-1].circleY)
+            }
+        }
+        dots[0].updatePosition(moveX, moveY)
     }
 
     fun init() {
@@ -80,15 +112,20 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
                     width = (layout.width ).toInt()
                     height = (layout.height ).toInt()
+                    minx = (width*boarderratio).toInt()
+                    maxx = width-(width*boarderratio).toInt()
+                    miny = (height*boarderratio).toInt()
+                    maxy = height-(height*boarderratio).toInt()
+                    dotsize = (width*dotratio).toInt()
 
-                    dot = View(activity).apply {
-                        layoutParams = RelativeLayout.LayoutParams(50, 50).apply {
-                            leftMargin = 0  // X coordinate
-                            topMargin = 0   // Y coordinate
-                        }
-                        setBackgroundColor(Color.RED)
-                    }
-                    getLayout()?.addView(dot)
+                    val layoutParams = RelativeLayout.LayoutParams(
+                        RelativeLayout.LayoutParams.MATCH_PARENT,
+                        RelativeLayout.LayoutParams.MATCH_PARENT
+                    )
+                    val q = GameQuadrat(activity, R.color.game_blue_bright, R.color.black)
+                    q.updatePosition(_left = minx.toFloat(), _right = maxx.toFloat(), _top = miny.toFloat(), _bottom = maxy.toFloat())
+                    getLayout()?.addView(q, layoutParams)
+
                     resetMamba()
                     initialized = true
                 }
@@ -113,14 +150,14 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
             // go & check after each step if nothing in the way
             if(togoDistance>0){
-                move(newDirection, togoDistance, dot)
+                move(newDirection, togoDistance)
             }
 
             //reactGestures(dot)
         }
     }
 
-    private fun move(newDirection: Direction, togoDistance: Int, dot: View) {
+    private fun move(newDirection: Direction, togoDistance: Int) {
         val (speed:Long, distance:Int) = speedCalculation(width, height, currentLevel.mambaspeed)
         var finished = false
         var distanceWalked = 0
@@ -129,42 +166,38 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             when (newDirection) {
                 Direction.NORTH -> {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        val params = dot.layoutParams as RelativeLayout.LayoutParams
-                        params.topMargin -= 1
-                        dot.layoutParams = params
-                        distanceWalked += distance
-                        currentPosition = Pair(params.leftMargin, params.topMargin)
+                        movedots(dot.circleX, dot.circleY-distance)
+                        //dot.updatePosition(dot.circleX, dot.circleY-distance)
+                        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
+                        distanceWalked += distance
                     })
                 }
                 Direction.SOUTH -> {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        val params = dot.layoutParams as RelativeLayout.LayoutParams
-                        params.topMargin += 1
-                        dot.layoutParams = params
-                        distanceWalked += distance
-                        currentPosition = Pair(params.leftMargin, params.topMargin)
+                        movedots(dot.circleX, dot.circleY+distance)
+                        //dot.updatePosition(dot.circleX, dot.circleY+distance)
+                        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
+                        distanceWalked += distance
                     })
                 }
                 Direction.EAST -> {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        val params = dot.layoutParams as RelativeLayout.LayoutParams
-                        params.leftMargin += 1
-                        dot.layoutParams = params
-                        distanceWalked += distance
-                        currentPosition = Pair(params.leftMargin, params.topMargin)
+                        movedots(dot.circleX+distance, dot.circleY)
+                        //dot.updatePosition(dot.circleX+distance, dot.circleY)
+                        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
+                        distanceWalked += distance
                     })
                 }
                 Direction.WEST -> {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        val params = dot.layoutParams as RelativeLayout.LayoutParams
-                        params.leftMargin -= 1
-                        dot.layoutParams = params
-                        distanceWalked += distance
-                        currentPosition = Pair(params.leftMargin, params.topMargin)
+                        movedots(dot.circleX-distance, dot.circleY)
+                        //dot.updatePosition(dot.circleX-distance, dot.circleY)
+                        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
+                        distanceWalked += distance
                     })
                 }
             }

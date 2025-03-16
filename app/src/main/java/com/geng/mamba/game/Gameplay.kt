@@ -1,6 +1,11 @@
 package com.geng.mamba.game
 
 import android.app.Activity
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+
+val boarderratio = 0.025
+val dotratio = 0.05
 
 enum class Gametype {
     CATCH, TRAP
@@ -26,28 +31,30 @@ class Gameplay(
 
     val movementCallback = object : MovementCallback {
         override fun movement(caller: CallbackCaller) {
-            if (caller == CallbackCaller.Spider) {
-                print("spider")
-            }
-            if (caller == CallbackCaller.Mamba) {
-                print("mamba")
-            }
-
-            if (gametype == Gametype.CATCH){
-                val catched: Boolean = checkCatched()
-                if (catched){
-                    currentlevel += 1
-                    mamba.currentLevel = alllevels[currentlevel]
-                    spider.currentLevel = alllevels[currentlevel]
+            GlobalScope.launch {
+                if (caller == CallbackCaller.Spider) {
+                    print("spider")
                 }
-            }
+                if (caller == CallbackCaller.Mamba) {
+                    print("mamba")
+                }
 
-            if (gametype == Gametype.TRAP){
-                val catched: Boolean = checkCatched()
-                if (catched){
-                    gameover(activity)
-                    mamba.stop()
-                    spider.stop()
+                if (gametype == Gametype.CATCH) {
+                    val catched: Boolean = checkCatched()
+                    if (catched) {
+                        currentlevel += 1
+                        mamba.currentLevel = alllevels[currentlevel]
+                        spider.currentLevel = alllevels[currentlevel]
+                    }
+                }
+
+                if (gametype == Gametype.TRAP) {
+                    val catched: Boolean = checkCatched()
+                    if (catched) {
+                        gameover(activity)
+                        mamba.stop()
+                        spider.stop()
+                    }
                 }
             }
         }
