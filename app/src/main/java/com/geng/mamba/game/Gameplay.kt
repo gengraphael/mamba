@@ -5,7 +5,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 
 val boarderratio = 0.025
-val dotratio = 0.05
+val dotratio = 0.04
 
 enum class Gametype {
     CATCH, TRAP

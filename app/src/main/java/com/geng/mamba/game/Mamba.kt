@@ -53,6 +53,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     private var maxx:Int = 0
     private var miny:Int = 0
     private var maxy:Int = 0
+    private var minxMamba:Int = 0
+    private var maxxMamba:Int = 0
+    private var minyMamba:Int = 0
+    private var maxyMamba:Int = 0
 
     private var dotsize: Int = 0
     private var moving:Boolean = true
@@ -82,7 +86,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         dots = mutableListOf<CircleView>()
         dots.add(dot)
         for (j in 1 .. dotsize){
-            for (i in 1..10){
+            for (i in 1..6){
                 val newdot = CircleView(activity, null)
                 newdot.setColor(activity, R.color.purple_700)
                 newdot.setSize(dotsize.toFloat())
@@ -110,14 +114,21 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                 override fun onGlobalLayout() {
                     layout.viewTreeObserver?.removeOnGlobalLayoutListener(this)
 
-                    width = (layout.width ).toInt()
-                    height = (layout.height ).toInt()
+                    width = (layout.width )
+                    height = (layout.height )
+                    dotsize = (width*dotratio).toInt()
                     minx = (width*boarderratio).toInt()
                     maxx = width-(width*boarderratio).toInt()
-                    miny = (height*boarderratio).toInt()
-                    maxy = height-(height*boarderratio).toInt()
-                    dotsize = (width*dotratio).toInt()
+                    miny = minx
+                    maxy = height-(minx)
+                    minxMamba = minx+dotsize
+                    maxxMamba = maxx-dotsize
+                    minyMamba = minx+dotsize
+                    maxyMamba = maxy-dotsize
 
+
+
+                    // spielfeld
                     val layoutParams = RelativeLayout.LayoutParams(
                         RelativeLayout.LayoutParams.MATCH_PARENT,
                         RelativeLayout.LayoutParams.MATCH_PARENT
@@ -219,10 +230,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         var maxDistance: Int = 0
 
         when (newDirection) {
-            Direction.NORTH -> maxDistance = currentPosition.second
-            Direction.SOUTH -> maxDistance = height - currentPosition.second
-            Direction.EAST -> maxDistance = width - currentPosition.first
-            Direction.WEST -> maxDistance = currentPosition.first
+            Direction.NORTH -> maxDistance = currentPosition.second - minyMamba
+            Direction.SOUTH -> maxDistance = maxyMamba - currentPosition.second
+            Direction.EAST -> maxDistance = maxxMamba - currentPosition.first
+            Direction.WEST -> maxDistance = currentPosition.first - minxMamba
         }
 
         if (maxDistance < minDistance){
