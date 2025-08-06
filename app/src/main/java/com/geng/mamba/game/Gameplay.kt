@@ -15,19 +15,10 @@ enum class CallbackCaller{
     Mamba, Spider
 }
 
-interface MovementCallback {
+interface MovementCallback{
     fun movement(caller: CallbackCaller)
 }
 
-/**
- * Coordinates the interaction between the mamba and the spider on the game board.
- *
- * @param activity host activity used for UI operations
- * @param mamba the player character
- * @param spider the enemy character
- * @param levels list of available game levels
- * @param gametype type of the game to play
- */
 class Gameplay(
     val activity: Activity,
     val mamba: Mamba,
@@ -60,7 +51,7 @@ class Gameplay(
                 if (gametype == Gametype.TRAP) {
                     val catched: Boolean = checkCatched()
                     if (catched) {
-                        showGameOverDialog(activity)
+                        gameover(activity)
                         mamba.stop()
                         spider.stop()
                     }
@@ -69,11 +60,6 @@ class Gameplay(
         }
     }
 
-    /**
-     * Determines whether the mamba and spider currently overlap.
-     *
-     * @return `true` if a collision is detected
-     */
     private fun checkCatched(): Boolean {
         val size = 50
         val positionMamba = mamba.currentPosition
@@ -91,9 +77,6 @@ class Gameplay(
         return false
     }
 
-    /**
-     * Stops both the mamba and the spider from moving.
-     */
     fun stop() {
         mamba.stop()
         spider.stop()
