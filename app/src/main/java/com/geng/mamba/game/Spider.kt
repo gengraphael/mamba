@@ -97,7 +97,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     private fun move() {
-        val (speed:Long, distance:Int) = speedCalculation(width, height, currentLevel.spiderspeed)
+        val (speed: Long, distance: Int) = calculateSpeed(width, currentLevel.spiderspeed)
 
         while (true){
             netz2line()
