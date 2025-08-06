@@ -9,6 +9,9 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
 
+/**
+ * A simple view that draws a circle whose position, size and color can be modified.
+ */
 class CircleView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     var circleX: Float = 100f
     var circleY: Float = 100f
@@ -21,18 +24,34 @@ class CircleView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        // Draw a circle at position (100, 100) with radius 50
         canvas.drawCircle(circleX, circleY, radius, paint)
     }
 
-    fun setColor(activity: Activity, color: Int){
+    /**
+     * Changes the fill color of the circle.
+     *
+     * @param activity the activity used to resolve the color resource
+     * @param color the color resource identifier
+     */
+    fun setColor(activity: Activity, color: Int) {
         paint.color = ContextCompat.getColor(activity, color)
     }
 
+    /**
+     * Sets the diameter of the circle in pixels.
+     *
+     * @param size the desired diameter
+     */
     fun setSize(size: Float) {
-        radius = size/2
+        radius = size / 2
     }
 
+    /**
+     * Updates the circle's position.
+     *
+     * @param x the x-coordinate in pixels
+     * @param y the y-coordinate in pixels
+     */
     fun updatePosition(x: Float, y: Float) {
         circleX = x
         circleY = y

@@ -169,7 +169,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     }
 
     private fun move(newDirection: Direction, togoDistance: Int) {
-        val (speed:Long, distance:Int) = speedCalculation(width, height, currentLevel.mambaspeed)
+        val (speed: Long, distance: Int) = calculateSpeed(width, currentLevel.mambaspeed)
         var finished = false
         var distanceWalked = 0
 

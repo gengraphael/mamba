@@ -1,15 +1,29 @@
 package com.geng.mamba.game
 
-fun speedCalculation(width: Int, height: Int, speed: Int): Pair<Long, Int> {
-    val speedPercent = (speed.toFloat())/100.0
-    var distanceRation = (width*speedPercent).toFloat()
+private const val MAX_DISTANCE_RATIO = 200
+private const val MILLISECONDS_PER_SECOND = 1000.0
 
-    var distance = 1
-    if (distanceRation>200){
-        distance = 3
-        distanceRation = distanceRation / 3
+/**
+ * Calculates the delay and movement distance based on the available width and a speed percentage.
+ *
+ * The returned pair contains the delay in milliseconds between steps and the step size in pixels
+ * that should be applied each iteration. If the calculated distance exceeds a threshold, the step
+ * size is increased and the delay adjusted accordingly.
+ *
+ * @param width the width of the playing field in pixels
+ * @param speed the desired speed as a percentage value from 0 to 100
+ * @return a pair of delay in milliseconds and step size in pixels
+ */
+fun calculateSpeed(width: Int, speed: Int): Pair<Long, Int> {
+    val speedFraction = speed / 100.0
+    var distanceRatio = width * speedFraction
+
+    var stepSize = 1
+    if (distanceRatio > MAX_DISTANCE_RATIO) {
+        stepSize = 3
+        distanceRatio /= stepSize
     }
 
-    val speedwait = (1000.0/distanceRation).toLong()
-    return Pair(speedwait, distance)
+    val delay = (MILLISECONDS_PER_SECOND / distanceRatio).toLong()
+    return delay to stepSize
 }
