@@ -20,9 +20,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
         RelativeLayout.LayoutParams.MATCH_PARENT
     )
 
-    private lateinit var dot: CircleView
+    private lateinit var spiderpoint: CircleView
     private var netz = mutableListOf<CircleView>()
     private var lines = mutableListOf<Line>()
+    private var polygone = mutableListOf<Point>()
 
     private var width:Int = 0
     private var height:Int = 0
@@ -36,7 +37,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var maxySpider:Int = 0
 
     private var moving:Boolean = true
-    private var moveDirection: MoveDirection = MoveDirection.WEST
+    private var currentDirection: MoveDirection = MoveDirection.WEST
     private var previousDirection: MoveDirection? = MoveDirection.TBD
     var currentPosition: Pair<Int, Int> = Pair(0,0)
     var initialized: Boolean = false
@@ -52,8 +53,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetSpider(){
-        dot.updatePosition(minxSpider.toFloat(), (height/2).toFloat())
-        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+        spiderpoint.updatePosition(minxSpider.toFloat(), (height/2).toFloat())
+        currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
     }
 
     fun init() {
@@ -74,10 +75,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     minySpider = miny
                     maxySpider = maxy
 
-                    dot = CircleView(activity, null)
-                    dot.setColor(activity, R.color.teal_200)
-                    dot.setSize((width*dotratio).toFloat())
-                    getLayout()?.addView(dot, layoutParams)
+                    spiderpoint = CircleView(activity, null)
+                    spiderpoint.setLimits(minxSpider.toFloat(), maxxSpider.toFloat(),minySpider.toFloat(),maxySpider.toFloat())
+                    spiderpoint.setColor(activity, R.color.teal_200)
+                    spiderpoint.setSize((width*dotratio).toFloat())
+                    getLayout()?.addView(spiderpoint, layoutParams)
 
                     resetSpider()
                     initialized = true
@@ -100,51 +102,66 @@ class Spider(val activity: Activity, currentLevel: Level) {
         val (speed:Long, distance:Int) = speedCalculation(width, height, currentLevel.spiderspeed)
 
         while (true){
-            netz2line()
-            when (moveDirection) {
+            //netz2line()
+            var movex = 0
+            var movey = 0
+            when (currentDirection) {
                 MoveDirection.NORTH -> {
-                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        if (currentPosition.second > minySpider){
-                            dot.updatePosition(dot.circleX, dot.circleY-distance)
-                            currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
-                            addNetz(currentPosition, R.color.black)
-                            callback.movement(CallbackCaller.Spider)
-                        }
-                    })
+                    if (currentPosition.second > minySpider){
+                        movex = 0
+                        movey = -distance
+                    }
                 }
                 MoveDirection.SOUTH -> {
-                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        if (currentPosition.second < maxySpider){
-                            dot.updatePosition(dot.circleX, dot.circleY+distance)
-                            currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
-                            addNetz(currentPosition, R.color.black)
-                            callback.movement(CallbackCaller.Spider)
-                        }
-                    })
+                    if (currentPosition.second < maxySpider){
+                        movex = 0
+                        movey = distance
+                    }
                 }
                 MoveDirection.EAST -> {
-                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        if (currentPosition.first < maxxSpider){
-                            dot.updatePosition(dot.circleX+distance, dot.circleY)
-                            currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
-                            addNetz(currentPosition, R.color.black)
-                            callback.movement(CallbackCaller.Spider)
-                        }
-                    })
+                    if (currentPosition.first < maxxSpider){
+                        movex = distance
+                        movey = 0
+                    }
                 }
                 MoveDirection.WEST -> {
-                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        if (currentPosition.first > minxSpider){
-                            dot.updatePosition(dot.circleX-distance, dot.circleY)
-                            currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
-                            addNetz(currentPosition, R.color.black)
-                            callback.movement(CallbackCaller.Spider)
-                        }
-                    })
+                    if (currentPosition.first > minxSpider){
+                        movex = -distance
+                        movey = 0
+                    }
                 }
-
                 MoveDirection.TBD -> TODO()
             }
+
+            if (movex!=0 || movey!=0){
+                //draw a line for the last straight movement
+                if(previousDirection!=currentDirection){
+                    val netzcopy = netz.map { it }.toMutableList()
+                    netz.clear()
+                    netz2line(netzcopy)
+                }
+                // draw a new point on the screen
+                // TODO only when position changed
+                activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                    spiderpoint.updatePosition(spiderpoint.circleX + movex, spiderpoint.circleY + movey)
+                    currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
+                    addNetz(currentPosition, R.color.black)
+                    callback.movement(CallbackCaller.Spider)
+
+                    // save the current point for the polygone filling
+                    addPoint(currentPosition)
+
+                    // check if spider is again at the border and then fill the polygone
+                    if(polygone.size>1 && spiderpoint.isAtBorder()) {
+                        // TODO fill polygone
+                        print("polygone")
+                    }
+                })
+
+
+
+            }
+
 
             if(!moving){
                 return
@@ -153,20 +170,20 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    private fun netz2line() {
+    private fun netz2line(deepCopyNetz: List<CircleView>) {
         if (previousDirection == MoveDirection.TBD){
             return
         }
         previousDirection = MoveDirection.TBD
 
         //single values to line with start & endpoint
-        val deepCopyNetz = netz.map { it }.toMutableList()
+        //val deepCopyNetz = netz.map { it }.toMutableList()
         if(deepCopyNetz.size>1) {
             var netz1x: Int = deepCopyNetz.first().circleX.toInt()
             var netz1y: Int = deepCopyNetz.first().circleY.toInt()
             var netz2x: Int = deepCopyNetz.last().circleX.toInt()
             var netz2y: Int = deepCopyNetz.last().circleY.toInt()
-            deepCopyNetz.clear()
+            //deepCopyNetz.clear()
 
             // drawline and add to lines list
             activity.runOnUiThread(Runnable {
@@ -178,18 +195,19 @@ class Spider(val activity: Activity, currentLevel: Level) {
             })
         }
 
-        // remove dots
-        activity.runOnUiThread(kotlinx.coroutines.Runnable {
-            if(netz.size>1) {
-                val lastValue = netz.last()
-                for (netzdot in netz) {
-                    getLayout()?.removeView(netzdot)
+        if(false) {
+            // remove dots
+            activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                if (netz.size > 1) {
+                    val lastValue = netz.last()
+                    for (netzdot in netz) {
+                        getLayout()?.removeView(netzdot)
+                    }
+                    netz.clear()
+                    netz.add(lastValue)
                 }
-                netz.clear()
-                netz.add(lastValue)
-            }
-        })
-
+            })
+        }
 
 
 
@@ -205,7 +223,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
             getLayout()?.addView(netzdot, layoutParams)
             netz.add(netzdot)
         })
+    }
 
+    private fun addPoint(position: Pair<Int,Int>) {
+        polygone.add(Point(x=position.first, y=position.second))
     }
 
 
@@ -231,22 +252,22 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     if (Math.abs(deltaX) > Math.abs(deltaY)) {
                         if (deltaX > 0) {
                             // Left swipe detected
-                            previousDirection = moveDirection
-                            moveDirection = MoveDirection.WEST
+                            previousDirection = currentDirection
+                            currentDirection = MoveDirection.WEST
                         } else {
                             // Right swipe detected
-                            previousDirection = moveDirection
-                            moveDirection = MoveDirection.EAST
+                            previousDirection = currentDirection
+                            currentDirection = MoveDirection.EAST
                         }
                     } else {
                         if (deltaY > 0) {
                             // Up swipe detected
-                            previousDirection = moveDirection
-                            moveDirection = MoveDirection.NORTH
+                            previousDirection = currentDirection
+                            currentDirection = MoveDirection.NORTH
                         } else {
                             // Down swipe detected
-                            previousDirection = moveDirection
-                            moveDirection = MoveDirection.SOUTH
+                            previousDirection = currentDirection
+                            currentDirection = MoveDirection.SOUTH
                         }
                     }
                     true
