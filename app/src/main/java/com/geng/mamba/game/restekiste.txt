@@ -1,0 +1,53 @@
+private fun netz2line(deepCopyNetz: List<CircleView>) {
+        if (previousDirection == MoveDirection.TBD){
+            return
+        }
+
+        //single values to line with start & endpoint
+        //val deepCopyNetz = netz.map { it }.toMutableList()
+        if(deepCopyNetz.size>1) {
+            var netz1x: Int = deepCopyNetz.first().circleX.toInt()
+            var netz1y: Int = deepCopyNetz.first().circleY.toInt()
+            var netz2x: Int = deepCopyNetz.last().circleX.toInt()
+            var netz2y: Int = deepCopyNetz.last().circleY.toInt()
+            //deepCopyNetz.clear()
+
+            // drawline and add to lines list
+            activity.runOnUiThread(Runnable {
+                var line = Line(activity, R.color.black)
+                line.setLineStroke(20f)
+                line.updatePosition(netz1x.toFloat(), netz1y.toFloat(), netz2x.toFloat(), netz2y.toFloat())
+                getLayout()?.addView(line, layoutParams)
+                lines.add(line)
+            })
+        }
+
+        if(false) {
+            // remove dots
+            activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                if (netz.size > 1) {
+                    val lastValue = netz.last()
+                    for (netzdot in netz) {
+                        getLayout()?.removeView(netzdot)
+                    }
+                    netz.clear()
+                    netz.add(lastValue)
+                }
+            })
+        }
+    }
+
+
+
+
+
+     private fun addNetz(position: Pair<Int,Int>, color: Int) {
+            activity.runOnUiThread(Runnable {
+                var netzdot = CircleView(activity, null)
+                netzdot.setColor(activity, color)
+                netzdot.setSize(4f)
+                netzdot.updatePosition(position.first.toFloat(), position.second.toFloat())
+                getLayout()?.addView(netzdot, layoutParams)
+                netz.add(netzdot)
+            })
+        }

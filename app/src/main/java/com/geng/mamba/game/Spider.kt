@@ -55,6 +55,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         positionCurrent = Pair(minxSpider, (heightComplete/2))
         positionDirectionChange  = Pair(minxSpider, (heightComplete/2))
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
+        addPoint(positionCurrent)
         spiderpoint.updatePosition(positionCurrent.first.toFloat(), positionCurrent.second.toFloat())
     }
 
@@ -103,7 +104,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
         val (speed:Long, distance:Int) = speedCalculation(widthComplete, heightComplete, currentLevel.spiderspeed)
 
         while (true){
-            //netz2line()
             var movex = 0
             var movey = 0
             when (currentDirection) {
@@ -145,16 +145,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     positionDirectionChange = positionCurrent
                     previousDirection = null
                 }
-                if(previousDirection!=currentDirection && false){
-                    // last position is the direction change point
-                    positionDirectionChange = positionCurrent
-
-                    // clear netz
-                    val netzcopy = netz.map { it }.toMutableList()
-                    netz.clear()
-                    netz2line(netzcopy)
-                }
-
 
                 // new position
                 positionCurrent = Pair(positionCurrent.first+movex, positionCurrent.second+movey)
@@ -174,16 +164,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 kotlinx.coroutines.Runnable {
                     // save the current point for the polygone filling
                     addPoint(positionCurrent)
-
                     // check if spider is again at the border and then fill the polygone
                     if(polygone.size>1 && spiderpoint.isAtBorder()) {
                         // TODO fill polygone
-                        print("polygone")
+                        print("at border")
+                        addPoint(positionCurrent)
                     }
                 }
-
-
-
             }
 
 
@@ -192,6 +179,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
             }
             Thread.sleep(speed)
         }
+    }
+
+    private fun fillNet(){
+        val polygonCopy = polygone.map {it.deepCopy()}.toMutableList()
+        polygone = mutableListOf<Point>()
     }
 
     private fun drawLine(
@@ -208,59 +200,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         })
     }
 
-    private fun netz2line(deepCopyNetz: List<CircleView>) {
-        if (previousDirection == MoveDirection.TBD){
-            return
-        }
-
-        //single values to line with start & endpoint
-        //val deepCopyNetz = netz.map { it }.toMutableList()
-        if(deepCopyNetz.size>1) {
-            var netz1x: Int = deepCopyNetz.first().circleX.toInt()
-            var netz1y: Int = deepCopyNetz.first().circleY.toInt()
-            var netz2x: Int = deepCopyNetz.last().circleX.toInt()
-            var netz2y: Int = deepCopyNetz.last().circleY.toInt()
-            //deepCopyNetz.clear()
-
-            // drawline and add to lines list
-            activity.runOnUiThread(Runnable {
-                var line = Line(activity, R.color.black)
-                line.setLineStroke(20f)
-                line.updatePosition(netz1x.toFloat(), netz1y.toFloat(), netz2x.toFloat(), netz2y.toFloat())
-                getLayout()?.addView(line, layoutParams)
-                lines.add(line)
-            })
-        }
-
-        if(false) {
-            // remove dots
-            activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                if (netz.size > 1) {
-                    val lastValue = netz.last()
-                    for (netzdot in netz) {
-                        getLayout()?.removeView(netzdot)
-                    }
-                    netz.clear()
-                    netz.add(lastValue)
-                }
-            })
-        }
 
 
 
-
-    }
-
-    private fun addNetz(position: Pair<Int,Int>, color: Int) {
-        activity.runOnUiThread(Runnable {
-            var netzdot = CircleView(activity, null)
-            netzdot.setColor(activity, color)
-            netzdot.setSize(4f)
-            netzdot.updatePosition(position.first.toFloat(), position.second.toFloat())
-            getLayout()?.addView(netzdot, layoutParams)
-            netz.add(netzdot)
-        })
-    }
 
     private fun addPoint(position: Pair<Int,Int>) {
         polygone.add(Point(x=position.first, y=position.second))
@@ -269,7 +211,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private var downX: Float = 0f
     private var downY: Float = 0f
-
     @SuppressLint("ClickableViewAccessibility")
     fun geastureListener() {
         // Set an OnTouchListener on the RelativeLayout
