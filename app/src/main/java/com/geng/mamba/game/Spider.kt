@@ -165,10 +165,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     // save the current point for the polygone filling
                     addPoint(positionCurrent)
                     // check if spider is again at the border and then fill the polygone
-                    if(polygone.size>1 && spiderpoint.isAtBorder()) {
-                        // TODO fill polygone
+                    if (polygone.size > 1 && spiderpoint.isAtBorder()) {
                         print("at border")
                         addPoint(positionCurrent)
+                        fillNet()
                     }
                 }
             }
@@ -182,8 +182,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     private fun fillNet(){
-        val polygonCopy = polygone.map {it.deepCopy()}.toMutableList()
+        val polygonCopy = polygone.map { it.deepCopy() }.toMutableList()
         polygone = mutableListOf<Point>()
+
+        activity.runOnUiThread {
+            val polygonView = PolygonView(activity, polygonCopy, R.color.gray)
+            getLayout()?.addView(polygonView, layoutParams)
+        }
     }
 
     private fun drawLine(

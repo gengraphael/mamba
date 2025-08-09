@@ -1,0 +1,34 @@
+package com.geng.mamba.game
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.view.View
+import androidx.core.content.ContextCompat
+
+class PolygonView(
+    context: Context,
+    private val points: List<Point>,
+    private val fillColor: Int
+) : View(context) {
+
+    private val paint = Paint().apply {
+        color = ContextCompat.getColor(context, fillColor)
+        style = Paint.Style.FILL
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (points.isEmpty()) return
+
+        val path = Path().apply {
+            moveTo(points[0].x.toFloat(), points[0].y.toFloat())
+            for (i in 1 until points.size) {
+                lineTo(points[i].x.toFloat(), points[i].y.toFloat())
+            }
+            close()
+        }
+        canvas.drawPath(path, paint)
+    }
+}
