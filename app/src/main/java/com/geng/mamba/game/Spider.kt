@@ -6,8 +6,6 @@ import android.view.MotionEvent
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 import kotlin.properties.Delegates
 
 enum class MoveDirection {
@@ -25,8 +23,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var lines = mutableListOf<Line>()
     private var polygone = mutableListOf<Point>()
 
-    private var width:Int = 0
-    private var height:Int = 0
+    private var widthComplete:Int = 0
+    private var heightComplete:Int = 0
     private var minx:Int = 0
     private var maxx:Int = 0
     private var miny:Int = 0
@@ -39,7 +37,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var moving:Boolean = true
     private var currentDirection: MoveDirection = MoveDirection.WEST
     private var previousDirection: MoveDirection? = MoveDirection.TBD
-    var currentPosition: Pair<Int, Int> = Pair(0,0)
+    var positionCurrent: Pair<Int, Int> = Pair(0,0)
+    var positionDirectionChange: Pair<Int, Int> = Pair(0,0)
     var initialized: Boolean = false
     lateinit var callback: MovementCallback
 
@@ -53,8 +52,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetSpider(){
-        spiderpoint.updatePosition(minxSpider.toFloat(), (height/2).toFloat())
-        currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
+        positionCurrent = Pair(minxSpider, (heightComplete/2))
+        positionDirectionChange  = Pair(minxSpider, (heightComplete/2))
+        //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
+        spiderpoint.updatePosition(positionCurrent.first.toFloat(), positionCurrent.second.toFloat())
     }
 
     fun init() {
@@ -64,12 +65,12 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 override fun onGlobalLayout() {
                     layout.viewTreeObserver?.removeOnGlobalLayoutListener(this)
 
-                    width = (layout.width ).toInt()
-                    height = (layout.height ).toInt()
-                    minx = (width*boarderratio).toInt()
-                    maxx = width-(width*boarderratio).toInt()
+                    widthComplete = (layout.width ).toInt()
+                    heightComplete = (layout.height ).toInt()
+                    minx = (widthComplete*boarderratio).toInt()
+                    maxx = widthComplete-(widthComplete*boarderratio).toInt()
                     miny = minx
-                    maxy = height-(minx)
+                    maxy = heightComplete-(minx)
                     minxSpider = minx
                     maxxSpider = maxx
                     minySpider = miny
@@ -78,7 +79,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     spiderpoint = CircleView(activity, null)
                     spiderpoint.setLimits(minxSpider.toFloat(), maxxSpider.toFloat(),minySpider.toFloat(),maxySpider.toFloat())
                     spiderpoint.setColor(activity, R.color.teal_200)
-                    spiderpoint.setSize((width*dotratio).toFloat())
+                    spiderpoint.setSize((widthComplete*dotratio).toFloat())
                     getLayout()?.addView(spiderpoint, layoutParams)
 
                     resetSpider()
@@ -99,7 +100,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     private fun move() {
-        val (speed:Long, distance:Int) = speedCalculation(width, height, currentLevel.spiderspeed)
+        val (speed:Long, distance:Int) = speedCalculation(widthComplete, heightComplete, currentLevel.spiderspeed)
 
         while (true){
             //netz2line()
@@ -107,25 +108,25 @@ class Spider(val activity: Activity, currentLevel: Level) {
             var movey = 0
             when (currentDirection) {
                 MoveDirection.NORTH -> {
-                    if (currentPosition.second > minySpider){
+                    if (positionCurrent.second > minySpider){
                         movex = 0
                         movey = -distance
                     }
                 }
                 MoveDirection.SOUTH -> {
-                    if (currentPosition.second < maxySpider){
+                    if (positionCurrent.second < maxySpider){
                         movex = 0
                         movey = distance
                     }
                 }
                 MoveDirection.EAST -> {
-                    if (currentPosition.first < maxxSpider){
+                    if (positionCurrent.first < maxxSpider){
                         movex = distance
                         movey = 0
                     }
                 }
                 MoveDirection.WEST -> {
-                    if (currentPosition.first > minxSpider){
+                    if (positionCurrent.first > minxSpider){
                         movex = -distance
                         movey = 0
                     }
@@ -135,28 +136,51 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
             if (movex!=0 || movey!=0){
                 //draw a line for the last straight movement
-                if(previousDirection!=currentDirection){
+                if(previousDirection!=null){
+                    val positionCurrentCopy = positionCurrent.copy()
+                    val positionDirectionChangeCopy = positionDirectionChange.copy()
+                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                        drawLine(positionDirectionChangeCopy, positionCurrentCopy)
+                    })
+                    positionDirectionChange = positionCurrent
+                    previousDirection = null
+                }
+                if(previousDirection!=currentDirection && false){
+                    // last position is the direction change point
+                    positionDirectionChange = positionCurrent
+
+                    // clear netz
                     val netzcopy = netz.map { it }.toMutableList()
                     netz.clear()
                     netz2line(netzcopy)
                 }
-                // draw a new point on the screen
-                // TODO only when position changed
-                activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    spiderpoint.updatePosition(spiderpoint.circleX + movex, spiderpoint.circleY + movey)
-                    currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
-                    addNetz(currentPosition, R.color.black)
-                    callback.movement(CallbackCaller.Spider)
 
+
+                // new position
+                positionCurrent = Pair(positionCurrent.first+movex, positionCurrent.second+movey)
+
+                activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                    val positionCurrentCopy = positionCurrent.copy()
+                    val positionDirectionChangeCopy = positionDirectionChange.copy()
+                    spiderpoint.updatePosition(positionCurrentCopy.first.toFloat(), positionCurrentCopy.second.toFloat())
+
+                    //addNetz(positionCurrent, R.color.black)
+                    drawLine(positionDirectionChangeCopy, positionCurrentCopy)
+
+                    // calbback e.g. check clash of spider and mamba
+                    callback.movement(CallbackCaller.Spider)
+                })
+
+                kotlinx.coroutines.Runnable {
                     // save the current point for the polygone filling
-                    addPoint(currentPosition)
+                    addPoint(positionCurrent)
 
                     // check if spider is again at the border and then fill the polygone
                     if(polygone.size>1 && spiderpoint.isAtBorder()) {
                         // TODO fill polygone
                         print("polygone")
                     }
-                })
+                }
 
 
 
@@ -170,11 +194,24 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    private fun drawLine(
+        startPoint: Pair<Int, Int>,
+        endPoint: Pair<Int, Int>,
+        color: Int=R.color.black
+    ) {
+        activity.runOnUiThread(Runnable {
+            var line = Line(activity, color)
+            line.setLineStroke(20f)
+            line.updatePosition(startPoint.first.toFloat(), startPoint.second.toFloat(), endPoint.first.toFloat(), endPoint.second.toFloat())
+            getLayout()?.addView(line, layoutParams)
+            //lines.add(line)
+        })
+    }
+
     private fun netz2line(deepCopyNetz: List<CircleView>) {
         if (previousDirection == MoveDirection.TBD){
             return
         }
-        previousDirection = MoveDirection.TBD
 
         //single values to line with start & endpoint
         //val deepCopyNetz = netz.map { it }.toMutableList()
