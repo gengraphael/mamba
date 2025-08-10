@@ -57,6 +57,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     private var maxxMamba:Int = 0
     private var minyMamba:Int = 0
     private var maxyMamba:Int = 0
+    private lateinit var gamearea:GameQuadrat
 
     private var dotsize: Int = 0
     private var moving:Boolean = true
@@ -133,9 +134,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                         RelativeLayout.LayoutParams.MATCH_PARENT,
                         RelativeLayout.LayoutParams.MATCH_PARENT
                     )
-                    val q = GameQuadrat(activity, R.color.game_blue_bright, R.color.black)
-                    q.updatePosition(_left = minx.toFloat(), _right = maxx.toFloat(), _top = miny.toFloat(), _bottom = maxy.toFloat())
-                    getLayout()?.addView(q, layoutParams)
+                    gamearea = GameQuadrat(activity, R.color.game_blue_bright, R.color.black)
+                    gamearea.updatePosition(_left = minx.toFloat(), _right = maxx.toFloat(), _top = miny.toFloat(), _bottom = maxy.toFloat())
+                    getLayout()?.addView(gamearea, layoutParams)
 
                     resetMamba()
                     initialized = true

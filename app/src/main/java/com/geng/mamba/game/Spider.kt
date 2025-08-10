@@ -161,7 +161,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     callback.movement(CallbackCaller.Spider)
                 })
 
-                kotlinx.coroutines.Runnable {
+                //kotlinx.coroutines.Runnable {
+                Thread {
                     // save the current point for the polygone filling
                     addPoint(positionCurrent)
                     // check if spider is again at the border and then fill the polygone
@@ -170,7 +171,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         addPoint(positionCurrent)
                         fillNet()
                     }
-                }
+                }.start()
             }
 
 
