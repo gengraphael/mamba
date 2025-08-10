@@ -82,6 +82,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         dot.setSize(dotsize.toFloat()*1.35f)
         getLayout()?.addView(dot, layoutParams)
         dot.updatePosition((width/2).toFloat(), (height/2).toFloat())
+        dot.reDraw()
         currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
 
         dots = mutableListOf<CircleView>()
@@ -93,6 +94,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                 newdot.setSize(dotsize.toFloat())
                 //newdot.updatePosition(dots.last().circleX, dots.last().circleY+((j*dotsize)+i))
                 newdot.updatePosition(dots.last().circleX, dots.last().circleY)
+                newdot.reDraw()
                 getLayout()?.addView(newdot, layoutParams)
                 dots.add(newdot)
             }
@@ -103,9 +105,11 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         for (i in dots.size - 1 downTo 0) {
             if (i!=0){
                 dots[i].updatePosition(dots[i-1].circleX, dots[i-1].circleY)
+                dots[i].reDraw()
             }
         }
         dots[0].updatePosition(moveX, moveY)
+        dots[0].reDraw()
     }
 
     fun init() {

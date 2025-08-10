@@ -57,6 +57,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         addPoint(positionCurrent)
         spiderpoint.updatePosition(positionCurrent.first.toFloat(), positionCurrent.second.toFloat())
+        spiderpoint.reDraw()
     }
 
     fun init() {
@@ -103,6 +104,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private fun move() {
         val (speed:Long, distance:Int) = speedCalculation(widthComplete, heightComplete, currentLevel.spiderspeed)
 
+        var isBoarder = false
+        var isBoarderPrevious = false
+
         while (true){
             var movex = 0
             var movey = 0
@@ -146,13 +150,18 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     previousDirection = null
                 }
 
+                isBoarderPrevious = spiderpoint.isAtBorder()
                 // new position
                 positionCurrent = Pair(positionCurrent.first+movex, positionCurrent.second+movey)
+                spiderpoint.updatePosition(positionCurrent.first.toFloat(), positionCurrent.second.toFloat())
+                isBoarder = spiderpoint.isAtBorder()
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
                     val positionCurrentCopy = positionCurrent.copy()
                     val positionDirectionChangeCopy = positionDirectionChange.copy()
-                    spiderpoint.updatePosition(positionCurrentCopy.first.toFloat(), positionCurrentCopy.second.toFloat())
+
+                    // redraw spider
+                    spiderpoint.reDraw()
 
                     //addNetz(positionCurrent, R.color.black)
                     drawLine(positionDirectionChangeCopy, positionCurrentCopy)
@@ -166,7 +175,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     // save the current point for the polygone filling
                     addPoint(positionCurrent)
                     // check if spider is again at the border and then fill the polygone
-                    if (polygone.size > 1 && spiderpoint.isAtBorder()) {
+                    if (polygone.size > 1 && isBoarder && !isBoarderPrevious) {
                         print("at border")
                         addPoint(positionCurrent)
                         fillNet()
