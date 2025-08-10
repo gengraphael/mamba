@@ -57,6 +57,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         addPoint(positionCurrent)
         spiderpoint.updatePosition(positionCurrent.first.toFloat(), positionCurrent.second.toFloat())
+        spiderpoint.reDraw()
     }
 
     fun init() {
@@ -103,6 +104,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private fun move() {
         val (speed:Long, distance:Int) = speedCalculation(widthComplete, heightComplete, currentLevel.spiderspeed)
 
+        var isBoarder = false
+        var isBoarderPrevious = false
+
         while (true){
             var movex = 0
             var movey = 0
@@ -146,13 +150,18 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     previousDirection = null
                 }
 
+                isBoarderPrevious = spiderpoint.isAtBorder()
                 // new position
                 positionCurrent = Pair(positionCurrent.first+movex, positionCurrent.second+movey)
+                spiderpoint.updatePosition(positionCurrent.first.toFloat(), positionCurrent.second.toFloat())
+                isBoarder = spiderpoint.isAtBorder()
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
                     val positionCurrentCopy = positionCurrent.copy()
                     val positionDirectionChangeCopy = positionDirectionChange.copy()
-                    spiderpoint.updatePosition(positionCurrentCopy.first.toFloat(), positionCurrentCopy.second.toFloat())
+
+                    // redraw spider
+                    spiderpoint.reDraw()
 
                     //addNetz(positionCurrent, R.color.black)
                     drawLine(positionDirectionChangeCopy, positionCurrentCopy)
@@ -166,7 +175,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     // save the current point for the polygone filling
                     addPoint(positionCurrent)
                     // check if spider is again at the border and then fill the polygone
-                    if (polygone.size > 1 && spiderpoint.isAtBorder()) {
+                    if (polygone.size > 1 && isBoarder && !isBoarderPrevious) {
                         print("at border")
                         addPoint(positionCurrent)
                         fillNet()
@@ -182,8 +191,73 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    private enum class BorderSide { LEFT, RIGHT, TOP, BOTTOM, NONE }
+
+    private fun getBorderSide(point: Point): BorderSide {
+        return when {
+            point.x <= minx -> BorderSide.LEFT
+            point.x >= maxx -> BorderSide.RIGHT
+            point.y <= miny -> BorderSide.TOP
+            point.y >= maxy -> BorderSide.BOTTOM
+            else -> BorderSide.NONE
+        }
+    }
+
     private fun fillNet(){
         val polygonCopy = polygone.map { it.deepCopy() }.toMutableList()
+        if (polygonCopy.size > 1) {
+            val first = polygonCopy.first()
+            val last = polygonCopy.last()
+            val firstSide = getBorderSide(first)
+            val lastSide = getBorderSide(last)
+
+            if (firstSide != lastSide) {
+                when {
+                    (firstSide == BorderSide.LEFT && lastSide == BorderSide.TOP) ||
+                            (firstSide == BorderSide.TOP && lastSide == BorderSide.LEFT) -> {
+                        polygonCopy.add(Point(minx, miny))
+                    }
+
+                    (firstSide == BorderSide.RIGHT && lastSide == BorderSide.TOP) ||
+                            (firstSide == BorderSide.TOP && lastSide == BorderSide.RIGHT) -> {
+                        polygonCopy.add(Point(maxx, miny))
+                    }
+
+                    (firstSide == BorderSide.LEFT && lastSide == BorderSide.BOTTOM) ||
+                            (firstSide == BorderSide.BOTTOM && lastSide == BorderSide.LEFT) -> {
+                        polygonCopy.add(Point(minx, maxy))
+                    }
+
+                    (firstSide == BorderSide.RIGHT && lastSide == BorderSide.BOTTOM) ||
+                            (firstSide == BorderSide.BOTTOM && lastSide == BorderSide.RIGHT) -> {
+                        polygonCopy.add(Point(maxx, maxy))
+                    }
+
+                    (firstSide == BorderSide.LEFT && lastSide == BorderSide.RIGHT) ||
+                            (firstSide == BorderSide.RIGHT && lastSide == BorderSide.LEFT) -> {
+                        if (first.y < last.y) {
+                            polygonCopy.add(Point(maxx, miny))
+                            polygonCopy.add(Point(minx, miny))
+                        } else {
+                            polygonCopy.add(Point(maxx, maxy))
+                            polygonCopy.add(Point(minx, maxy))
+                        }
+                    }
+
+                    (firstSide == BorderSide.TOP && lastSide == BorderSide.BOTTOM) ||
+                            (firstSide == BorderSide.BOTTOM && lastSide == BorderSide.TOP) -> {
+                        if (first.x < last.x) {
+                            polygonCopy.add(Point(maxx, maxy))
+                            polygonCopy.add(Point(maxx, miny))
+                        } else {
+                            polygonCopy.add(Point(minx, maxy))
+                            polygonCopy.add(Point(minx, miny))
+                        }
+                    }
+                }
+            }
+        }
+
         polygone = mutableListOf<Point>()
 
         activity.runOnUiThread {

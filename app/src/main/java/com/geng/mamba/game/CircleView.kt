@@ -63,6 +63,9 @@ class CircleView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
                 circleY = limitymax
             }
         }
+    }
+
+    fun reDraw(){
         invalidate() // Redraw the view
     }
 
