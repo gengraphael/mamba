@@ -47,8 +47,9 @@ class Gameplay(
                 if (spidermovementLine != null && Masterdata.spidermovement.isNotEmpty()) {
                     val mambaX = mambaposition.first
                     val mambaY = mambaposition.second
+                    val points = Masterdata.spidermovement.toList()
                     val thresholdSquared = 4
-                    val hit = Masterdata.spidermovement.any { point ->
+                    val hit = points.any { point ->
                         val dx = point.x - mambaX
                         val dy = point.y - mambaY
                         dx * dx + dy * dy <= thresholdSquared
