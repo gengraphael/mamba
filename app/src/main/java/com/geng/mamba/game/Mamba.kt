@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
+import com.geng.mamba.helper.Masterdata
 import kotlin.properties.Delegates
 import kotlin.random.Random
 
@@ -61,7 +62,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
     private var dotsize: Int = 0
     private var moving:Boolean = true
-    var currentPosition: Pair<Int, Int> = Pair(0,0)
+
 
     //var currentLevel = level
     var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
@@ -83,7 +84,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         getLayout()?.addView(dot, layoutParams)
         dot.updatePosition((width/2).toFloat(), (height/2).toFloat())
         dot.reDraw()
-        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+        Masterdata.mambaposition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
 
         dots = mutableListOf<CircleView>()
         dots.add(dot)
@@ -184,7 +185,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
                         movedots(dot.circleX, dot.circleY-distance)
                         //dot.updatePosition(dot.circleX, dot.circleY-distance)
-                        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+                        Masterdata.mambaposition  = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
                         distanceWalked += distance
                     })
@@ -193,7 +194,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
                         movedots(dot.circleX, dot.circleY+distance)
                         //dot.updatePosition(dot.circleX, dot.circleY+distance)
-                        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+                        Masterdata.mambaposition  = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
                         distanceWalked += distance
                     })
@@ -202,7 +203,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
                         movedots(dot.circleX+distance, dot.circleY)
                         //dot.updatePosition(dot.circleX+distance, dot.circleY)
-                        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+                        Masterdata.mambaposition  = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
                         distanceWalked += distance
                     })
@@ -211,7 +212,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
                         movedots(dot.circleX-distance, dot.circleY)
                         //dot.updatePosition(dot.circleX-distance, dot.circleY)
-                        currentPosition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+                        Masterdata.mambaposition  = Pair(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
                         distanceWalked += distance
                     })
@@ -235,10 +236,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         var maxDistance: Int = 0
 
         when (newDirection) {
-            Direction.NORTH -> maxDistance = currentPosition.second - minyMamba
-            Direction.SOUTH -> maxDistance = maxyMamba - currentPosition.second
-            Direction.EAST -> maxDistance = maxxMamba - currentPosition.first
-            Direction.WEST -> maxDistance = currentPosition.first - minxMamba
+            Direction.NORTH -> maxDistance = Masterdata.mambaposition .second - minyMamba
+            Direction.SOUTH -> maxDistance = maxyMamba - Masterdata.mambaposition .second
+            Direction.EAST -> maxDistance = maxxMamba - Masterdata.mambaposition .first
+            Direction.WEST -> maxDistance = Masterdata.mambaposition .first - minxMamba
         }
 
         if (maxDistance < minDistance){

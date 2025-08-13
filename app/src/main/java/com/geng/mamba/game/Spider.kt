@@ -6,6 +6,8 @@ import android.view.MotionEvent
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
+import com.geng.mamba.helper.Masterdata
+import com.geng.mamba.SystemApplication as SysApp
 import kotlin.properties.Delegates
 
 enum class MoveDirection {
@@ -21,7 +23,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private lateinit var spiderpoint: CircleView
     private var netz = mutableListOf<CircleView>()
     private var lines = mutableListOf<Line>()
-    private var polygone = mutableListOf<Point>()
 
     private var widthComplete:Int = 0
     private var heightComplete:Int = 0
@@ -37,7 +38,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var moving:Boolean = true
     private var currentDirection: MoveDirection = MoveDirection.WEST
     private var previousDirection: MoveDirection? = MoveDirection.TBD
-    var positionCurrent: Pair<Int, Int> = Pair(0,0)
+
     var positionDirectionChange: Pair<Int, Int> = Pair(0,0)
     var initialized: Boolean = false
     lateinit var callback: MovementCallback
@@ -52,11 +53,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetSpider(){
-        positionCurrent = Pair(minxSpider, (heightComplete/2))
+        Masterdata.spiderposition = Pair(minxSpider, (heightComplete/2))
         positionDirectionChange  = Pair(minxSpider, (heightComplete/2))
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
-        addPoint(positionCurrent)
-        spiderpoint.updatePosition(positionCurrent.first.toFloat(), positionCurrent.second.toFloat())
+        addPoint(Masterdata.spiderposition)
+        spiderpoint.updatePosition(Masterdata.spiderposition.first.toFloat(), Masterdata.spiderposition.second.toFloat())
         spiderpoint.reDraw()
     }
 
@@ -112,25 +113,25 @@ class Spider(val activity: Activity, currentLevel: Level) {
             var movey = 0
             when (currentDirection) {
                 MoveDirection.NORTH -> {
-                    if (positionCurrent.second > minySpider){
+                    if (Masterdata.spiderposition.second > minySpider){
                         movex = 0
                         movey = -distance
                     }
                 }
                 MoveDirection.SOUTH -> {
-                    if (positionCurrent.second < maxySpider){
+                    if (Masterdata.spiderposition.second < maxySpider){
                         movex = 0
                         movey = distance
                     }
                 }
                 MoveDirection.EAST -> {
-                    if (positionCurrent.first < maxxSpider){
+                    if (Masterdata.spiderposition.first < maxxSpider){
                         movex = distance
                         movey = 0
                     }
                 }
                 MoveDirection.WEST -> {
-                    if (positionCurrent.first > minxSpider){
+                    if (Masterdata.spiderposition.first > minxSpider){
                         movex = -distance
                         movey = 0
                     }
@@ -141,30 +142,32 @@ class Spider(val activity: Activity, currentLevel: Level) {
             if (movex!=0 || movey!=0){
                 //draw a line for the last straight movement
                 if(previousDirection!=null){
-                    val positionCurrentCopy = positionCurrent.copy()
+                    val positionCurrentCopy = Masterdata.spiderposition.copy()
                     val positionDirectionChangeCopy = positionDirectionChange.copy()
-                    activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                        drawLine(positionDirectionChangeCopy, positionCurrentCopy)
-                    })
-                    positionDirectionChange = positionCurrent
+                    //activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                    //    drawLine(positionDirectionChangeCopy, positionCurrentCopy)
+                    //})
+                    positionDirectionChange = Masterdata.spiderposition
                     previousDirection = null
                 }
 
                 isBoarderPrevious = spiderpoint.isAtBorder()
                 // new position
-                positionCurrent = Pair(positionCurrent.first+movex, positionCurrent.second+movey)
-                spiderpoint.updatePosition(positionCurrent.first.toFloat(), positionCurrent.second.toFloat())
+                Masterdata.spiderposition = Pair(Masterdata.spiderposition.first+movex, Masterdata.spiderposition.second+movey)
+                spiderpoint.updatePosition(Masterdata.spiderposition.first.toFloat(), Masterdata.spiderposition.second.toFloat())
                 isBoarder = spiderpoint.isAtBorder()
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    val positionCurrentCopy = positionCurrent.copy()
+                    val positionCurrentCopy = Masterdata.spiderposition.copy()
                     val positionDirectionChangeCopy = positionDirectionChange.copy()
 
                     // redraw spider
                     spiderpoint.reDraw()
 
-                    //addNetz(positionCurrent, R.color.black)
-                    drawLine(positionDirectionChangeCopy, positionCurrentCopy)
+
+                    //addNetz(Masterdata.spiderposition, R.color.black)
+                    //drawLine(positionDirectionChangeCopy, positionCurrentCopy)
+                    drawSpiderMovementLine()
 
                     // calbback e.g. check clash of spider and mamba
                     callback.movement(CallbackCaller.Spider)
@@ -173,11 +176,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 //kotlinx.coroutines.Runnable {
                 Thread {
                     // save the current point for the polygone filling
-                    addPoint(positionCurrent)
+                    addPoint(Masterdata.spiderposition)
                     // check if spider is again at the border and then fill the polygone
-                    if (polygone.size > 1 && isBoarder && !isBoarderPrevious) {
+                    if (Masterdata.spidermovement.size > 1 && isBoarder && !isBoarderPrevious) {
                         print("at border")
-                        addPoint(positionCurrent)
+                        addPoint(Masterdata.spiderposition)
                         fillNet()
                     }
                 }.start()
@@ -204,7 +207,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     private fun fillNet(){
-        val polygonCopy = polygone.map { it.deepCopy() }.toMutableList()
+        val polygonCopy = Masterdata.spidermovement.map { it.deepCopy() }.toMutableList()
         if (polygonCopy.size > 1) {
             val first = polygonCopy.first()
             val last = polygonCopy.last()
@@ -258,7 +261,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
             }
         }
 
-        polygone = mutableListOf<Point>()
+        Masterdata.spidermovement = mutableListOf<Point>()
 
         activity.runOnUiThread {
             val polygonView = PolygonView(activity, polygonCopy, R.color.gray)
@@ -280,12 +283,20 @@ class Spider(val activity: Activity, currentLevel: Level) {
         })
     }
 
+    private fun drawSpiderMovementLine(){
+        if(Masterdata.spidermovementLine == null){
+            Masterdata.spidermovementLine = PolygonLine(activity)
+            getLayout()?.addView(Masterdata.spidermovementLine, layoutParams)
+        }
+        Masterdata.spidermovementLine!!.setPoints(Masterdata.spidermovement)
+    }
+
 
 
 
 
     private fun addPoint(position: Pair<Int,Int>) {
-        polygone.add(Point(x=position.first, y=position.second))
+        Masterdata.spidermovement.add(Point(x=position.first, y=position.second))
     }
 
 

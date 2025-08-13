@@ -2,6 +2,7 @@ package com.geng.mamba
 
 import android.app.Application
 import android.content.Context
+import com.geng.mamba.helper.Masterdata
 
 
 class SystemApplication : Application() {

@@ -1,6 +1,7 @@
 package com.geng.mamba.game
 
 import android.app.Activity
+import com.geng.mamba.helper.Masterdata
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 
@@ -62,8 +63,8 @@ class Gameplay(
 
     private fun checkCatched(): Boolean {
         val size = 50
-        val positionMamba = mamba.currentPosition
-        val positionSpider = spider.positionCurrent
+        val positionMamba = Masterdata.mambaposition
+        val positionSpider = Masterdata.spiderposition
 
         if (positionSpider.first in positionMamba.first..positionMamba.first+size && positionSpider.second in positionMamba.second..positionMamba.second+size){
             print("catched")
