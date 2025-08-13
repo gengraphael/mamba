@@ -32,7 +32,7 @@ class Gameplay(
 
     val movementCallback = object : MovementCallback {
         override fun movement(caller: CallbackCaller) {
-            GlobalScope.launch {
+            Thread {
                 if (caller == CallbackCaller.Spider) {
                     print("spider")
                 }
@@ -40,9 +40,27 @@ class Gameplay(
                     print("mamba")
                 }
 
-                val spiderposition = Masterdata.spiderposition
-                val mambaposition = Masterdata.mambaposition
-                val spidermovementLine = Masterdata.spidermovementLine
+                // cut the spider net if the mamba catches it
+                try {
+                    if (Masterdata.spidermovementLine != null && Masterdata.spidermovement.isNotEmpty()) {
+                        val mambaX = Masterdata.mambaposition.first
+                        val mambaY = Masterdata.mambaposition.second
+                        val thresholdSquared = 4
+                        val hit = Masterdata.spidermovement.any { point ->
+                            val dx = point.x - mambaX
+                            val dy = point.y - mambaY
+                            dx * dx + dy * dy <= thresholdSquared
+                        }
+                        if (hit) {
+                            Masterdata.spidermovement.clear()
+                            activity.runOnUiThread {
+                                Masterdata.spidermovementLine!!.setPoints(Masterdata.spidermovement)
+                            }
+                        }
+                    }
+                } catch (e: Exception){
+                    print("Exception cut the spider net")
+                }
 
                 if (gametype == Gametype.CATCH) {
                     val catched: Boolean = checkCatched()
@@ -61,14 +79,14 @@ class Gameplay(
                         spider.stop()
                     }
                 }
-            }
+            }.start()
         }
     }
 
     private fun checkCatched(): Boolean {
         val size = 50
-        val positionMamba = Masterdata.mambaposition
-        val positionSpider = Masterdata.spiderposition
+        val positionMamba = Masterdata.mambaposition.copy()
+        val positionSpider = Masterdata.spiderposition.copy()
 
         if (positionSpider.first in positionMamba.first..positionMamba.first+size && positionSpider.second in positionMamba.second..positionMamba.second+size){
             print("catched")
