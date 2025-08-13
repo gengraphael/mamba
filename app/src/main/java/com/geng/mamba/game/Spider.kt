@@ -37,7 +37,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private var moving:Boolean = true
     private var currentDirection: MoveDirection = MoveDirection.WEST
-    private var previousDirection: MoveDirection? = MoveDirection.TBD
 
     var positionDirectionChange: Pair<Int, Int> = Pair(0,0)
     var initialized: Boolean = false
@@ -140,16 +139,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
             }
 
             if (movex!=0 || movey!=0){
-                //draw a line for the last straight movement
-                if(previousDirection!=null){
-                    val positionCurrentCopy = Masterdata.spiderposition.copy()
-                    val positionDirectionChangeCopy = positionDirectionChange.copy()
-                    //activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    //    drawLine(positionDirectionChangeCopy, positionCurrentCopy)
-                    //})
-                    positionDirectionChange = Masterdata.spiderposition
-                    previousDirection = null
-                }
 
                 isBoarderPrevious = spiderpoint.isAtBorder()
                 // new position
@@ -158,18 +147,14 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 isBoarder = spiderpoint.isAtBorder()
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    val positionCurrentCopy = Masterdata.spiderposition.copy()
-                    val positionDirectionChangeCopy = positionDirectionChange.copy()
-
                     // redraw spider
                     spiderpoint.reDraw()
 
 
-                    //addNetz(Masterdata.spiderposition, R.color.black)
-                    //drawLine(positionDirectionChangeCopy, positionCurrentCopy)
+                    //addNetzLine
                     drawSpiderMovementLine()
 
-                    // calbback e.g. check clash of spider and mamba
+                    // callback e.g. check clash of spider and mamba
                     callback.movement(CallbackCaller.Spider)
                 })
 
@@ -269,20 +254,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    private fun drawLine(
-        startPoint: Pair<Int, Int>,
-        endPoint: Pair<Int, Int>,
-        color: Int=R.color.black
-    ) {
-        activity.runOnUiThread(Runnable {
-            var line = Line(activity, color)
-            line.setLineStroke(20f)
-            line.updatePosition(startPoint.first.toFloat(), startPoint.second.toFloat(), endPoint.first.toFloat(), endPoint.second.toFloat())
-            getLayout()?.addView(line, layoutParams)
-            //lines.add(line)
-        })
-    }
-
     private fun drawSpiderMovementLine(){
         if(Masterdata.spidermovementLine == null){
             Masterdata.spidermovementLine = PolygonLine(activity)
@@ -290,10 +261,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
         Masterdata.spidermovementLine!!.setPoints(Masterdata.spidermovement)
     }
-
-
-
-
 
     private fun addPoint(position: Pair<Int,Int>) {
         Masterdata.spidermovement.add(Point(x=position.first, y=position.second))
@@ -321,21 +288,17 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     if (Math.abs(deltaX) > Math.abs(deltaY)) {
                         if (deltaX > 0) {
                             // Left swipe detected
-                            previousDirection = currentDirection
                             currentDirection = MoveDirection.WEST
                         } else {
                             // Right swipe detected
-                            previousDirection = currentDirection
                             currentDirection = MoveDirection.EAST
                         }
                     } else {
                         if (deltaY > 0) {
                             // Up swipe detected
-                            previousDirection = currentDirection
                             currentDirection = MoveDirection.NORTH
                         } else {
                             // Down swipe detected
-                            previousDirection = currentDirection
                             currentDirection = MoveDirection.SOUTH
                         }
                     }

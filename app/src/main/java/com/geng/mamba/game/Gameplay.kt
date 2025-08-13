@@ -40,6 +40,10 @@ class Gameplay(
                     print("mamba")
                 }
 
+                val spiderposition = Masterdata.spiderposition
+                val mambaposition = Masterdata.mambaposition
+                val spidermovementLine = Masterdata.spidermovementLine
+
                 if (gametype == Gametype.CATCH) {
                     val catched: Boolean = checkCatched()
                     if (catched) {

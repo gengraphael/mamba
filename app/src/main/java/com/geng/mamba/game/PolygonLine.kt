@@ -26,7 +26,6 @@ class PolygonLine(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-
         val path = Path()
         if (points.isNotEmpty()) {
             path.moveTo(points[0].x.toFloat(), points[0].y.toFloat())
@@ -34,7 +33,6 @@ class PolygonLine(context: Context) : View(context) {
                 path.lineTo(points[i].x.toFloat(), points[i].y.toFloat())
             }
         }
-
         canvas.drawPath(path, paint)
     }
 
@@ -42,7 +40,7 @@ class PolygonLine(context: Context) : View(context) {
     fun setPoints(newPoints: List<Point>) {
         points.clear()
         points.addAll(newPoints)
-        invalidate() // sorgt dafür, dass die View neu gezeichnet wird
+        invalidate()
     }
 
 
