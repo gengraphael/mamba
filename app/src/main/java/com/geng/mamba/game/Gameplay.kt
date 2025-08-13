@@ -44,6 +44,23 @@ class Gameplay(
                 val mambaposition = Masterdata.mambaposition
                 val spidermovementLine = Masterdata.spidermovementLine
 
+                if (spidermovementLine != null && Masterdata.spidermovement.isNotEmpty()) {
+                    val mambaX = mambaposition.first
+                    val mambaY = mambaposition.second
+                    val thresholdSquared = 4
+                    val hit = Masterdata.spidermovement.any { point ->
+                        val dx = point.x - mambaX
+                        val dy = point.y - mambaY
+                        dx * dx + dy * dy <= thresholdSquared
+                    }
+                    if (hit) {
+                        Masterdata.spidermovement.clear()
+                        activity.runOnUiThread {
+                            spidermovementLine.setPoints(emptyList())
+                        }
+                    }
+                }
+
                 if (gametype == Gametype.CATCH) {
                     val catched: Boolean = checkCatched()
                     if (catched) {
