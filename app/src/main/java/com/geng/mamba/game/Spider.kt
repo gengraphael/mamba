@@ -7,7 +7,6 @@ import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
-import com.geng.mamba.SystemApplication as SysApp
 import kotlin.properties.Delegates
 
 enum class MoveDirection {
@@ -24,16 +23,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var netz = mutableListOf<CircleView>()
     private var lines = mutableListOf<Line>()
 
-    private var widthComplete:Int = 0
-    private var heightComplete:Int = 0
-    private var minx:Int = 0
-    private var maxx:Int = 0
-    private var miny:Int = 0
-    private var maxy:Int = 0
-    private var minxSpider:Int = 0
-    private var maxxSpider:Int = 0
-    private var minySpider:Int = 0
-    private var maxySpider:Int = 0
+    private var minimalXSpider:Int = 0
+    private var maximalXSpider:Int = 0
+    private var minimalYSpider:Int = 0
+    private var maximalYSpider:Int = 0
 
     private var moving:Boolean = true
     private var currentDirection: MoveDirection = MoveDirection.WEST
@@ -52,8 +45,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetSpider(){
-        Masterdata.spiderposition = Pair(minxSpider, (heightComplete/2))
-        positionDirectionChange  = Pair(minxSpider, (heightComplete/2))
+        Masterdata.spiderposition = Pair(minimalXSpider, (Masterdata.totalHeight/2))
+        positionDirectionChange  = Pair(minimalXSpider, (Masterdata.totalHeight/2))
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         addPoint(Masterdata.spiderposition)
         spiderpoint.updatePosition(Masterdata.spiderposition.first.toFloat(), Masterdata.spiderposition.second.toFloat())
@@ -67,21 +60,15 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 override fun onGlobalLayout() {
                     layout.viewTreeObserver?.removeOnGlobalLayoutListener(this)
 
-                    widthComplete = (layout.width ).toInt()
-                    heightComplete = (layout.height ).toInt()
-                    minx = (widthComplete*boarderratio).toInt()
-                    maxx = widthComplete-(widthComplete*boarderratio).toInt()
-                    miny = minx
-                    maxy = heightComplete-(minx)
-                    minxSpider = minx
-                    maxxSpider = maxx
-                    minySpider = miny
-                    maxySpider = maxy
+                    minimalXSpider = Masterdata.minimalX
+                    maximalXSpider = Masterdata.maximalX
+                    minimalYSpider = Masterdata.minimalY
+                    maximalYSpider = Masterdata.maximalY
 
                     spiderpoint = CircleView(activity, null)
-                    spiderpoint.setLimits(minxSpider.toFloat(), maxxSpider.toFloat(),minySpider.toFloat(),maxySpider.toFloat())
+                    spiderpoint.setLimits(minimalXSpider.toFloat(), maximalXSpider.toFloat(),minimalYSpider.toFloat(),maximalYSpider.toFloat())
                     spiderpoint.setColor(activity, R.color.teal_200)
-                    spiderpoint.setSize((widthComplete*dotratio).toFloat())
+                    spiderpoint.setSize((Masterdata.totalWidth*dotratio).toFloat())
                     getLayout()?.addView(spiderpoint, layoutParams)
 
                     resetSpider()
@@ -102,7 +89,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     private fun move() {
-        val (speed:Long, distance:Int) = speedCalculation(widthComplete, heightComplete, currentLevel.spiderspeed)
+        val (speed:Long, distance:Int) = speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.spiderspeed)
 
         var isBoarder = false
         var isBoarderPrevious = false
@@ -112,25 +99,25 @@ class Spider(val activity: Activity, currentLevel: Level) {
             var movey = 0
             when (currentDirection) {
                 MoveDirection.NORTH -> {
-                    if (Masterdata.spiderposition.second > minySpider){
+                    if (Masterdata.spiderposition.second > minimalYSpider){
                         movex = 0
                         movey = -distance
                     }
                 }
                 MoveDirection.SOUTH -> {
-                    if (Masterdata.spiderposition.second < maxySpider){
+                    if (Masterdata.spiderposition.second < maximalYSpider){
                         movex = 0
                         movey = distance
                     }
                 }
                 MoveDirection.EAST -> {
-                    if (Masterdata.spiderposition.first < maxxSpider){
+                    if (Masterdata.spiderposition.first < maximalXSpider){
                         movex = distance
                         movey = 0
                     }
                 }
                 MoveDirection.WEST -> {
-                    if (Masterdata.spiderposition.first > minxSpider){
+                    if (Masterdata.spiderposition.first > minimalXSpider){
                         movex = -distance
                         movey = 0
                     }
@@ -183,10 +170,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private fun getBorderSide(point: Point): BorderSide {
         return when {
-            point.x <= minx -> BorderSide.LEFT
-            point.x >= maxx -> BorderSide.RIGHT
-            point.y <= miny -> BorderSide.TOP
-            point.y >= maxy -> BorderSide.BOTTOM
+            point.x <= Masterdata.minimalX -> BorderSide.LEFT
+            point.x >= Masterdata.maximalX -> BorderSide.RIGHT
+            point.y <= Masterdata.minimalY -> BorderSide.TOP
+            point.y >= Masterdata.maximalY -> BorderSide.BOTTOM
             else -> BorderSide.NONE
         }
     }
@@ -203,43 +190,43 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 when {
                     (firstSide == BorderSide.LEFT && lastSide == BorderSide.TOP) ||
                             (firstSide == BorderSide.TOP && lastSide == BorderSide.LEFT) -> {
-                        polygonCopy.add(Point(minx, miny))
+                        polygonCopy.add(Point(Masterdata.minimalX, Masterdata.minimalY))
                     }
 
                     (firstSide == BorderSide.RIGHT && lastSide == BorderSide.TOP) ||
                             (firstSide == BorderSide.TOP && lastSide == BorderSide.RIGHT) -> {
-                        polygonCopy.add(Point(maxx, miny))
+                        polygonCopy.add(Point(Masterdata.maximalX, Masterdata.minimalY))
                     }
 
                     (firstSide == BorderSide.LEFT && lastSide == BorderSide.BOTTOM) ||
                             (firstSide == BorderSide.BOTTOM && lastSide == BorderSide.LEFT) -> {
-                        polygonCopy.add(Point(minx, maxy))
+                        polygonCopy.add(Point(Masterdata.minimalX, Masterdata.maximalY))
                     }
 
                     (firstSide == BorderSide.RIGHT && lastSide == BorderSide.BOTTOM) ||
                             (firstSide == BorderSide.BOTTOM && lastSide == BorderSide.RIGHT) -> {
-                        polygonCopy.add(Point(maxx, maxy))
+                        polygonCopy.add(Point(Masterdata.maximalX, Masterdata.maximalY))
                     }
 
                     (firstSide == BorderSide.LEFT && lastSide == BorderSide.RIGHT) ||
                             (firstSide == BorderSide.RIGHT && lastSide == BorderSide.LEFT) -> {
                         if (first.y < last.y) {
-                            polygonCopy.add(Point(maxx, miny))
-                            polygonCopy.add(Point(minx, miny))
+                            polygonCopy.add(Point(Masterdata.maximalX, Masterdata.minimalY))
+                            polygonCopy.add(Point(Masterdata.minimalX, Masterdata.minimalY))
                         } else {
-                            polygonCopy.add(Point(maxx, maxy))
-                            polygonCopy.add(Point(minx, maxy))
+                            polygonCopy.add(Point(Masterdata.maximalX, Masterdata.maximalY))
+                            polygonCopy.add(Point(Masterdata.minimalX, Masterdata.maximalY))
                         }
                     }
 
                     (firstSide == BorderSide.TOP && lastSide == BorderSide.BOTTOM) ||
                             (firstSide == BorderSide.BOTTOM && lastSide == BorderSide.TOP) -> {
                         if (first.x < last.x) {
-                            polygonCopy.add(Point(maxx, maxy))
-                            polygonCopy.add(Point(maxx, miny))
+                            polygonCopy.add(Point(Masterdata.maximalX, Masterdata.maximalY))
+                            polygonCopy.add(Point(Masterdata.maximalX, Masterdata.minimalY))
                         } else {
-                            polygonCopy.add(Point(minx, maxy))
-                            polygonCopy.add(Point(minx, miny))
+                            polygonCopy.add(Point(Masterdata.minimalX, Masterdata.maximalY))
+                            polygonCopy.add(Point(Masterdata.minimalX, Masterdata.minimalY))
                         }
                     }
                 }

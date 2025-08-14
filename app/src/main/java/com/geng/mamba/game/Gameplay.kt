@@ -85,8 +85,8 @@ class Gameplay(
 
     private fun checkCatched(): Boolean {
         val size = 50
-        val positionMamba = Masterdata.mambaposition.copy()
-        val positionSpider = Masterdata.spiderposition.copy()
+        val positionMamba = Masterdata.mambaposition
+        val positionSpider = Masterdata.spiderposition
 
         if (positionSpider.first in positionMamba.first..positionMamba.first+size && positionSpider.second in positionMamba.second..positionMamba.second+size){
             print("catched")

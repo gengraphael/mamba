@@ -58,6 +58,12 @@ class ManagerGame(private val activity: Activity) {
 
     }
 
+    fun waitGamerAreaInitialized() {
+        while(Masterdata.gamerAreaInitialized==false){
+            Thread.sleep(25)
+        }
+    }
+
     fun waitBothReady() {
         while(mamba.initialized==false){
             Thread.sleep(25)
@@ -79,20 +85,26 @@ class ManagerGame(private val activity: Activity) {
         gp = Gameplay(activity, mamba, spider, levels, gametype)
 
         // setup Game
-        mamba.init()
-        spider.init()
-
-        // callbacks
-        mamba.callback = gp.movementCallback
-        spider.callback = gp.movementCallback
-
+        Masterdata.setGameArea(activity)
         GlobalScope.launch {
-            waitBothReady()
+            waitGamerAreaInitialized()
             GlobalScope.launch {
-                mamba.walk()
-            }
-            GlobalScope.launch {
-                spider.walk()
+                mamba.init()
+                spider.init()
+
+                // callbacks
+                mamba.callback = gp.movementCallback
+                spider.callback = gp.movementCallback
+
+                GlobalScope.launch {
+                    waitBothReady()
+                    GlobalScope.launch {
+                        mamba.walk()
+                    }
+                    GlobalScope.launch {
+                        spider.walk()
+                    }
+                }
             }
         }
     }
