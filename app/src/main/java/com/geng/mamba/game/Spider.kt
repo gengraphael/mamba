@@ -153,7 +153,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     if (Masterdata.spidermovement.size > 1 && isBoarder && !isBoarderPrevious) {
                         print("at border")
                         addPoint(Masterdata.spiderposition)
-                        fillNet()
+                        fillNet2()
                     }
                 }.start()
             }
@@ -175,6 +175,145 @@ class Spider(val activity: Activity, currentLevel: Level) {
             point.y <= Masterdata.minimalY -> BorderSide.TOP
             point.y >= Masterdata.maximalY -> BorderSide.BOTTOM
             else -> BorderSide.NONE
+        }
+    }
+
+    private fun fillNet2() {
+        var polygonCopy = Masterdata.spidermovement.map { it.deepCopy() }.toMutableList()
+        val polygonCopyAlternative = Masterdata.spidermovement.map { it.deepCopy() }.toMutableList()
+
+        val first = polygonCopy.first()
+        val last = polygonCopy.last()
+        val avgX = ((first.x+last.x)/2).toInt()
+        val avgY = ((first.y+last.y)/2).toInt()
+        val firstSide = getBorderSide(polygonCopy.first())
+        val lastSide = getBorderSide(polygonCopy.last())
+
+        // check if mamba is upper or lower
+        var isMambaLeft = true
+        if (Masterdata.mambaposition.x>Masterdata.middleX){
+            isMambaLeft = false
+        }
+        var isMambaTop = true
+        if (Masterdata.mambaposition.y>Masterdata.middleY){
+            isMambaTop = false
+        }
+
+        if(firstSide != lastSide){
+            // ---- LEFT -----
+            if(firstSide==BorderSide.LEFT && lastSide==BorderSide.TOP){
+                polygonCopy.addAll(listOf(Masterdata.edgeLeftUpper))
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeRightUpper, Masterdata.edgeRightLower, Masterdata.edgeLeftLower))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+
+            if(firstSide==BorderSide.LEFT && lastSide==BorderSide.RIGHT){
+                polygonCopy.addAll(listOf(Masterdata.edgeRightUpper, Masterdata.edgeLeftUpper))
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeRightLower,Masterdata.edgeLeftLower))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+
+            if(firstSide==BorderSide.LEFT && lastSide==BorderSide.BOTTOM){
+                polygonCopy.add(Masterdata.edgeLeftLower)
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeRightLower,Masterdata.edgeRightUpper,Masterdata.edgeLeftUpper))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+            // ---- TOP -----
+            if(firstSide==BorderSide.TOP && lastSide==BorderSide.RIGHT){
+                polygonCopy.addAll(listOf(Masterdata.edgeRightUpper))
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeRightLower, Masterdata.edgeLeftLower, Masterdata.edgeLeftUpper))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+
+            if(firstSide==BorderSide.TOP && lastSide==BorderSide.BOTTOM){
+                polygonCopy.addAll(listOf(Masterdata.edgeRightLower, Masterdata.edgeRightUpper))
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeLeftLower,Masterdata.edgeLeftUpper))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+
+            if(firstSide==BorderSide.TOP && lastSide==BorderSide.LEFT){
+                polygonCopy.add(Masterdata.edgeLeftUpper)
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeLeftLower,Masterdata.edgeRightLower,Masterdata.edgeRightUpper))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+            // ---- RIGHT -----
+            if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.BOTTOM){
+                polygonCopy.addAll(listOf(Masterdata.edgeRightLower))
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeLeftLower, Masterdata.edgeLeftUpper, Masterdata.edgeRightUpper))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+
+            if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.LEFT){
+                polygonCopy.addAll(listOf(Masterdata.edgeLeftLower, Masterdata.edgeRightLower))
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeLeftUpper,Masterdata.edgeRightUpper))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+
+            if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.TOP){
+                polygonCopy.add(Masterdata.edgeRightUpper)
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeLeftUpper,Masterdata.edgeLeftLower,Masterdata.edgeRightLower))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+            // ---- BOTTOM; -----
+            if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.LEFT){
+                polygonCopy.addAll(listOf(Masterdata.edgeLeftLower))
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeLeftUpper, Masterdata.edgeRightUpper, Masterdata.edgeRightLower))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+
+            if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.TOP){
+                polygonCopy.addAll(listOf(Masterdata.edgeLeftUpper, Masterdata.edgeLeftLower))
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeRightUpper,Masterdata.edgeRightLower))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+
+            if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.RIGHT){
+                polygonCopy.add(Masterdata.edgeRightLower)
+                polygonCopyAlternative.addAll(listOf(Masterdata.edgeRightUpper,Masterdata.edgeLeftUpper,Masterdata.edgeLeftLower))
+
+                if (isPointInsidePolygon(Masterdata.mambaposition, polygonCopy)){
+                    polygonCopy = polygonCopyAlternative
+                }
+            }
+        }
+
+        Masterdata.spidermovement = mutableListOf<Point>()
+        activity.runOnUiThread {
+            val polygonView = PolygonView(activity, polygonCopy, R.color.gray)
+            getLayout()?.addView(polygonView, layoutParams)
         }
     }
 

@@ -84,7 +84,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         getLayout()?.addView(dot, layoutParams)
         dot.updatePosition((width/2).toFloat(), (height/2).toFloat())
         dot.reDraw()
-        Masterdata.mambaposition = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+        Masterdata.mambaposition = Point(dot.circleX.toInt(), dot.circleY.toInt())
 
         dots = mutableListOf<CircleView>()
         dots.add(dot)
@@ -185,7 +185,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
                         movedots(dot.circleX, dot.circleY-distance)
                         //dot.updatePosition(dot.circleX, dot.circleY-distance)
-                        Masterdata.mambaposition  = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+                        Masterdata.mambaposition  = Point(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
                         distanceWalked += distance
                     })
@@ -194,7 +194,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
                         movedots(dot.circleX, dot.circleY+distance)
                         //dot.updatePosition(dot.circleX, dot.circleY+distance)
-                        Masterdata.mambaposition  = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+                        Masterdata.mambaposition  = Point(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
                         distanceWalked += distance
                     })
@@ -203,7 +203,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
                         movedots(dot.circleX+distance, dot.circleY)
                         //dot.updatePosition(dot.circleX+distance, dot.circleY)
-                        Masterdata.mambaposition  = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+                        Masterdata.mambaposition  = Point(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
                         distanceWalked += distance
                     })
@@ -212,7 +212,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     activity.runOnUiThread(kotlinx.coroutines.Runnable {
                         movedots(dot.circleX-distance, dot.circleY)
                         //dot.updatePosition(dot.circleX-distance, dot.circleY)
-                        Masterdata.mambaposition  = Pair(dot.circleX.toInt(), dot.circleY.toInt())
+                        Masterdata.mambaposition  = Point(dot.circleX.toInt(), dot.circleY.toInt())
                         callback.movement(CallbackCaller.Mamba)
                         distanceWalked += distance
                     })
@@ -236,10 +236,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         var maxDistance: Int = 0
 
         when (newDirection) {
-            Direction.NORTH -> maxDistance = Masterdata.mambaposition .second - minyMamba
-            Direction.SOUTH -> maxDistance = maxyMamba - Masterdata.mambaposition .second
-            Direction.EAST -> maxDistance = maxxMamba - Masterdata.mambaposition .first
-            Direction.WEST -> maxDistance = Masterdata.mambaposition .first - minxMamba
+            Direction.NORTH -> maxDistance = Masterdata.mambaposition .x - minyMamba
+            Direction.SOUTH -> maxDistance = maxyMamba - Masterdata.mambaposition .x
+            Direction.EAST -> maxDistance = maxxMamba - Masterdata.mambaposition .y
+            Direction.WEST -> maxDistance = Masterdata.mambaposition .y - minxMamba
         }
 
         if (maxDistance < minDistance){

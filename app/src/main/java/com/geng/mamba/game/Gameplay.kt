@@ -43,8 +43,8 @@ class Gameplay(
                 // cut the spider net if the mamba catches it
                 try {
                     if (Masterdata.spidermovementLine != null && Masterdata.spidermovement.isNotEmpty()) {
-                        val mambaX = Masterdata.mambaposition.first
-                        val mambaY = Masterdata.mambaposition.second
+                        val mambaX = Masterdata.mambaposition.x
+                        val mambaY = Masterdata.mambaposition.y
                         val thresholdSquared = 4
                         val hit = Masterdata.spidermovement.any { point ->
                             val dx = point.x - mambaX
@@ -88,12 +88,12 @@ class Gameplay(
         val positionMamba = Masterdata.mambaposition
         val positionSpider = Masterdata.spiderposition
 
-        if (positionSpider.first in positionMamba.first..positionMamba.first+size && positionSpider.second in positionMamba.second..positionMamba.second+size){
+        if (positionSpider.first in positionMamba.x..positionMamba.x+size && positionSpider.second in positionMamba.y..positionMamba.y+size){
             print("catched")
             return true
         }
 
-        if (positionMamba.first in positionSpider.first..positionSpider.first+size && positionMamba.second in positionSpider.second..positionSpider.second+size){
+        if (positionMamba.x in positionSpider.first..positionSpider.first+size && positionMamba.y in positionSpider.second..positionSpider.second+size){
             print("catched")
             return true
         }

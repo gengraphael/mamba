@@ -12,20 +12,22 @@ object Masterdata {
     var spiderposition: Pair<Int, Int> = Pair(0,0)
     var spidermovement = mutableListOf<Point>()
     var spidermovementLine: PolygonLine? = null
-    var mambaposition: Pair<Int, Int> = Pair(0,0)
+    var mambaposition: Point = Point(0,0)
 
     // gameArea
     var gamerAreaInitialized: Boolean = false
     var totalWidth: Int = 0
     var totalHeight: Int = 0
-    var edgeLeftUpper: Pair<Int, Int> = Pair(0,0)
-    var edgeRightUpper: Pair<Int, Int> = Pair(0,0)
-    var edgeLeftLower: Pair<Int, Int> = Pair(0,0)
-    var edgeRightLower: Pair<Int, Int> = Pair(0,0)
+    var edgeLeftUpper: Point = Point(0,0)
+    var edgeRightUpper: Point = Point(0,0)
+    var edgeLeftLower: Point = Point(0,0)
+    var edgeRightLower: Point = Point(0,0)
     var minimalX: Int = 0
     var maximalX: Int = 0
+    var middleX: Int = 0
     var minimalY: Int = 0
     var maximalY: Int = 0
+    var middleY: Int = 0
 
     fun setGameArea(activity: Activity){
         activity.runOnUiThread(Runnable {
@@ -37,13 +39,16 @@ object Masterdata {
                     totalHeight = (layout.height ).toInt()
                     minimalX = (totalWidth* boarderratio).toInt()
                     maximalX = totalWidth-(totalWidth* boarderratio).toInt()
+                    middleX = ((maximalX-minimalX)/2).toInt()
+
                     minimalY = minimalX
                     maximalY = totalHeight-(minimalX)
+                    middleY = ((maximalY-minimalY)/2).toInt()
 
-                    edgeLeftUpper = Pair(minimalX, minimalY)
-                    edgeRightUpper = Pair(maximalX, minimalY)
-                    edgeLeftLower = Pair(minimalX, maximalY)
-                    edgeRightLower = Pair(maximalX, maximalY)
+                    edgeLeftUpper = Point(minimalX, minimalY)
+                    edgeRightUpper = Point(maximalX, minimalY)
+                    edgeLeftLower = Point(minimalX, maximalY)
+                    edgeRightLower = Point(maximalX, maximalY)
                     gamerAreaInitialized = true
                 }
             })
