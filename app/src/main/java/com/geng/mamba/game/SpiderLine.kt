@@ -1,19 +1,15 @@
 package com.geng.mamba.game
 
-import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PointF
-import android.util.AttributeSet
 import android.view.View
-import androidx.core.content.ContextCompat
+import com.geng.mamba.helper.Masterdata
 
 
-class PolygonLine(context: Context) : View(context) {
+class SpiderLine(context: Context) : View(context) {
 
     private val paint = Paint().apply {
         color = Color.BLACK
@@ -39,11 +35,10 @@ class PolygonLine(context: Context) : View(context) {
 
     fun setPoints(newPoints: List<Point>) {
         points.clear()
-        points.addAll(newPoints)
+        if(Masterdata.spiderLineActive){
+            points.addAll(newPoints)
+        }
         invalidate()
     }
-
-
-
 }
 

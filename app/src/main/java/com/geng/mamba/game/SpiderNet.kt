@@ -7,7 +7,7 @@ import android.graphics.Path
 import android.view.View
 import androidx.core.content.ContextCompat
 
-class PolygonView(
+class SpiderNet(
     context: Context,
     private val points: List<Point>,
     private val fillColor: Int

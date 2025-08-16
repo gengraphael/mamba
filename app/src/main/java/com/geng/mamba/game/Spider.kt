@@ -137,7 +137,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     // redraw spider
                     spiderpoint.reDraw()
 
-
                     //addNetzLine
                     drawSpiderMovementLine()
 
@@ -149,12 +148,14 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 Thread {
                     // save the current point for the polygone filling
                     addPoint(Masterdata.spiderposition)
+
                     // check if spider is again at the border and then fill the polygone
                     if (Masterdata.spidermovement.size > 1 && isBoarder && !isBoarderPrevious) {
-                        print("at border")
                         addPoint(Masterdata.spiderposition)
-                        fillNet2()
+                        fillNet()
+                        Masterdata.spiderLineActive = true
                     }
+
                 }.start()
             }
 
@@ -178,7 +179,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    private fun fillNet2() {
+    private fun fillNet() {
         var polygonCopy = Masterdata.spidermovement.map { it.deepCopy() }.toMutableList()
         val polygonCopyAlternative = Masterdata.spidermovement.map { it.deepCopy() }.toMutableList()
 
@@ -311,78 +312,19 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
 
         Masterdata.spidermovement = mutableListOf<Point>()
-        activity.runOnUiThread {
-            val polygonView = PolygonView(activity, polygonCopy, R.color.gray)
-            getLayout()?.addView(polygonView, layoutParams)
-        }
-    }
-
-    private fun fillNet(){
-        val polygonCopy = Masterdata.spidermovement.map { it.deepCopy() }.toMutableList()
-        if (polygonCopy.size > 1) {
-            val first = polygonCopy.first()
-            val last = polygonCopy.last()
-            val firstSide = getBorderSide(first)
-            val lastSide = getBorderSide(last)
-
-            if (firstSide != lastSide) {
-                when {
-                    (firstSide == BorderSide.LEFT && lastSide == BorderSide.TOP) ||
-                            (firstSide == BorderSide.TOP && lastSide == BorderSide.LEFT) -> {
-                        polygonCopy.add(Point(Masterdata.minimalX, Masterdata.minimalY))
-                    }
-
-                    (firstSide == BorderSide.RIGHT && lastSide == BorderSide.TOP) ||
-                            (firstSide == BorderSide.TOP && lastSide == BorderSide.RIGHT) -> {
-                        polygonCopy.add(Point(Masterdata.maximalX, Masterdata.minimalY))
-                    }
-
-                    (firstSide == BorderSide.LEFT && lastSide == BorderSide.BOTTOM) ||
-                            (firstSide == BorderSide.BOTTOM && lastSide == BorderSide.LEFT) -> {
-                        polygonCopy.add(Point(Masterdata.minimalX, Masterdata.maximalY))
-                    }
-
-                    (firstSide == BorderSide.RIGHT && lastSide == BorderSide.BOTTOM) ||
-                            (firstSide == BorderSide.BOTTOM && lastSide == BorderSide.RIGHT) -> {
-                        polygonCopy.add(Point(Masterdata.maximalX, Masterdata.maximalY))
-                    }
-
-                    (firstSide == BorderSide.LEFT && lastSide == BorderSide.RIGHT) ||
-                            (firstSide == BorderSide.RIGHT && lastSide == BorderSide.LEFT) -> {
-                        if (first.y < last.y) {
-                            polygonCopy.add(Point(Masterdata.maximalX, Masterdata.minimalY))
-                            polygonCopy.add(Point(Masterdata.minimalX, Masterdata.minimalY))
-                        } else {
-                            polygonCopy.add(Point(Masterdata.maximalX, Masterdata.maximalY))
-                            polygonCopy.add(Point(Masterdata.minimalX, Masterdata.maximalY))
-                        }
-                    }
-
-                    (firstSide == BorderSide.TOP && lastSide == BorderSide.BOTTOM) ||
-                            (firstSide == BorderSide.BOTTOM && lastSide == BorderSide.TOP) -> {
-                        if (first.x < last.x) {
-                            polygonCopy.add(Point(Masterdata.maximalX, Masterdata.maximalY))
-                            polygonCopy.add(Point(Masterdata.maximalX, Masterdata.minimalY))
-                        } else {
-                            polygonCopy.add(Point(Masterdata.minimalX, Masterdata.maximalY))
-                            polygonCopy.add(Point(Masterdata.minimalX, Masterdata.minimalY))
-                        }
-                    }
-                }
+        if(Masterdata.spiderLineActive){
+            activity.runOnUiThread {
+                val spiderNet = SpiderNet(activity, polygonCopy, R.color.gray)
+                getLayout()?.addView(spiderNet, layoutParams)
             }
         }
-
-        Masterdata.spidermovement = mutableListOf<Point>()
-
-        activity.runOnUiThread {
-            val polygonView = PolygonView(activity, polygonCopy, R.color.gray)
-            getLayout()?.addView(polygonView, layoutParams)
-        }
     }
+
+
 
     private fun drawSpiderMovementLine(){
         if(Masterdata.spidermovementLine == null){
-            Masterdata.spidermovementLine = PolygonLine(activity)
+            Masterdata.spidermovementLine = SpiderLine(activity)
             getLayout()?.addView(Masterdata.spidermovementLine, layoutParams)
         }
         Masterdata.spidermovementLine!!.setPoints(Masterdata.spidermovement)

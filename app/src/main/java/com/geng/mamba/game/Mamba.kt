@@ -88,27 +88,32 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
         dots = mutableListOf<CircleView>()
         dots.add(dot)
-        for (j in 1 .. dotsize){
-            for (i in 1..6){
-                val newdot = CircleView(activity, null)
-                newdot.setColor(activity, R.color.purple_700)
-                newdot.setSize(dotsize.toFloat())
-                //newdot.updatePosition(dots.last().circleX, dots.last().circleY+((j*dotsize)+i))
-                newdot.updatePosition(dots.last().circleX, dots.last().circleY)
-                newdot.reDraw()
-                getLayout()?.addView(newdot, layoutParams)
-                dots.add(newdot)
+        if(false){
+            for (j in 1 .. dotsize){
+                for (i in 1..6){
+                    val newdot = CircleView(activity, null)
+                    newdot.setColor(activity, R.color.purple_700)
+                    newdot.setSize(dotsize.toFloat())
+                    //newdot.updatePosition(dots.last().circleX, dots.last().circleY+((j*dotsize)+i))
+                    newdot.updatePosition(dots.last().circleX, dots.last().circleY)
+                    newdot.reDraw()
+                    getLayout()?.addView(newdot, layoutParams)
+                    dots.add(newdot)
+                }
             }
         }
     }
 
     fun movedots(moveX: Float, moveY: Float) {
-        for (i in dots.size - 1 downTo 0) {
-            if (i!=0){
-                dots[i].updatePosition(dots[i-1].circleX, dots[i-1].circleY)
-                dots[i].reDraw()
+        if(false){
+            for (i in dots.size - 1 downTo 0) {
+                if (i!=0){
+                    dots[i].updatePosition(dots[i-1].circleX, dots[i-1].circleY)
+                    dots[i].reDraw()
+                }
             }
         }
+
         dots[0].updatePosition(moveX, moveY)
         dots[0].reDraw()
     }

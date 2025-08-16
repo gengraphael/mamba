@@ -2,8 +2,6 @@ package com.geng.mamba.game
 
 import android.app.Activity
 import com.geng.mamba.helper.Masterdata
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 
 val boarderratio = 0.025
 val dotratio = 0.04
@@ -33,12 +31,12 @@ class Gameplay(
     val movementCallback = object : MovementCallback {
         override fun movement(caller: CallbackCaller) {
             Thread {
-                if (caller == CallbackCaller.Spider) {
-                    print("spider")
-                }
-                if (caller == CallbackCaller.Mamba) {
-                    print("mamba")
-                }
+                //if (caller == CallbackCaller.Spider) {
+                //    print("spider")
+                //}
+                //if (caller == CallbackCaller.Mamba) {
+                //    print("mamba")
+                //}
 
                 // cut the spider net if the mamba catches it
                 try {
@@ -53,6 +51,7 @@ class Gameplay(
                         }
                         if (hit) {
                             Masterdata.spidermovement.clear()
+                            Masterdata.spiderLineActive = false
                             activity.runOnUiThread {
                                 Masterdata.spidermovementLine!!.setPoints(Masterdata.spidermovement)
                             }

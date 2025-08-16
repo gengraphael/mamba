@@ -5,13 +5,14 @@ import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.game.Point
-import com.geng.mamba.game.PolygonLine
+import com.geng.mamba.game.SpiderLine
 import com.geng.mamba.game.boarderratio
 
 object Masterdata {
     var spiderposition: Pair<Int, Int> = Pair(0,0)
     var spidermovement = mutableListOf<Point>()
-    var spidermovementLine: PolygonLine? = null
+    var spiderLineActive: Boolean = true
+    var spidermovementLine: SpiderLine? = null
     var mambaposition: Point = Point(0,0)
 
     // gameArea
@@ -28,6 +29,29 @@ object Masterdata {
     var minimalY: Int = 0
     var maximalY: Int = 0
     var middleY: Int = 0
+
+    fun reset() {
+        spiderposition = Pair(0, 0)
+        spidermovement.clear()
+        spiderLineActive = true
+        spidermovementLine = null
+        mambaposition = Point(0, 0)
+
+        gamerAreaInitialized = false
+        totalWidth = 0
+        totalHeight = 0
+        edgeLeftUpper = Point(0, 0)
+        edgeRightUpper = Point(0, 0)
+        edgeLeftLower = Point(0, 0)
+        edgeRightLower = Point(0, 0)
+        minimalX = 0
+        maximalX = 0
+        middleX = 0
+        minimalY = 0
+        maximalY = 0
+        middleY = 0
+    }
+
 
     fun setGameArea(activity: Activity){
         activity.runOnUiThread(Runnable {
