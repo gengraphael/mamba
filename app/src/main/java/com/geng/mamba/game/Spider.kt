@@ -69,6 +69,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     spiderpoint.setLimits(minimalXSpider.toFloat(), maximalXSpider.toFloat(),minimalYSpider.toFloat(),maximalYSpider.toFloat())
                     spiderpoint.setColor(activity, R.color.teal_200)
                     spiderpoint.setSize((Masterdata.totalWidth*dotratio).toFloat())
+                    spiderpoint.elevation = Masterdata.elevation_spider
                     getLayout()?.addView(spiderpoint, layoutParams)
 
                     resetSpider()
@@ -314,7 +315,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
         Masterdata.spidermovement = mutableListOf<Point>()
         if(Masterdata.spiderLineActive){
             activity.runOnUiThread {
-                val spiderNet = SpiderNet(activity, polygonCopy, R.color.gray)
+                val spiderNet = GameNet(activity, polygonCopy, R.color.gray)
+                spiderNet.elevation = Masterdata.elevation_spider_net
                 getLayout()?.addView(spiderNet, layoutParams)
             }
         }
@@ -324,10 +326,17 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private fun drawSpiderMovementLine(){
         if(Masterdata.spidermovementLine == null){
-            Masterdata.spidermovementLine = SpiderLine(activity)
+            Masterdata.spidermovementLine = GameLine(activity)
+            Masterdata.spidermovementLine!!.elevation = Masterdata.elevation_spider_line
             getLayout()?.addView(Masterdata.spidermovementLine, layoutParams)
         }
         Masterdata.spidermovementLine!!.setPoints(Masterdata.spidermovement)
+        Masterdata.spidermovementLine!!.bringToFront()
+        Masterdata.spidermovementLine!!.invalidate()
+        Masterdata.spidermovementLine!!.requestLayout()
+
+        Masterdata.drawBoarder(activity)
+
     }
 
     private fun addPoint(position: Pair<Int,Int>) {

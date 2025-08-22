@@ -7,14 +7,15 @@ import android.graphics.Path
 import android.view.View
 import androidx.core.content.ContextCompat
 
-class SpiderNet(
+class GameNet(
     context: Context,
     private val points: List<Point>,
-    private val fillColor: Int
+    private var fillcolor: Int
 ) : View(context) {
 
+
     private val paint = Paint().apply {
-        color = ContextCompat.getColor(context, fillColor)
+        color = ContextCompat.getColor(context, fillcolor)
         style = Paint.Style.FILL
     }
 

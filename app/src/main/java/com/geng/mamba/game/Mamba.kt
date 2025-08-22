@@ -58,7 +58,6 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     private var maxxMamba:Int = 0
     private var minyMamba:Int = 0
     private var maxyMamba:Int = 0
-    private lateinit var gamearea:GameQuadrat
 
     private var dotsize: Int = 0
     private var moving:Boolean = true
@@ -84,6 +83,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         getLayout()?.addView(dot, layoutParams)
         dot.updatePosition((width/2).toFloat(), (height/2).toFloat())
         dot.reDraw()
+        dot.elevation = Masterdata.elevation_mamba
         Masterdata.mambaposition = Point(dot.circleX.toInt(), dot.circleY.toInt())
 
         dots = mutableListOf<CircleView>()
@@ -116,6 +116,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
         dots[0].updatePosition(moveX, moveY)
         dots[0].reDraw()
+
+        dots[0].bringToFront()
+        dots[0].invalidate()
+        dots[0].requestLayout()
     }
 
     fun init() {
@@ -139,14 +143,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
 
 
-                    // spielfeld
-                    val layoutParams = RelativeLayout.LayoutParams(
-                        RelativeLayout.LayoutParams.MATCH_PARENT,
-                        RelativeLayout.LayoutParams.MATCH_PARENT
-                    )
-                    gamearea = GameQuadrat(activity, R.color.game_blue_bright, R.color.black)
-                    gamearea.updatePosition(_left = minx.toFloat(), _right = maxx.toFloat(), _top = miny.toFloat(), _bottom = maxy.toFloat())
-                    getLayout()?.addView(gamearea, layoutParams)
+
 
                     resetMamba()
                     initialized = true
