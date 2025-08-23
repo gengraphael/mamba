@@ -6,6 +6,28 @@ class Point(x:Int, y:Int) {
     var y: Int = y
 
     fun deepCopy(): Point = Point(x, y)
+
+    fun distanceToSegment(p1: Point, p2: Point): Double {
+        val dx = p2.x - p1.x
+        val dy = p2.y - p1.y
+
+        if (dx == 0 && dy == 0) {
+            // p1 and p2 are the same point
+            return distanceTo(p1)
+        }
+
+        val t = ((x - p1.x) * dx + (y - p1.y) * dy).toDouble() / (dx * dx + dy * dy)
+        val tClamped = t.coerceIn(0.0, 1.0)
+
+        val closestX = p1.x + tClamped * dx
+        val closestY = p1.y + tClamped * dy
+
+        return Math.hypot(x - closestX, y - closestY)
+    }
+
+    fun distanceTo(other: Point): Double {
+        return Math.hypot((x - other.x).toDouble(), (y - other.y).toDouble())
+    }
 }
 
 

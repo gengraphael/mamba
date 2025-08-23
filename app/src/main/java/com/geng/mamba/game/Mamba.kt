@@ -116,7 +116,6 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
         dots[0].updatePosition(moveX, moveY)
         dots[0].reDraw()
-
         dots[0].bringToFront()
         dots[0].invalidate()
         dots[0].requestLayout()
@@ -141,17 +140,11 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     minyMamba = minx+dotsize
                     maxyMamba = maxy-dotsize
 
-
-
-
-
                     resetMamba()
                     initialized = true
                 }
             })
         })
-
-
     }
 
 
@@ -171,6 +164,8 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             if(togoDistance>0){
                 move(newDirection, togoDistance)
             }
+
+            calcMambaDistance()
 
             //reactGestures(dot)
         }
@@ -238,10 +233,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         var maxDistance: Int = 0
 
         when (newDirection) {
-            Direction.NORTH -> maxDistance = Masterdata.mambaposition .x - minyMamba
-            Direction.SOUTH -> maxDistance = maxyMamba - Masterdata.mambaposition .x
-            Direction.EAST -> maxDistance = maxxMamba - Masterdata.mambaposition .y
-            Direction.WEST -> maxDistance = Masterdata.mambaposition .y - minxMamba
+            Direction.NORTH -> maxDistance = Masterdata.mambaposition.y - minyMamba
+            Direction.SOUTH -> maxDistance = maxyMamba - Masterdata.mambaposition.y
+            Direction.EAST -> maxDistance = maxxMamba - Masterdata.mambaposition.y
+            Direction.WEST -> maxDistance = Masterdata.mambaposition.x - minxMamba
         }
 
         if (maxDistance < minDistance){

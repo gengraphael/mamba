@@ -3,9 +3,7 @@ package com.geng.mamba.helper
 import android.app.Activity
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
-import androidx.core.content.ContextCompat
 import com.geng.mamba.R
-import com.geng.mamba.game.GameQuadrat
 import com.geng.mamba.game.Point
 import com.geng.mamba.game.GameLine
 import com.geng.mamba.game.GameNet
@@ -20,6 +18,8 @@ object Masterdata {
     var spidermovement = mutableListOf<Point>()
     var spiderLineActive: Boolean = true
     var spidermovementLine: GameLine? = null
+    var spiderNetsPolygon = mutableListOf<MutableList<Point>>()
+    var gamefieldPolygon = mutableListOf<Point>()
     var mambaposition: Point = Point(0,0)
 
     // gameArea
@@ -45,12 +45,15 @@ object Masterdata {
     val elevation_spider_line = 45f
     val elevation_spider_net = 40f
     val elevation_background = 30f
+    val minimalDistanceMambaNet = 30.toDouble()
 
     fun reset() {
         spiderposition = Pair(0, 0)
         spidermovement.clear()
         spiderLineActive = true
         spidermovementLine = null
+        spiderNetsPolygon = mutableListOf<MutableList<Point>>()
+        gamefieldPolygon.clear()
         mambaposition = Point(0, 0)
 
         gamerAreaInitialized = false
@@ -143,11 +146,18 @@ object Masterdata {
                     )
                     //gamearea = GameQuadrat(activity, R.color.game_blue_bright, R.color.black)
                     //gamearea.updatePosition(_left = minx.toFloat(), _right = maxx.toFloat(), _top = miny.toFloat(), _bottom = maxy.toFloat())
-                    val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
+                    //val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
                     //layout.addView(gamearea, layoutParams)
 
                     // äußere begrenzungslinie des spielfeldes
                     drawBoarder(activity)
+
+                    // polygon of borders
+                    gamefieldPolygon.clear()
+                    gamefieldPolygon.add(edgeLeftUpper)
+                    gamefieldPolygon.add(edgeRightUpper)
+                    gamefieldPolygon.add(edgeRightLower)
+                    gamefieldPolygon.add(edgeLeftLower)
 
                     // innerer spielfeldbereich
                     drawInnerBackground(activity)
