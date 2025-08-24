@@ -61,6 +61,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
     private var dotsize: Int = 0
     private var moving:Boolean = true
+    private var boarderdistance: Double = -1.0
 
 
     //var currentLevel = level
@@ -165,7 +166,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                 move(newDirection, togoDistance)
             }
 
-            calcMambaDistance()
+
 
             //reactGestures(dot)
         }
@@ -222,6 +223,15 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             }
 
             if(!moving){
+                return
+            }
+
+            // if the mamba is near to the border or is near to a spider net
+            // stop the walk
+            val newboarderdistance = calcMambaDistance()
+            var boarderdistancechange = boarderdistance - newboarderdistance
+            boarderdistance = newboarderdistance
+            if (newboarderdistance < 30 && (boarderdistancechange>0.0)){
                 return
             }
 
