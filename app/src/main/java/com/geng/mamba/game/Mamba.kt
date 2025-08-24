@@ -231,7 +231,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             val newboarderdistance = calcMambaDistance()
             var boarderdistancechange = boarderdistance - newboarderdistance
             boarderdistance = newboarderdistance
-            if (newboarderdistance < 30 && (boarderdistancechange>0.0)){
+            if (newboarderdistance!=-1.0 && newboarderdistance < 30 && (boarderdistancechange>0.0)){
                 return
             }
 
