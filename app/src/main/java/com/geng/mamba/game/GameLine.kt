@@ -2,7 +2,6 @@ package com.geng.mamba.game
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.view.View
@@ -62,7 +61,7 @@ class GameLine(context: Context) : View(context) {
 
     fun setPoints(newPoints: List<Point>) {
         points.clear()
-        if(Masterdata.spiderLineActive){
+        if(Masterdata.spiderWayLineUnbiten){
             points.addAll(newPoints)
         }
         invalidate()

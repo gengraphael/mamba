@@ -65,4 +65,8 @@ dependencies {
     implementation("org.json:json:20210307")
     implementation("com.google.android.gms:play-services-ads:23.6.0")
 
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
+
 }

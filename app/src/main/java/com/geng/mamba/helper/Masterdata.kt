@@ -10,19 +10,20 @@ import com.geng.mamba.game.GameNet
 import com.geng.mamba.game.boarderratio
 
 
-
-
 object Masterdata {
-    lateinit var playfield: IntArray
-    var spiderposition: Pair<Int, Int> = Pair(0,0)
-    var spidermovement = mutableListOf<Point>()
-    var spiderLineActive: Boolean = true
-    var spidermovementLine: GameLine? = null
-    var spiderNetsPolygon = mutableListOf<MutableList<Point>>()
-    var gamefieldPolygon = mutableListOf<Point>()
-    var mambaposition: Point = Point(0,0)
+
+    // spider
+    var spiderPosition: Pair<Int, Int> = Pair(0,0)
+    var spiderWayPoints = mutableListOf<Point>()
+    var spiderWayLine: GameLine? = null
+    var spiderWayLineUnbiten: Boolean = true
+    var spiderNetsList = mutableListOf<MutableList<Point>>()
+
+    // mamba
+    var mambaPosition: Point = Point(0,0)
 
     // gameArea
+    var playableArea = mutableListOf<Point>()
     var gamerAreaInitialized: Boolean = false
     var totalWidth: Int = 0
     var totalHeight: Int = 0
@@ -47,14 +48,38 @@ object Masterdata {
     val elevation_background = 30f
     val minimalDistanceMambaNet = 30.toDouble()
 
+    // --- time
+    //val writelog = true
+    //var randomdirectioncounter = 0
+    //var ts: Instant? = null
+    //var mills: Long = 0
+    //fun randomdirectioncounterINC(){
+    //    initTS()
+    //    randomdirectioncounter += 1
+    //    if(randomdirectioncounter%100==0){
+    //        countTS()
+    //        print("randomdirectioncounter:$randomdirectioncounter in mills:$mills")
+    //    }
+    //}
+    //fun initTS(){
+    //    if(ts==null){
+    //        ts = Instant.now()
+    //    }
+    //}
+    //fun countTS(){
+    //    val now = Instant.now()
+    //    mills = Duration.between(ts, now).toMillis()
+    //}
+    // --- time
+
     fun reset() {
-        spiderposition = Pair(0, 0)
-        spidermovement.clear()
-        spiderLineActive = true
-        spidermovementLine = null
-        spiderNetsPolygon = mutableListOf<MutableList<Point>>()
-        gamefieldPolygon.clear()
-        mambaposition = Point(0, 0)
+        spiderPosition = Pair(0, 0)
+        spiderWayPoints.clear()
+        spiderWayLineUnbiten = true
+        spiderWayLine = null
+        spiderNetsList = mutableListOf<MutableList<Point>>()
+        playableArea.clear()
+        mambaPosition = Point(0, 0)
 
         gamerAreaInitialized = false
         totalWidth = 0
@@ -117,7 +142,48 @@ object Masterdata {
             layout.addView(outerGameLine, layoutParams)
         }
     }
+    fun setGameArea2(activity: Activity){
+        val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
+        totalWidth = (layout.width ).toInt()
+        totalHeight = (layout.height ).toInt()
+        minimalX = (totalWidth* boarderratio).toInt()
+        maximalX = totalWidth-(totalWidth* boarderratio).toInt()
+        middleX = ((maximalX-minimalX)/2).toInt()
 
+        minimalY = minimalX
+        maximalY = totalHeight-(minimalX)
+        middleY = ((maximalY-minimalY)/2).toInt()
+
+        edgeLeftUpper = Point(minimalX, minimalY)
+        edgeRightUpper = Point(maximalX, minimalY)
+        edgeLeftLower = Point(minimalX, maximalY)
+        edgeRightLower = Point(maximalX, maximalY)
+
+        // spielfeld
+        var layoutParams = RelativeLayout.LayoutParams(
+            RelativeLayout.LayoutParams.MATCH_PARENT,
+            RelativeLayout.LayoutParams.MATCH_PARENT
+        )
+        //gamearea = GameQuadrat(activity, R.color.game_blue_bright, R.color.black)
+        //gamearea.updatePosition(_left = minx.toFloat(), _right = maxx.toFloat(), _top = miny.toFloat(), _bottom = maxy.toFloat())
+        //val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
+        //layout.addView(gamearea, layoutParams)
+
+        // äußere begrenzungslinie des spielfeldes
+        drawBoarder(activity)
+
+        // polygon of borders
+        playableArea.clear()
+        playableArea.add(edgeLeftUpper)
+        playableArea.add(edgeRightUpper)
+        playableArea.add(edgeRightLower)
+        playableArea.add(edgeLeftLower)
+
+        // innerer spielfeldbereich
+        drawInnerBackground(activity)
+
+        gamerAreaInitialized = true
+    }
     fun setGameArea(activity: Activity){
         activity.runOnUiThread(Runnable {
             val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
@@ -153,11 +219,11 @@ object Masterdata {
                     drawBoarder(activity)
 
                     // polygon of borders
-                    gamefieldPolygon.clear()
-                    gamefieldPolygon.add(edgeLeftUpper)
-                    gamefieldPolygon.add(edgeRightUpper)
-                    gamefieldPolygon.add(edgeRightLower)
-                    gamefieldPolygon.add(edgeLeftLower)
+                    playableArea.clear()
+                    playableArea.add(edgeLeftUpper)
+                    playableArea.add(edgeRightUpper)
+                    playableArea.add(edgeRightLower)
+                    playableArea.add(edgeLeftLower)
 
                     // innerer spielfeldbereich
                     drawInnerBackground(activity)

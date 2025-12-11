@@ -68,16 +68,12 @@ class ManagerGame(private val activity: Activity) {
         while(mamba.initialized==false){
             Thread.sleep(25)
         }
-        while(spider.initialized==false){
+        while(spider.isSpiderInitialized==false){
             Thread.sleep(25)
         }
     }
 
-
-    @OptIn(DelicateCoroutinesApi::class)
-    fun gamePage(manager: Manager, gametype: Gametype){
-        general(manager)
-
+    fun gamePageCreated(gametype: Gametype){
         val levels = Levelconfig().getLevel(gametype)
 
         Masterdata.reset()
@@ -86,27 +82,32 @@ class ManagerGame(private val activity: Activity) {
         gp = Gameplay(activity, mamba, spider, levels, gametype)
 
         // setup Game
-        Masterdata.setGameArea(activity)
-        GlobalScope.launch {
-            waitGamerAreaInitialized()
-            GlobalScope.launch {
-                mamba.init()
-                spider.init()
+        activity.runOnUiThread(kotlinx.coroutines.Runnable {
+            Masterdata.setGameArea2(activity)
+        })
+        waitGamerAreaInitialized()
 
-                // callbacks
-                mamba.callback = gp.movementCallback
-                spider.callback = gp.movementCallback
+        // init both mamba and spider
+        mamba.init()
+        spider.initSpider()
 
-                GlobalScope.launch {
-                    waitBothReady()
-                    GlobalScope.launch {
-                        mamba.walk()
-                    }
-                    GlobalScope.launch {
-                        spider.walk()
-                    }
-                }
-            }
+        // callbacks
+        mamba.callback = gp.movementCallback
+        spider.callback = gp.movementCallback
+
+
+        waitBothReady()
+        Thread {mamba.walk()}.start()
+        Thread {spider.startSpiderWalk()}.start()
+    }
+
+    @OptIn(DelicateCoroutinesApi::class)
+    fun gamePage(manager: Manager, gametype: Gametype){
+        general(manager)
+
+        val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
+        btn_back.post {
+            gamePageCreated(gametype)
         }
     }
 

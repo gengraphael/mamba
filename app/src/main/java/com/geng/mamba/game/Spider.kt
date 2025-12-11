@@ -3,7 +3,6 @@ package com.geng.mamba.game
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.view.MotionEvent
-import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
@@ -12,6 +11,7 @@ import kotlin.properties.Delegates
 enum class MoveDirection {
     NORTH, SOUTH, EAST, WEST, TBD
 }
+enum class BorderSide { LEFT, RIGHT, TOP, BOTTOM, NONE }
 
 class Spider(val activity: Activity, currentLevel: Level) {
     private val layoutParams = RelativeLayout.LayoutParams(
@@ -19,23 +19,19 @@ class Spider(val activity: Activity, currentLevel: Level) {
         RelativeLayout.LayoutParams.MATCH_PARENT
     )
 
-    private lateinit var spiderpoint: CircleView
-    private var netz = mutableListOf<CircleView>()
-    private var lines = mutableListOf<Line>()
+    private lateinit var spiderCircle: CircleView
 
     private var minimalXSpider:Int = 0
     private var maximalXSpider:Int = 0
     private var minimalYSpider:Int = 0
     private var maximalYSpider:Int = 0
 
-    private var moving:Boolean = true
-    private var currentDirection: MoveDirection = MoveDirection.WEST
+    private var isSpiderMoving:Boolean = true
+    private var spiderMovementDirection: MoveDirection = MoveDirection.WEST
 
-    var positionDirectionChange: Pair<Int, Int> = Pair(0,0)
-    var initialized: Boolean = false
+    var isSpiderInitialized: Boolean = false
     lateinit var callback: MovementCallback
 
-    //var currentLevel = level
     var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
         resetSpider()
     }
@@ -45,51 +41,44 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetSpider(){
-        Masterdata.spiderposition = Pair(minimalXSpider, (Masterdata.totalHeight/2))
-        positionDirectionChange  = Pair(minimalXSpider, (Masterdata.totalHeight/2))
+        Masterdata.spiderPosition = Pair(minimalXSpider, (Masterdata.totalHeight/2))
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
-        addPoint(Masterdata.spiderposition)
-        spiderpoint.updatePosition(Masterdata.spiderposition.first.toFloat(), Masterdata.spiderposition.second.toFloat())
-        spiderpoint.reDraw()
+        addPoint2SpiderWay(Masterdata.spiderPosition)
+        spiderMovementDirection = MoveDirection.WEST
+        spiderCircle.updatePosition(Masterdata.spiderPosition.first.toFloat(), Masterdata.spiderPosition.second.toFloat())
+        spiderCircle.reDraw()
     }
 
-    fun init() {
+    fun initSpider() {
         activity.runOnUiThread(Runnable {
-            val layout = getLayout()
-            layout?.viewTreeObserver?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    layout.viewTreeObserver?.removeOnGlobalLayoutListener(this)
+            minimalXSpider = Masterdata.minimalX
+            maximalXSpider = Masterdata.maximalX
+            minimalYSpider = Masterdata.minimalY
+            maximalYSpider = Masterdata.maximalY
 
-                    minimalXSpider = Masterdata.minimalX
-                    maximalXSpider = Masterdata.maximalX
-                    minimalYSpider = Masterdata.minimalY
-                    maximalYSpider = Masterdata.maximalY
+            spiderCircle = CircleView(activity, null)
+            spiderCircle.setLimits(minimalXSpider.toFloat(), maximalXSpider.toFloat(),minimalYSpider.toFloat(),maximalYSpider.toFloat())
+            spiderCircle.setColor(activity, R.color.teal_200)
+            spiderCircle.setSize((Masterdata.totalWidth*dotratio).toFloat())
+            spiderCircle.elevation = Masterdata.elevation_spider
+            getLayout()?.addView(spiderCircle, layoutParams)
 
-                    spiderpoint = CircleView(activity, null)
-                    spiderpoint.setLimits(minimalXSpider.toFloat(), maximalXSpider.toFloat(),minimalYSpider.toFloat(),maximalYSpider.toFloat())
-                    spiderpoint.setColor(activity, R.color.teal_200)
-                    spiderpoint.setSize((Masterdata.totalWidth*dotratio).toFloat())
-                    spiderpoint.elevation = Masterdata.elevation_spider
-                    getLayout()?.addView(spiderpoint, layoutParams)
-
-                    resetSpider()
-                    initialized = true
-                }
-            })
+            resetSpider()
+            isSpiderInitialized = true
         })
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    fun walk() {
-        geastureListener()
+    fun startSpiderWalk() {
+        touchMovementGeastureListener()
 
         // move until wall
-        while (moving){
-            move()
+        while (isSpiderMoving){
+            moveSpider()
         }
     }
 
-    private fun move() {
+    private fun moveSpider() {
         val (speed:Long, distance:Int) = speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.spiderspeed)
 
         var isBoarder = false
@@ -98,27 +87,27 @@ class Spider(val activity: Activity, currentLevel: Level) {
         while (true){
             var movex = 0
             var movey = 0
-            when (currentDirection) {
+            when (spiderMovementDirection) {
                 MoveDirection.NORTH -> {
-                    if (Masterdata.spiderposition.second > minimalYSpider){
+                    if (Masterdata.spiderPosition.second > minimalYSpider){
                         movex = 0
                         movey = -distance
                     }
                 }
                 MoveDirection.SOUTH -> {
-                    if (Masterdata.spiderposition.second < maximalYSpider){
+                    if (Masterdata.spiderPosition.second < maximalYSpider){
                         movex = 0
                         movey = distance
                     }
                 }
                 MoveDirection.EAST -> {
-                    if (Masterdata.spiderposition.first < maximalXSpider){
+                    if (Masterdata.spiderPosition.first < maximalXSpider){
                         movex = distance
                         movey = 0
                     }
                 }
                 MoveDirection.WEST -> {
-                    if (Masterdata.spiderposition.first > minimalXSpider){
+                    if (Masterdata.spiderPosition.first > minimalXSpider){
                         movex = -distance
                         movey = 0
                     }
@@ -128,18 +117,18 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
             if (movex!=0 || movey!=0){
 
-                isBoarderPrevious = spiderpoint.isAtBorder()
+                isBoarderPrevious = spiderCircle.isAtBorder()
                 // new position
-                Masterdata.spiderposition = Pair(Masterdata.spiderposition.first+movex, Masterdata.spiderposition.second+movey)
-                spiderpoint.updatePosition(Masterdata.spiderposition.first.toFloat(), Masterdata.spiderposition.second.toFloat())
-                isBoarder = spiderpoint.isAtBorder()
+                Masterdata.spiderPosition = Pair(Masterdata.spiderPosition.first+movex, Masterdata.spiderPosition.second+movey)
+                spiderCircle.updatePosition(Masterdata.spiderPosition.first.toFloat(), Masterdata.spiderPosition.second.toFloat())
+                isBoarder = spiderCircle.isAtBorder()
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
                     // redraw spider
-                    spiderpoint.reDraw()
+                    spiderCircle.reDraw()
 
                     //addNetzLine
-                    drawSpiderMovementLine()
+                    drawSpiderWayLine()
 
                     // callback e.g. check clash of spider and mamba
                     callback.movement(CallbackCaller.Spider)
@@ -148,29 +137,29 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 //kotlinx.coroutines.Runnable {
                 Thread {
                     // save the current point for the polygone filling
-                    addPoint(Masterdata.spiderposition)
+                    addPoint2SpiderWay(Masterdata.spiderPosition)
 
                     // check if spider is again at the border and then fill the polygone
-                    if (Masterdata.spidermovement.size > 1 && isBoarder && !isBoarderPrevious) {
-                        addPoint(Masterdata.spiderposition)
-                        fillNet()
-                        Masterdata.spiderLineActive = true
+                    if (Masterdata.spiderWayPoints.size > 1 && isBoarder && !isBoarderPrevious) {
+                        addPoint2SpiderWay(Masterdata.spiderPosition)
+                        fillSpiderNet()
+                        Masterdata.spiderWayLineUnbiten = true
                     }
 
                 }.start()
             }
 
 
-            if(!moving){
+            if(!isSpiderMoving){
                 return
             }
             Thread.sleep(speed)
         }
     }
 
-    private enum class BorderSide { LEFT, RIGHT, TOP, BOTTOM, NONE }
 
-    private fun getBorderSide(point: Point): BorderSide {
+
+    private fun getBorderSideOfPoint(point: Point): BorderSide {
         return when {
             point.x <= Masterdata.minimalX -> BorderSide.LEFT
             point.x >= Masterdata.maximalX -> BorderSide.RIGHT
@@ -180,26 +169,26 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    private fun fillNet() {
-        var spiderNetsPolygon = Masterdata.spidermovement.map { it.deepCopy() }.toMutableList()
-        val spiderNetsPolygonAlternative = Masterdata.spidermovement.map { it.deepCopy() }.toMutableList()
+    private fun fillSpiderNet() {
+        var spiderNetsPolygon = Masterdata.spiderWayPoints.map { it.deepCopy() }.toMutableList()
+        val spiderNetsPolygonAlternative = Masterdata.spiderWayPoints.map { it.deepCopy() }.toMutableList()
 
-        val first = spiderNetsPolygon.first()
-        val last = spiderNetsPolygon.last()
-        val avgX = ((first.x+last.x)/2).toInt()
-        val avgY = ((first.y+last.y)/2).toInt()
-        val firstSide = getBorderSide(spiderNetsPolygon.first())
-        val lastSide = getBorderSide(spiderNetsPolygon.last())
+        //val first = spiderNetsPolygon.first()
+        //val last = spiderNetsPolygon.last()
+        //val avgX = ((first.x+last.x)/2).toInt()
+        //val avgY = ((first.y+last.y)/2).toInt()
+        val firstSide = getBorderSideOfPoint(spiderNetsPolygon.first())
+        val lastSide = getBorderSideOfPoint(spiderNetsPolygon.last())
 
         // check if mamba is upper or lower
-        var isMambaLeft = true
-        if (Masterdata.mambaposition.x>Masterdata.middleX){
-            isMambaLeft = false
-        }
-        var isMambaTop = true
-        if (Masterdata.mambaposition.y>Masterdata.middleY){
-            isMambaTop = false
-        }
+        //var isMambaLeft = true
+        //if (Masterdata.mambaposition.x>Masterdata.middleX){
+        //    isMambaLeft = false
+        //}
+        //var isMambaTop = true
+        //if (Masterdata.mambaposition.y>Masterdata.middleY){
+        //    isMambaTop = false
+        //}
 
         if(firstSide != lastSide){
             // ---- LEFT -----
@@ -207,7 +196,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftUpper))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightUpper, Masterdata.edgeRightLower, Masterdata.edgeLeftLower))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -216,7 +205,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightUpper, Masterdata.edgeLeftUpper))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightLower,Masterdata.edgeLeftLower))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -225,7 +214,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.add(Masterdata.edgeLeftLower)
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightLower,Masterdata.edgeRightUpper,Masterdata.edgeLeftUpper))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -234,7 +223,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightUpper))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightLower, Masterdata.edgeLeftLower, Masterdata.edgeLeftUpper))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -243,7 +232,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightLower, Masterdata.edgeRightUpper))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftLower,Masterdata.edgeLeftUpper))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -252,7 +241,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.add(Masterdata.edgeLeftUpper)
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftLower,Masterdata.edgeRightLower,Masterdata.edgeRightUpper))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -261,7 +250,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightLower))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftLower, Masterdata.edgeLeftUpper, Masterdata.edgeRightUpper))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -270,7 +259,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftLower, Masterdata.edgeRightLower))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftUpper,Masterdata.edgeRightUpper))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -279,7 +268,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.add(Masterdata.edgeRightUpper)
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftUpper,Masterdata.edgeLeftLower,Masterdata.edgeRightLower))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -288,7 +277,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftLower))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftUpper, Masterdata.edgeRightUpper, Masterdata.edgeRightLower))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -297,7 +286,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftUpper, Masterdata.edgeLeftLower))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightUpper,Masterdata.edgeRightLower))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
@@ -306,16 +295,16 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsPolygon.add(Masterdata.edgeRightLower)
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightUpper,Masterdata.edgeLeftUpper,Masterdata.edgeLeftLower))
 
-                if (isPointInsidePolygon(Masterdata.mambaposition, spiderNetsPolygon)){
+                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
             }
         }
 
-        Masterdata.spidermovement.clear()
+        Masterdata.spiderWayPoints.clear()
 
-        Masterdata.spiderNetsPolygon.add(simplifyPoints(spiderNetsPolygon))
-        if(Masterdata.spiderLineActive){
+        Masterdata.spiderNetsList.add(simplifyPoints(spiderNetsPolygon))
+        if(Masterdata.spiderWayLineUnbiten){
             activity.runOnUiThread {
                 val spiderNet = GameNet(activity, simplifyPoints(spiderNetsPolygon), R.color.gray)
                 spiderNet.elevation = Masterdata.elevation_spider_net
@@ -325,31 +314,31 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
 
-
-    private fun drawSpiderMovementLine(){
-        if(Masterdata.spidermovementLine == null){
-            Masterdata.spidermovementLine = GameLine(activity)
-            Masterdata.spidermovementLine!!.elevation = Masterdata.elevation_spider_line
-            getLayout()?.addView(Masterdata.spidermovementLine, layoutParams)
+    // draws the line behind the spider
+    private fun drawSpiderWayLine(){
+        if(Masterdata.spiderWayLine == null){
+            Masterdata.spiderWayLine = GameLine(activity)
+            Masterdata.spiderWayLine!!.elevation = Masterdata.elevation_spider_line
+            getLayout()?.addView(Masterdata.spiderWayLine, layoutParams)
         }
-        Masterdata.spidermovementLine!!.setPoints(Masterdata.spidermovement)
-        Masterdata.spidermovementLine!!.bringToFront()
-        Masterdata.spidermovementLine!!.invalidate()
-        Masterdata.spidermovementLine!!.requestLayout()
+        Masterdata.spiderWayLine!!.setPoints(Masterdata.spiderWayPoints)
+        Masterdata.spiderWayLine!!.bringToFront()
+        Masterdata.spiderWayLine!!.invalidate()
+        Masterdata.spiderWayLine!!.requestLayout()
 
         Masterdata.drawBoarder(activity)
 
     }
 
-    private fun addPoint(position: Pair<Int,Int>) {
-        Masterdata.spidermovement.add(Point(x=position.first, y=position.second))
+    private fun addPoint2SpiderWay(position: Pair<Int,Int>) {
+        Masterdata.spiderWayPoints.add(Point(x=position.first, y=position.second))
     }
 
 
     private var downX: Float = 0f
     private var downY: Float = 0f
     @SuppressLint("ClickableViewAccessibility")
-    fun geastureListener() {
+    fun touchMovementGeastureListener() {
         // Set an OnTouchListener on the RelativeLayout
         getLayout()?.setOnTouchListener { v, event ->
             when (event.action) {
@@ -367,18 +356,18 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     if (Math.abs(deltaX) > Math.abs(deltaY)) {
                         if (deltaX > 0) {
                             // Left swipe detected
-                            currentDirection = MoveDirection.WEST
+                            spiderMovementDirection = MoveDirection.WEST
                         } else {
                             // Right swipe detected
-                            currentDirection = MoveDirection.EAST
+                            spiderMovementDirection = MoveDirection.EAST
                         }
                     } else {
                         if (deltaY > 0) {
                             // Up swipe detected
-                            currentDirection = MoveDirection.NORTH
+                            spiderMovementDirection = MoveDirection.NORTH
                         } else {
                             // Down swipe detected
-                            currentDirection = MoveDirection.SOUTH
+                            spiderMovementDirection = MoveDirection.SOUTH
                         }
                     }
                     true
@@ -388,7 +377,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    fun stop() {
-        moving = false
+    fun stopTheSpider() {
+        isSpiderMoving = false
     }
 }

@@ -49,12 +49,12 @@ fun distanceToPolygonEdges(point: Point, polygon: MutableList<Point>): Double {
 
 
 fun calcMambaDistance(): Double {
-    val allNetPolygons = mutableListOf<MutableList<Point>>().apply { addAll(Masterdata.spiderNetsPolygon) }
+    val allNetPolygons = mutableListOf<MutableList<Point>>().apply { addAll(Masterdata.spiderNetsList) }
     //allNetPolygons.add(Masterdata.gamefieldPolygon)
 
     var smallesDistance = -1.0
     for (polygon in allNetPolygons) {
-        val distance = distanceToPolygonEdges(Masterdata.mambaposition, polygon)
+        val distance = distanceToPolygonEdges(Masterdata.mambaPosition, polygon)
         //if (distance < 20){
             //print("to small distance")
             //    return distance.toInt()
