@@ -11,9 +11,13 @@ import com.geng.mamba.game.boarderratio
 
 
 object Masterdata {
+    // statics
+    enum class MoveDirection {
+        NORTH, SOUTH, EAST, WEST
+    }
 
     // spider
-    var spiderPosition: Pair<Int, Int> = Pair(0,0)
+    var spiderPosition: Point= Point(0,0)
     var spiderWayPoints = mutableListOf<Point>()
     var spiderWayLine: GameLine? = null
     var spiderWayLineUnbiten: Boolean = true
@@ -73,7 +77,7 @@ object Masterdata {
     // --- time
 
     fun reset() {
-        spiderPosition = Pair(0, 0)
+        spiderPosition =  Point(0,0)
         spiderWayPoints.clear()
         spiderWayLineUnbiten = true
         spiderWayLine = null

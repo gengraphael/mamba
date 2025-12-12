@@ -10,24 +10,21 @@ import com.geng.mamba.helper.Masterdata
 import kotlin.properties.Delegates
 import kotlin.random.Random
 
-enum class Direction {
-    NORTH, SOUTH, EAST, WEST
-}
 
-fun getRandomDirection(oldDirection: Direction?): Direction {
+fun getRandomDirection(oldDirection: Masterdata.MoveDirection?): Masterdata.MoveDirection {
     //if (Masterdata.writelog){
     //    Log.d("Mamba", "gp - Mamba: getRandomDirection ${java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
     //}
-    var forbidden: Direction? = null
+    var forbidden: Masterdata.MoveDirection? = null
     if (oldDirection != null){
         when (oldDirection) {
-            Direction.NORTH -> forbidden = Direction.SOUTH
-            Direction.SOUTH -> forbidden = Direction.NORTH
-            Direction.EAST -> forbidden = Direction.WEST
-            Direction.WEST -> forbidden = Direction.EAST
+            Masterdata.MoveDirection.NORTH -> forbidden = Masterdata.MoveDirection.SOUTH
+            Masterdata.MoveDirection.SOUTH -> forbidden = Masterdata.MoveDirection.NORTH
+            Masterdata.MoveDirection.EAST -> forbidden = Masterdata.MoveDirection.WEST
+            Masterdata.MoveDirection.WEST -> forbidden = Masterdata.MoveDirection.EAST
         }
     }
-    val directions = Direction.entries.toTypedArray()
+    val directions = Masterdata.MoveDirection.entries.toTypedArray()
     val newDirection = directions[Random.nextInt(directions.size)]
 
     if (forbidden == null){
@@ -46,23 +43,28 @@ fun getRandomValue(min: Int, max: Int): Int {
 
 class Mamba(val activity: Activity, currentLevel: Level) {
 
+    private val layoutParams = RelativeLayout.LayoutParams(
+        RelativeLayout.LayoutParams.MATCH_PARENT,
+        RelativeLayout.LayoutParams.MATCH_PARENT
+    )
+
     lateinit var callback: MovementCallback
     private lateinit var mambapoint: CircleView
     private var dots  = mutableListOf<CircleView>()
     var initialized: Boolean = false
     private val minDistance: Int = 60
-    private var width:Int = 0
-    private var height:Int = 0
-    private var minx:Int = 0
-    private var maxx:Int = 0
-    private var miny:Int = 0
-    private var maxy:Int = 0
+//    private var width:Int = 0
+//    private var height:Int = 0
+//    private var minx:Int = 0
+//    private var maxx:Int = 0
+//    private var miny:Int = 0
+//    private var maxy:Int = 0
     private var minxMamba:Int = 0
     private var maxxMamba:Int = 0
     private var minyMamba:Int = 0
     private var maxyMamba:Int = 0
 
-    private var dotsize: Int = 0
+//    private var dotsize: Int = 0
     private var moving:Boolean = true
     private var boarderdistance: Double = -1.0
 
@@ -76,73 +78,83 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetMamba(){
-        val layoutParams = RelativeLayout.LayoutParams(
-            RelativeLayout.LayoutParams.MATCH_PARENT,
-            RelativeLayout.LayoutParams.MATCH_PARENT
-        )
+        Masterdata.mambaPosition = Point(Masterdata.totalWidth/2, (Masterdata.totalHeight/2))
+        //Masterdata.mambaPosition = Point(mambapoint.circleX.toInt(), mambapoint.circleY.toInt())
 
-        mambapoint = CircleView(activity, null)
-        mambapoint.setColor(activity, R.color.purple_700)
-        mambapoint.setSize(dotsize.toFloat()*1.35f)
-        getLayout()?.addView(mambapoint, layoutParams)
-        mambapoint.updatePosition((width/2).toFloat(), (height/2).toFloat())
+//        mambapoint = CircleView(activity, null)
+//        mambapoint.setColor(activity, R.color.purple_700)
+//        mambapoint.setSize(dotsize.toFloat()*1.35f)
+//        getLayout()?.addView(mambapoint, layoutParams)
+//        mambapoint.updatePosition((width/2).toFloat(), (height/2).toFloat())
+//        mambapoint.reDraw()
+//        mambapoint.elevation = Masterdata.elevation_mamba
+
+        mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
         mambapoint.reDraw()
-        mambapoint.elevation = Masterdata.elevation_mamba
-        Masterdata.mambaPosition = Point(mambapoint.circleX.toInt(), mambapoint.circleY.toInt())
 
-        dots = mutableListOf<CircleView>()
-        dots.add(mambapoint)
-        if(false){
-            for (j in 1 .. dotsize){
-                for (i in 1..6){
-                    val newdot = CircleView(activity, null)
-                    newdot.setColor(activity, R.color.purple_700)
-                    newdot.setSize(dotsize.toFloat())
-                    //newdot.updatePosition(dots.last().circleX, dots.last().circleY+((j*dotsize)+i))
-                    newdot.updatePosition(dots.last().circleX, dots.last().circleY)
-                    newdot.reDraw()
-                    getLayout()?.addView(newdot, layoutParams)
-                    dots.add(newdot)
-                }
-            }
-        }
+//        dots = mutableListOf<CircleView>()
+//        dots.add(mambapoint)
+//        if(false){
+//            for (j in 1 .. dotsize){
+//                for (i in 1..6){
+//                    val newdot = CircleView(activity, null)
+//                    newdot.setColor(activity, R.color.purple_700)
+//                    newdot.setSize(dotsize.toFloat())
+//                    //newdot.updatePosition(dots.last().circleX, dots.last().circleY+((j*dotsize)+i))
+//                    newdot.updatePosition(dots.last().circleX, dots.last().circleY)
+//                    newdot.reDraw()
+//                    getLayout()?.addView(newdot, layoutParams)
+//                    dots.add(newdot)
+//                }
+//            }
+//        }
     }
 
-    fun movedots(moveX: Float, moveY: Float) {
-        if(false){
-            for (i in dots.size - 1 downTo 0) {
-                if (i!=0){
-                    dots[i].updatePosition(dots[i-1].circleX, dots[i-1].circleY)
-                    dots[i].reDraw()
-                }
-            }
-        }
-
-        dots[0].updatePosition(moveX, moveY)
-        dots[0].reDraw()
-        dots[0].bringToFront()
-        dots[0].invalidate()
-        dots[0].requestLayout()
-    }
+//    fun movedots(moveX: Float, moveY: Float) {
+//        Masterdata.mambaPosition = Point(moveX.toInt(), moveY.toInt())
+//        mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
+//        mambapoint.reDraw()
+//        if(false){
+//            for (i in dots.size - 1 downTo 0) {
+//                if (i!=0){
+//                    dots[i].updatePosition(dots[i-1].circleX, dots[i-1].circleY)
+//                    dots[i].reDraw()
+//                }
+//            }
+//        }
+//
+//        dots[0].updatePosition(moveX, moveY)
+//        dots[0].reDraw()
+//        dots[0].bringToFront()
+//        dots[0].invalidate()
+//        dots[0].requestLayout()
+//    }
 
     fun init() {
         activity.runOnUiThread(Runnable {
-            val layout = getLayout()
-            if (layout != null) {
-                width = (layout.width )
-            }
-            if (layout != null) {
-                height = (layout.height )
-            }
-            dotsize = (width*dotratio).toInt()
-            minx = (width*boarderratio).toInt()
-            maxx = width-(width*boarderratio).toInt()
-            miny = minx
-            maxy = height-(minx)
-            minxMamba = minx+dotsize
-            maxxMamba = maxx-dotsize
-            minyMamba = minx+dotsize
-            maxyMamba = maxy-dotsize
+//            val layout = getLayout()
+//            if (layout != null) {
+//                width = (layout.width )
+//            }
+//            if (layout != null) {
+//                height = (layout.height )
+//            }
+//            dotsize = (width*dotratio).toInt()
+//            minx = (width*boarderratio).toInt()
+//            maxx = width-(width*boarderratio).toInt()
+//            miny = minx
+//            maxy = height-(minx)
+            minxMamba = Masterdata.minimalX
+            maxxMamba = Masterdata.maximalX
+            minyMamba = Masterdata.minimalY
+            maxyMamba = Masterdata.maximalY
+
+            mambapoint = CircleView(activity, null)
+            mambapoint.setLimits(minxMamba.toFloat(), maxxMamba.toFloat(),minyMamba.toFloat(),maxyMamba.toFloat())
+            mambapoint.setColor(activity, R.color.purple_700)
+            mambapoint.setSize((Masterdata.totalWidth*dotratio).toFloat())
+            mambapoint.elevation = Masterdata.elevation_mamba
+            getLayout()?.addView(mambapoint, layoutParams)
 
             resetMamba()
             initialized = true
@@ -171,8 +183,8 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    private fun move(newDirection: Direction, togoDistance: Int) {
-        val (speed:Long, distance:Int) = speedCalculation(width, height, currentLevel.mambaspeed)
+    private fun move(newDirection: Masterdata.MoveDirection, togoDistance: Int) {
+        val (speed:Long, distance:Int) = speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.mambaspeed)
         var finished = false
         var distanceWalked = 0
 
@@ -183,19 +195,19 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             var movex = 0
             var movey = 0
             when (newDirection) {
-                Direction.NORTH -> {
+                Masterdata.MoveDirection.NORTH -> {
                         movex = 0
                         movey = -distance
                 }
-                Direction.SOUTH -> {
+                Masterdata.MoveDirection.SOUTH -> {
                         movex = 0
                         movey = distance
                 }
-                Direction.EAST -> {
+                Masterdata.MoveDirection.EAST -> {
                         movex = distance
                         movey = 0
                 }
-                Direction.WEST -> {
+                Masterdata.MoveDirection.WEST -> {
                         movex = -distance
                         movey = 0
                 }
@@ -211,7 +223,11 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    movedots(mambapoint.circleX-distance, mambapoint.circleY)
+                    //movedots(mambapoint.circleX-distance, mambapoint.circleY)
+                    //mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
+                    mambapoint.reDraw()
+                    mambapoint.bringToFront()
+                    mambapoint.requestLayout()
                 })
 
                 Thread { callback.movement(CallbackCaller.Mamba) }.start()
@@ -244,7 +260,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    fun getDistance(newDirection: Direction): Int {
+    fun getDistance(newDirection: Masterdata.MoveDirection): Int {
         //if (Masterdata.writelog){
         //    Log.d("Mamba", "gp - Mamba: getDistance ${java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
         //}
@@ -252,10 +268,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         var maxDistance: Int = 0
 
         when (newDirection) {
-            Direction.NORTH -> maxDistance = Masterdata.mambaPosition.y - minyMamba
-            Direction.SOUTH -> maxDistance = maxyMamba - Masterdata.mambaPosition.y
-            Direction.EAST -> maxDistance = maxxMamba - Masterdata.mambaPosition.x
-            Direction.WEST -> maxDistance = Masterdata.mambaPosition.x - minxMamba
+            Masterdata.MoveDirection.NORTH -> maxDistance = Masterdata.mambaPosition.y - minyMamba
+            Masterdata.MoveDirection.SOUTH -> maxDistance = maxyMamba - Masterdata.mambaPosition.y
+            Masterdata.MoveDirection.EAST -> maxDistance = maxxMamba - Masterdata.mambaPosition.x
+            Masterdata.MoveDirection.WEST -> maxDistance = Masterdata.mambaPosition.x - minxMamba
         }
 
         if (maxDistance < minDistance){

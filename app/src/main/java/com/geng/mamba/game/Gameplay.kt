@@ -87,12 +87,12 @@ class Gameplay(
         val positionMamba = Masterdata.mambaPosition
         val positionSpider = Masterdata.spiderPosition
 
-        if (positionSpider.first in positionMamba.x..positionMamba.x+size && positionSpider.second in positionMamba.y..positionMamba.y+size){
+        if (positionSpider.x in positionMamba.x..positionMamba.x+size && positionSpider.y in positionMamba.y..positionMamba.y+size){
             print("catched")
             return true
         }
 
-        if (positionMamba.x in positionSpider.first..positionSpider.first+size && positionMamba.y in positionSpider.second..positionSpider.second+size){
+        if (positionMamba.x in positionSpider.x..positionSpider.x+size && positionMamba.y in positionSpider.y..positionSpider.y+size){
             print("catched")
             return true
         }

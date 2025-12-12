@@ -8,9 +8,7 @@ import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
 import kotlin.properties.Delegates
 
-enum class MoveDirection {
-    NORTH, SOUTH, EAST, WEST, TBD
-}
+
 enum class BorderSide { LEFT, RIGHT, TOP, BOTTOM, NONE }
 
 class Spider(val activity: Activity, currentLevel: Level) {
@@ -27,7 +25,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var maximalYSpider:Int = 0
 
     private var isSpiderMoving:Boolean = true
-    private var spiderMovementDirection: MoveDirection = MoveDirection.WEST
+    private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
 
     var isSpiderInitialized: Boolean = false
     lateinit var callback: MovementCallback
@@ -41,11 +39,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetSpider(){
-        Masterdata.spiderPosition = Pair(minimalXSpider, (Masterdata.totalHeight/2))
+        Masterdata.spiderPosition = Point(minimalXSpider, (Masterdata.totalHeight/2))
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         addPoint2SpiderWay(Masterdata.spiderPosition)
-        spiderMovementDirection = MoveDirection.WEST
-        spiderCircle.updatePosition(Masterdata.spiderPosition.first.toFloat(), Masterdata.spiderPosition.second.toFloat())
+        spiderMovementDirection = Masterdata.MoveDirection.WEST
+        spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
         spiderCircle.reDraw()
     }
 
@@ -88,39 +86,39 @@ class Spider(val activity: Activity, currentLevel: Level) {
             var movex = 0
             var movey = 0
             when (spiderMovementDirection) {
-                MoveDirection.NORTH -> {
-                    if (Masterdata.spiderPosition.second > minimalYSpider){
+                Masterdata.MoveDirection.NORTH -> {
+                    if (Masterdata.spiderPosition.y > minimalYSpider){
                         movex = 0
                         movey = -distance
                     }
                 }
-                MoveDirection.SOUTH -> {
-                    if (Masterdata.spiderPosition.second < maximalYSpider){
+                Masterdata.MoveDirection.SOUTH -> {
+                    if (Masterdata.spiderPosition.y < maximalYSpider){
                         movex = 0
                         movey = distance
                     }
                 }
-                MoveDirection.EAST -> {
-                    if (Masterdata.spiderPosition.first < maximalXSpider){
+                Masterdata.MoveDirection.EAST -> {
+                    if (Masterdata.spiderPosition.x < maximalXSpider){
                         movex = distance
                         movey = 0
                     }
                 }
-                MoveDirection.WEST -> {
-                    if (Masterdata.spiderPosition.first > minimalXSpider){
+                Masterdata.MoveDirection.WEST -> {
+                    if (Masterdata.spiderPosition.x > minimalXSpider){
                         movex = -distance
                         movey = 0
                     }
                 }
-                MoveDirection.TBD -> TODO()
             }
 
             if (movex!=0 || movey!=0){
 
                 isBoarderPrevious = spiderCircle.isAtBorder()
                 // new position
-                Masterdata.spiderPosition = Pair(Masterdata.spiderPosition.first+movex, Masterdata.spiderPosition.second+movey)
-                spiderCircle.updatePosition(Masterdata.spiderPosition.first.toFloat(), Masterdata.spiderPosition.second.toFloat())
+                Masterdata.spiderPosition.x += movex
+                Masterdata.spiderPosition.y += movey
+                spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
                 isBoarder = spiderCircle.isAtBorder()
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
@@ -330,8 +328,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     }
 
-    private fun addPoint2SpiderWay(position: Pair<Int,Int>) {
-        Masterdata.spiderWayPoints.add(Point(x=position.first, y=position.second))
+    private fun addPoint2SpiderWay(position: Point) {
+        Masterdata.spiderWayPoints.add(Point(x=position.x, y=position.y))
     }
 
 
@@ -356,18 +354,18 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     if (Math.abs(deltaX) > Math.abs(deltaY)) {
                         if (deltaX > 0) {
                             // Left swipe detected
-                            spiderMovementDirection = MoveDirection.WEST
+                            spiderMovementDirection = Masterdata.MoveDirection.WEST
                         } else {
                             // Right swipe detected
-                            spiderMovementDirection = MoveDirection.EAST
+                            spiderMovementDirection = Masterdata.MoveDirection.EAST
                         }
                     } else {
                         if (deltaY > 0) {
                             // Up swipe detected
-                            spiderMovementDirection = MoveDirection.NORTH
+                            spiderMovementDirection = Masterdata.MoveDirection.NORTH
                         } else {
                             // Down swipe detected
-                            spiderMovementDirection = MoveDirection.SOUTH
+                            spiderMovementDirection = Masterdata.MoveDirection.SOUTH
                         }
                     }
                     true
