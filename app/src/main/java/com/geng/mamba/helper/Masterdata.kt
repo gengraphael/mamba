@@ -1,6 +1,11 @@
 package com.geng.mamba.helper
 
 import android.app.Activity
+import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Region
+import android.graphics.RegionIterator
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import com.geng.mamba.R
@@ -22,6 +27,7 @@ object Masterdata {
     var spiderWayLine: GameLine? = null
     var spiderWayLineUnbiten: Boolean = true
     var spiderNetsList = mutableListOf<MutableList<Point>>()
+    var grayAreaPercentage: Double = 0.0
 
     // mamba
     var mambaPosition: Point = Point(0,0)
@@ -98,8 +104,93 @@ object Masterdata {
         minimalY = 0
         maximalY = 0
         middleY = 0
+        grayAreaPercentage = 0.0
 
 
+    }
+
+    private fun polygonArea(points: List<Point>): Double {
+        if (points.size < 3) return 0.0
+
+        var area = 0.0
+        for (i in points.indices) {
+            val j = (i + 1) % points.size
+            area += points[i].x * points[j].y - points[j].x * points[i].y
+        }
+
+        return kotlin.math.abs(area) / 2.0
+    }
+
+    private fun playableAreaSize(): Double {
+        return polygonArea(playableArea)
+    }
+
+    fun updateGrayAreaPercentage() {
+        val totalArea = playableAreaSize()
+        if (totalArea == 0.0) {
+            grayAreaPercentage = 0.0
+            return
+        }
+
+        val unionRegion = Region()
+        var hasRegion = false
+
+        spiderNetsList.forEach { polygon ->
+            val region = createRegionFromPolygon(polygon)
+            if (region != null) {
+                if (!hasRegion) {
+                    unionRegion.set(region)
+                    hasRegion = true
+                } else {
+                    unionRegion.op(region, Region.Op.UNION)
+                }
+            }
+        }
+
+        if (!hasRegion) {
+            grayAreaPercentage = 0.0
+            return
+        }
+
+        val grayArea = calculateRegionArea(unionRegion).toDouble()
+        grayAreaPercentage = (grayArea / totalArea) * 100
+    }
+
+    private fun calculateRegionArea(region: Region): Int {
+        var area = 0
+        val iterator = RegionIterator(region)
+        val rect = Rect()
+        while (iterator.next(rect)) {
+            area += rect.width() * rect.height()
+        }
+        return area
+    }
+
+    private fun createRegionFromPolygon(points: List<Point>): Region? {
+        if (points.size < 3) return null
+
+        val path = Path()
+        path.moveTo(points[0].x.toFloat(), points[0].y.toFloat())
+        for (i in 1 until points.size) {
+            val point = points[i]
+            path.lineTo(point.x.toFloat(), point.y.toFloat())
+        }
+        path.close()
+
+        val bounds = RectF()
+        path.computeBounds(bounds, true)
+        if (bounds.isEmpty) return null
+
+        val region = Region()
+        val clip = Region(
+            bounds.left.toInt(),
+            bounds.top.toInt(),
+            kotlin.math.ceil(bounds.right).toInt(),
+            kotlin.math.ceil(bounds.bottom).toInt()
+        )
+
+        region.setPath(path, clip)
+        return region
     }
 
     fun drawInnerBackground(activity: Activity){
@@ -183,6 +274,8 @@ object Masterdata {
         playableArea.add(edgeRightLower)
         playableArea.add(edgeLeftLower)
 
+        updateGrayAreaPercentage()
+
         // innerer spielfeldbereich
         drawInnerBackground(activity)
 
@@ -233,6 +326,8 @@ object Masterdata {
                     drawInnerBackground(activity)
 
                     gamerAreaInitialized = true
+
+                    updateGrayAreaPercentage()
 
 
                 }
