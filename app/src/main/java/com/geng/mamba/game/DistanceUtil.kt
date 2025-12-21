@@ -29,18 +29,14 @@ fun simplifyPoints(points: MutableList<Point>): MutableList<Point> {
 fun distanceToPolygonEdges(point: Point, polygon: MutableList<Point>): Double {
     if (polygon.size < 2) return Double.NaN
 
-    var minDistance = 0.0
+    var minDistance = Double.POSITIVE_INFINITY
 
     for (i in polygon.indices) {
         val p1 = polygon[i]
         val p2 = polygon[(i + 1) % polygon.size] // schließt die letzte Kante zum ersten Punkt ein
         val distance = point.distanceToSegment(p1, p2)
-        if (minDistance==0.0){
+        if (distance < minDistance){
             minDistance = distance
-        } else {
-            if (distance < minDistance){
-                minDistance = distance
-            }
         }
     }
 
@@ -48,23 +44,21 @@ fun distanceToPolygonEdges(point: Point, polygon: MutableList<Point>): Double {
 }
 
 
-fun calcMambaDistance(): Double {
-    val allNetPolygons = mutableListOf<MutableList<Point>>().apply { addAll(Masterdata.spiderNetsList) }
-    //allNetPolygons.add(Masterdata.gamefieldPolygon)
+fun calcMambaDistance(point: Point = Masterdata.mambaPosition): Double {
+    val allNetPolygons = Masterdata.spiderNetsList
 
-    var smallesDistance = -1.0
+    var smallesDistance = Double.POSITIVE_INFINITY
     for (polygon in allNetPolygons) {
-        val distance = distanceToPolygonEdges(Masterdata.mambaPosition, polygon)
-        //if (distance < 20){
-            //print("to small distance")
-            //    return distance.toInt()
-        //}
-        if (smallesDistance==-1.0){
-            smallesDistance = distance
+        if (polygon.size < 2) {
+            continue
+        }
+        val distance = if (isPointInsidePolygon(point, polygon)) {
+            0.0
         } else {
-            if (distance < smallesDistance){
-                smallesDistance = distance
-            }
+            distanceToPolygonEdges(point, polygon)
+        }
+        if (distance.isFinite() && distance < smallesDistance){
+            smallesDistance = distance
         }
     }
     return smallesDistance

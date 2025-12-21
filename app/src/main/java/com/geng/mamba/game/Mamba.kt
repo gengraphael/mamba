@@ -66,7 +66,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
 //    private var dotsize: Int = 0
     private var moving:Boolean = true
-    private var boarderdistance: Double = -1.0
+    private var boarderdistance: Double = Double.POSITIVE_INFINITY
 
 
     //var currentLevel = level
@@ -217,8 +217,17 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             //    Log.d("Mamba", "gp - Mamba: move1 ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
             //}
             if (movex!=0 || movey!=0){
-                Masterdata.mambaPosition.x += movex
-                Masterdata.mambaPosition.y += movey
+                val targetPosition = Point(
+                    Masterdata.mambaPosition.x + movex,
+                    Masterdata.mambaPosition.y + movey
+                )
+                val distanceToNet = calcMambaDistance(targetPosition)
+                if (distanceToNet.isFinite() && distanceToNet <= 10) {
+                    return
+                }
+
+                Masterdata.mambaPosition.x = targetPosition.x
+                Masterdata.mambaPosition.y = targetPosition.y
                 mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
 
 
@@ -250,9 +259,14 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             // if the mamba is near to the border or is near to a spider net
             // stop the walk
             val newboarderdistance = calcMambaDistance()
-            var boarderdistancechange = boarderdistance - newboarderdistance
+            val hasPreviousDistance = boarderdistance.isFinite()
+            val boarderdistancechange = if (hasPreviousDistance && newboarderdistance.isFinite()) {
+                boarderdistance - newboarderdistance
+            } else {
+                Double.NaN
+            }
             boarderdistance = newboarderdistance
-            if (newboarderdistance!=-1.0 && newboarderdistance < 30 && (boarderdistancechange>0.0)){
+            if (newboarderdistance.isFinite() && newboarderdistance < 30 && (boarderdistancechange>0.0 || !hasPreviousDistance)){
                 return
             }
 
