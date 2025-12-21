@@ -217,8 +217,17 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             //    Log.d("Mamba", "gp - Mamba: move1 ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
             //}
             if (movex!=0 || movey!=0){
-                Masterdata.mambaPosition.x += movex
-                Masterdata.mambaPosition.y += movey
+                val targetPosition = Point(
+                    Masterdata.mambaPosition.x + movex,
+                    Masterdata.mambaPosition.y + movey
+                )
+                val distanceToNet = calcMambaDistance(targetPosition)
+                if (distanceToNet != -1.0 && distanceToNet <= 10) {
+                    return
+                }
+
+                Masterdata.mambaPosition.x = targetPosition.x
+                Masterdata.mambaPosition.y = targetPosition.y
                 mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
 
 
