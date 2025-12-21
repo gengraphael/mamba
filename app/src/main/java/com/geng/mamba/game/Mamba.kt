@@ -223,6 +223,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                 )
                 val distanceToNet = calcMambaDistance(targetPosition)
                 if (distanceToNet.isFinite() && distanceToNet <= 10) {
+
                     return
                 }
 

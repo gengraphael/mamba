@@ -54,6 +54,7 @@ fun calcMambaDistance(point: Point = Masterdata.mambaPosition): Double {
         }
         val distance = if (isPointInsidePolygon(point, polygon)) {
             0.0
+
         } else {
             distanceToPolygonEdges(point, polygon)
         }
