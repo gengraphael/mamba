@@ -29,7 +29,7 @@ object Masterdata {
     var spiderWayLine: GameLine? = null
     var spiderWayLineUnbiten: Boolean = true
     var spiderNetsList = mutableListOf<MutableList<Point>>()
-    var grayAreaPercentage: Double = 0.0
+    var occupiedAreaPercentage: Double = 0.0
 
     // mamba
     var mambaPosition: Point = Point(0,0)
@@ -106,7 +106,7 @@ object Masterdata {
         minimalY = 0
         maximalY = 0
         middleY = 0
-        grayAreaPercentage = 0.0
+        occupiedAreaPercentage = 0.0
 
 
     }
@@ -127,11 +127,11 @@ object Masterdata {
         return polygonArea(playableArea)
     }
 
-    fun updateGrayAreaPercentage(activity: Activity? = null) {
+    fun updateOccupiedAreaPercentage(activity: Activity? = null) {
         val totalArea = playableAreaSize()
         if (totalArea == 0.0) {
-            grayAreaPercentage = 0.0
-            activity?.let { updateGrayAreaText(it) }
+            occupiedAreaPercentage = 0.0
+            activity?.let { updateOccupiedAreaText(it) }
             return
         }
 
@@ -151,14 +151,14 @@ object Masterdata {
         }
 
         if (!hasRegion) {
-            grayAreaPercentage = 0.0
-            activity?.let { updateGrayAreaText(it) }
+            occupiedAreaPercentage = 0.0
+            activity?.let { updateOccupiedAreaText(it) }
             return
         }
 
-        val grayArea = calculateRegionArea(unionRegion).toDouble()
-        grayAreaPercentage = (grayArea / totalArea) * 100
-        activity?.let { updateGrayAreaText(it) }
+        val occupiedArea = calculateRegionArea(unionRegion).toDouble()
+        occupiedAreaPercentage = (occupiedArea / totalArea) * 100
+        activity?.let { updateOccupiedAreaText(it) }
     }
 
     private fun calculateRegionArea(region: Region): Int {
@@ -198,12 +198,12 @@ object Masterdata {
         return region
     }
 
-    private fun updateGrayAreaText(activity: Activity) {
-        val percentageString = String.format(Locale.getDefault(), "%.1f", grayAreaPercentage)
-        val displayText = activity.getString(R.string.text_gray_area_percentage, percentageString)
+    private fun updateOccupiedAreaText(activity: Activity) {
+        val percentageString = String.format(Locale.getDefault(), "%.1f", occupiedAreaPercentage)
+        val displayText = activity.getString(R.string.text_occupied_area_percentage, percentageString)
 
         activity.runOnUiThread {
-            val percentageView = activity.findViewById<TextView>(R.id.text_gray_area_percentage)
+            val percentageView = activity.findViewById<TextView>(R.id.text_occupied_area_percentage)
             percentageView?.text = displayText
         }
     }
@@ -289,7 +289,7 @@ object Masterdata {
         playableArea.add(edgeRightLower)
         playableArea.add(edgeLeftLower)
 
-        updateGrayAreaPercentage(activity)
+        updateOccupiedAreaPercentage(activity)
 
         // innerer spielfeldbereich
         drawInnerBackground(activity)
@@ -342,7 +342,7 @@ object Masterdata {
 
                     gamerAreaInitialized = true
 
-                    updateGrayAreaPercentage(activity)
+                    updateOccupiedAreaPercentage(activity)
 
 
                 }

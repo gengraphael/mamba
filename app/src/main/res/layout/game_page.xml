@@ -46,7 +46,7 @@
         app:srcCompat="?android:attr/actionModeCloseDrawable" />
 
     <TextView
-        android:id="@+id/text_gray_area_percentage"
+        android:id="@+id/text_occupied_area_percentage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -54,7 +54,7 @@
         android:background="@android:color/transparent"
         android:textSize="18sp"
         android:padding="4dp"
-        android:text="@string/text_gray_area_percentage_initial"
+        android:text="@string/text_occupied_area_percentage_initial"
         android:textColor="@android:color/black"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"

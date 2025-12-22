@@ -29,8 +29,8 @@
     <string name="text_meta_time">Time</string>
     <string name="text_meta_open">Open</string>
 
-    <string name="text_gray_area_percentage">Gray area: %1$s%%</string>
-    <string name="text_gray_area_percentage_initial">Gray area: 0.0%</string>
+    <string name="text_occupied_area_percentage">Occupied area: %1$s%%</string>
+    <string name="text_occupied_area_percentage_initial">Occupied area: 0.0%</string>
 
     <string name="adfree_1">Pay 0.20€ for AD-FREE</string>
     <string name="adfree_2">Pay 0.50€ for AD-FREE</string>
