@@ -8,11 +8,13 @@ import android.graphics.Region
 import android.graphics.RegionIterator
 import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
+import android.widget.TextView
 import com.geng.mamba.R
 import com.geng.mamba.game.Point
 import com.geng.mamba.game.GameLine
 import com.geng.mamba.game.GameNet
 import com.geng.mamba.game.boarderratio
+import java.util.Locale
 
 
 object Masterdata {
@@ -125,10 +127,11 @@ object Masterdata {
         return polygonArea(playableArea)
     }
 
-    fun updateGrayAreaPercentage() {
+    fun updateGrayAreaPercentage(activity: Activity? = null) {
         val totalArea = playableAreaSize()
         if (totalArea == 0.0) {
             grayAreaPercentage = 0.0
+            activity?.let { updateGrayAreaText(it) }
             return
         }
 
@@ -149,11 +152,13 @@ object Masterdata {
 
         if (!hasRegion) {
             grayAreaPercentage = 0.0
+            activity?.let { updateGrayAreaText(it) }
             return
         }
 
         val grayArea = calculateRegionArea(unionRegion).toDouble()
         grayAreaPercentage = (grayArea / totalArea) * 100
+        activity?.let { updateGrayAreaText(it) }
     }
 
     private fun calculateRegionArea(region: Region): Int {
@@ -191,6 +196,16 @@ object Masterdata {
 
         region.setPath(path, clip)
         return region
+    }
+
+    private fun updateGrayAreaText(activity: Activity) {
+        val percentageString = String.format(Locale.getDefault(), "%.1f", grayAreaPercentage)
+        val displayText = activity.getString(R.string.text_gray_area_percentage, percentageString)
+
+        activity.runOnUiThread {
+            val percentageView = activity.findViewById<TextView>(R.id.text_gray_area_percentage)
+            percentageView?.text = displayText
+        }
     }
 
     fun drawInnerBackground(activity: Activity){
@@ -274,7 +289,7 @@ object Masterdata {
         playableArea.add(edgeRightLower)
         playableArea.add(edgeLeftLower)
 
-        updateGrayAreaPercentage()
+        updateGrayAreaPercentage(activity)
 
         // innerer spielfeldbereich
         drawInnerBackground(activity)
@@ -327,7 +342,7 @@ object Masterdata {
 
                     gamerAreaInitialized = true
 
-                    updateGrayAreaPercentage()
+                    updateGrayAreaPercentage(activity)
 
 
                 }
