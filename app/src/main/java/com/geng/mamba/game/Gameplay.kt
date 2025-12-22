@@ -77,9 +77,25 @@ class Gameplay(
                         mamba.stop()
                         spider.stopTheSpider()
                     }
+
+                    val occupied: Boolean = checkCccupied()
+                    if(occupied){
+                        currentlevel += 1
+                        mamba.currentLevel = alllevels[currentlevel]
+                        spider.currentLevel = alllevels[currentlevel]
+                        Masterdata.updateLevelAreaText(activity, currentlevel.toString())
+                    }
                 }
             }.start()
         }
+    }
+
+    private fun checkCccupied(): Boolean {
+        if (Masterdata.occupiedAreaPercentage>50.0){
+            print("occupied")
+            return true
+        }
+        return false
     }
 
     private fun checkCatched(): Boolean {

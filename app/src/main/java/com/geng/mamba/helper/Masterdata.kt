@@ -208,6 +208,15 @@ object Masterdata {
         }
     }
 
+    public fun updateLevelAreaText(activity: Activity, newLevel: String) {
+        val displayText = activity.getString(R.string.text_level, newLevel)
+
+        activity.runOnUiThread {
+            val levelView = activity.findViewById<TextView>(R.id.text_level)
+            levelView?.text = displayText
+        }
+    }
+
     fun drawInnerBackground(activity: Activity){
         activity.runOnUiThread {
             var layoutParams = RelativeLayout.LayoutParams(

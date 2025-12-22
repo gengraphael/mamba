@@ -9,17 +9,18 @@
     app:layoutDescription="@xml/main_page_scene">
 
 
-    <ImageView
+    <!--ImageView
         android:id="@+id/main_logo"
         android:layout_width="match_parent"
         android:layout_height="60dp"
         android:layout_marginTop="15dp"
-        android:layout_marginLeft="15dp"
-        android:layout_marginRight="15dp"
+        android:layout_marginLeft="80dp"
+        android:layout_marginRight="215dp"
         android:cropToPadding="false"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/logo"
-        tools:layout_editor_absoluteX="11dp" />
+        tools:layout_editor_absoluteX="11dp"
+        -->
 
     <ImageView
         android:id="@+id/publishing_logo"
@@ -55,6 +56,21 @@
         android:textSize="18sp"
         android:padding="4dp"
         android:text="@string/text_occupied_area_percentage_initial"
+        android:textColor="@android:color/black"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/text_level"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="42dp"
+        android:layout_marginEnd="16dp"
+        android:background="@android:color/transparent"
+        android:textSize="18sp"
+        android:padding="4dp"
+        android:text="@string/text_level_initial"
         android:textColor="@android:color/black"
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
