@@ -36,8 +36,7 @@ class ManagerGame(private val activity: Activity) {
         // listener back button
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
         btn_back.setOnClickListener {
-            gp.stop()
-            manager.mainPage()
+            handleBackPress(manager)
         }
 
 
@@ -106,8 +105,10 @@ class ManagerGame(private val activity: Activity) {
         general(manager)
 
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
+        btn_back.isEnabled = false
         btn_back.post {
             gamePageCreated(gametype)
+            btn_back.isEnabled = true
         }
     }
 
@@ -124,5 +125,18 @@ class ManagerGame(private val activity: Activity) {
     fun loadAd() {
         val adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)
+    }
+
+    private fun handleBackPress(manager: Manager) {
+        stopAds()
+        if (::gp.isInitialized) {
+            gp.stop()
+        }
+        manager.mainPage()
+    }
+
+    private fun stopAds() {
+        isActiveAdd = false
+        adJob?.cancel()
     }
 }
