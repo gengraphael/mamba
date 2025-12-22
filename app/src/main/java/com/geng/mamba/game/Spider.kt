@@ -302,7 +302,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         Masterdata.spiderWayPoints.clear()
 
         Masterdata.spiderNetsList.add(simplifyPoints(spiderNetsPolygon))
-        Masterdata.updateGrayAreaPercentage()
+        Masterdata.updateOccupiedAreaPercentage(activity)
         if(Masterdata.spiderWayLineUnbiten){
             activity.runOnUiThread {
                 val spiderNet = GameNet(activity, simplifyPoints(spiderNetsPolygon), R.color.gray)
