@@ -25,6 +25,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var maximalYSpider:Int = 0
 
     private var isSpiderMoving:Boolean = true
+    @Volatile private var isSpiderPaused:Boolean = false
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
 
     var isSpiderInitialized: Boolean = false
@@ -39,12 +40,15 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetSpider(){
+        pauseSpiderForReset()
+        Thread.sleep(100)
         Masterdata.spiderPosition = Point(minimalXSpider, (Masterdata.totalHeight/2))
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         addPoint2SpiderWay(Masterdata.spiderPosition)
         spiderMovementDirection = Masterdata.MoveDirection.WEST
         spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
         spiderCircle.reDraw()
+        resumeSpiderAfterReset()
     }
 
     fun initSpider() {
@@ -83,6 +87,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         var isBoarderPrevious = false
 
         while (true){
+            while (isSpiderPaused){
+                Thread.sleep(5)
+            }
             var movex = 0
             var movey = 0
             when (spiderMovementDirection) {
@@ -378,5 +385,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     fun stopTheSpider() {
         isSpiderMoving = false
+    }
+
+    fun pauseSpiderForReset() {
+        isSpiderPaused = true
+    }
+
+    fun resumeSpiderAfterReset() {
+        isSpiderPaused = false
     }
 }

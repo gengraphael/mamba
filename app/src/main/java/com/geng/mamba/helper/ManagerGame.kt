@@ -80,6 +80,8 @@ class ManagerGame(private val activity: Activity) {
         mamba = Mamba(activity, levels[0])
         spider = Spider(activity, levels[0])
         gp = Gameplay(activity, mamba, spider, levels, gametype)
+        mamba.pauseSpider = { spider.pauseSpiderForReset() }
+        mamba.resumeSpider = { spider.resumeSpiderAfterReset() }
 
         // setup Game
         activity.runOnUiThread(kotlinx.coroutines.Runnable {

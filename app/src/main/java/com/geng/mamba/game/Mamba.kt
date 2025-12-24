@@ -52,6 +52,8 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     private lateinit var mambapoint: CircleView
     private var dots  = mutableListOf<CircleView>()
     var initialized: Boolean = false
+    var pauseSpider: (() -> Unit)? = null
+    var resumeSpider: (() -> Unit)? = null
     private val minDistance: Int = 60
 //    private var width:Int = 0
 //    private var height:Int = 0
@@ -78,6 +80,8 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetMamba(){
+        pauseSpider?.invoke()
+        Thread.sleep(100)
         Masterdata.mambaPosition = Point(Masterdata.totalWidth/2, (Masterdata.totalHeight/2))
         //Masterdata.mambaPosition = Point(mambapoint.circleX.toInt(), mambapoint.circleY.toInt())
 
@@ -91,6 +95,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
         mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
         mambapoint.reDraw()
+        resumeSpider?.invoke()
 
 //        dots = mutableListOf<CircleView>()
 //        dots.add(mambapoint)
