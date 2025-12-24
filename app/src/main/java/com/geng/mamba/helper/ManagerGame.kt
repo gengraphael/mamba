@@ -88,7 +88,7 @@ class ManagerGame(private val activity: Activity) {
         waitGamerAreaInitialized()
 
         // init both mamba and spider
-        mamba.init()
+        mamba.initMamba()
         spider.initSpider()
 
         // callbacks

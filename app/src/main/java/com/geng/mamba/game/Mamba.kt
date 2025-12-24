@@ -130,7 +130,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 //        dots[0].requestLayout()
 //    }
 
-    fun init() {
+    fun initMamba() {
         activity.runOnUiThread(Runnable {
 //            val layout = getLayout()
 //            if (layout != null) {

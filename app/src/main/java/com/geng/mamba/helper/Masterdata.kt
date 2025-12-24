@@ -84,13 +84,17 @@ object Masterdata {
     //}
     // --- time
 
-    fun reset() {
-        spiderPosition =  Point(0,0)
+    fun defaults(){
         spiderWayPoints.clear()
         spiderWayLineUnbiten = true
         spiderWayLine = null
         spiderNetsList = mutableListOf<MutableList<Point>>()
         playableArea.clear()
+        occupiedAreaPercentage = 0.0
+    }
+    fun reset() {
+        defaults()
+        spiderPosition =  Point(0,0)
         mambaPosition = Point(0, 0)
 
         gamerAreaInitialized = false
@@ -106,9 +110,6 @@ object Masterdata {
         minimalY = 0
         maximalY = 0
         middleY = 0
-        occupiedAreaPercentage = 0.0
-
-
     }
 
     private fun polygonArea(points: List<Point>): Double {
