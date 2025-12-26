@@ -80,15 +80,16 @@ class Gameplay(
 
                     val occupied: Boolean = checkOccupied()
                     if(occupied){
+                        Masterdata.defaults() // at beginning to stop occupied again
                         mamba.stopMamba()
                         spider.stopSpider()
                         Thread.sleep(100)
                         currentlevel += 1
-                        Masterdata.defaults()
                         activity.runOnUiThread(Runnable {
                             mamba.currentLevel = alllevels[currentlevel]
                             spider.currentLevel = alllevels[currentlevel]
                         })
+                        //Masterdata.defaults() // at end because mamba makes a few s
                         Masterdata.updateLevelAreaText(activity, currentlevel.toString())
                     }
                 }
@@ -98,7 +99,7 @@ class Gameplay(
 
     private fun checkOccupied(): Boolean {
         if (Masterdata.occupiedAreaPercentage>Masterdata.occupiedAreaGoal ){
-            print("occupied")
+            //print("occupied")
             return true
         }
         return false

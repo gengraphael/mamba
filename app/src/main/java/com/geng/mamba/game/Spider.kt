@@ -49,6 +49,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun initSpider() {
+        updatePoints(0)
         activity.runOnUiThread(Runnable {
             minimalXSpider = Masterdata.minimalX
             maximalXSpider = Masterdata.maximalX
@@ -133,7 +134,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     callback.movement(CallbackCaller.Spider)
                 })
 
-                //kotlinx.coroutines.Runnable {
                 Thread {
                     // save the current point for the polygone filling
                     addPoint2SpiderWay(Masterdata.spiderPosition)
@@ -142,6 +142,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     if (Masterdata.spiderWayPoints.size > 1 && isBoarder && !isBoarderPrevious) {
                         addPoint2SpiderWay(Masterdata.spiderPosition)
                         fillSpiderNet()
+                        updatePoints(1)
                         Masterdata.spiderWayLineUnbiten = true
                     }
 
@@ -156,6 +157,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    private fun updatePoints(addedPoints: Int) {
+        Masterdata.totalPoints = Masterdata.occupiedAreaPercentage.toInt()
+        Masterdata.updatePointsText(activity, Masterdata.totalPoints)
+    }
 
 
     private fun getBorderSideOfPoint(point: Point): BorderSide {

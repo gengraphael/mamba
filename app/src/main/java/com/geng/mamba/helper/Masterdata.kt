@@ -31,6 +31,7 @@ object Masterdata {
     var spiderNetsList = mutableListOf<MutableList<Point>>()
     var occupiedAreaPercentage: Double = 0.0
     var occupiedAreaGoal: Double = 0.0
+    var totalPoints: Int =0
 
     // mamba
     var mambaPosition: Point = Point(0,0)
@@ -95,6 +96,7 @@ object Masterdata {
     }
     fun reset() {
         defaults()
+        totalPoints = 0
         spiderPosition =  Point(0,0)
         mambaPosition = Point(0, 0)
 
@@ -216,6 +218,16 @@ object Masterdata {
         activity.runOnUiThread {
             val levelView = activity.findViewById<TextView>(R.id.text_level)
             levelView?.text = displayText
+        }
+    }
+
+    public fun updatePointsText(activity: Activity, points: Int) {
+        val pointsString = points.toString()
+        val pointsText = activity.getString(R.string.text_points)
+
+        activity.runOnUiThread {
+            val pointsView = activity.findViewById<TextView>(R.id.text_points)
+            pointsView?.text = pointsText + pointsString
         }
     }
 
