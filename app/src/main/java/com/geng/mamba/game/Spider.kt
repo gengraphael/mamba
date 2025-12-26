@@ -45,6 +45,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         spiderMovementDirection = Masterdata.MoveDirection.WEST
         spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
         spiderCircle.reDraw()
+        startSpider()
     }
 
     fun initSpider() {
@@ -376,7 +377,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    fun stopTheSpider() {
+    fun stopSpider() {
         isSpiderMoving = false
+    }
+
+    fun startSpider() {
+        isSpiderMoving = true
     }
 }

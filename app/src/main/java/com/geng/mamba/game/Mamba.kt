@@ -91,6 +91,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
         mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
         mambapoint.reDraw()
+        startMamba()
 
 //        dots = mutableListOf<CircleView>()
 //        dots.add(mambapoint)
@@ -321,7 +322,11 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    fun stop() {
+    fun stopMamba() {
         moving = false
+    }
+
+    fun startMamba () {
+        moving = true
     }
 }

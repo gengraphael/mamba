@@ -74,12 +74,15 @@ class Gameplay(
                     val catched: Boolean = checkCatched()
                     if (catched) {
                         gameover(activity)
-                        mamba.stop()
-                        spider.stopTheSpider()
+                        mamba.stopMamba()
+                        spider.stopSpider()
                     }
 
-                    val occupied: Boolean = checkCccupied()
+                    val occupied: Boolean = checkOccupied()
                     if(occupied){
+                        mamba.stopMamba()
+                        spider.stopSpider()
+                        Thread.sleep(100)
                         currentlevel += 1
                         Masterdata.defaults()
                         activity.runOnUiThread(Runnable {
@@ -93,7 +96,7 @@ class Gameplay(
         }
     }
 
-    private fun checkCccupied(): Boolean {
+    private fun checkOccupied(): Boolean {
         if (Masterdata.occupiedAreaPercentage>50.0){
             print("occupied")
             return true
@@ -119,7 +122,7 @@ class Gameplay(
     }
 
     fun stop() {
-        mamba.stop()
-        spider.stopTheSpider()
+        mamba.stopMamba()
+        spider.stopSpider()
     }
 }
