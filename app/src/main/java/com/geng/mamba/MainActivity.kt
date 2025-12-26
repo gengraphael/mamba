@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.geng.mamba.helper.ConfigMainHelper
 import com.geng.mamba.helper.LanguageHelper
 import com.geng.mamba.helper.Manager
+import com.geng.mamba.helper.Masterdata
 import kotlinx.coroutines.DelicateCoroutinesApi
 
 var isAdfree: Boolean = false
@@ -24,6 +25,8 @@ class MainActivity : AppCompatActivity() {
 
         // init Language
         ConfigMainHelper().readLanguage(this)?.let { LanguageHelper().changeLanguage(it) }
+        val difficulty = ConfigMainHelper().readDifficulty(this)
+        Masterdata.occupiedAreaGoal = ConfigMainHelper().occupiedAreaGoalForDifficulty(difficulty)
 
 
         manager.mainPage()

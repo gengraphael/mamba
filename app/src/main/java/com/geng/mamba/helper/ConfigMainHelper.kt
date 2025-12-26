@@ -9,12 +9,15 @@ import com.geng.mamba.SystemApplication
 const val preferenceName = "SudokuPreference"
 const val preferenceKeyHelp = "SettingsHelp"
 const val preferenceKeyLanguage = "SettingsLanguageSelected"
+const val preferenceKeyDifficulty = "SettingsDifficultySelected"
 const val preferenceKeyContinue = "ContinueValue"
 const val preferenceKeyContinueState = "ContinueState"
 
 
 
 class ConfigMainHelper{
+    private val defaultDifficulty = "medium"
+
     fun hasContext(): Boolean {
         if ((SystemApplication.instance as SystemApplication).context != null){
             return true
@@ -83,8 +86,32 @@ class ConfigMainHelper{
         return sharedPreferences.getString(preferenceKeyLanguage, getDefaultLanguage())
     }
 
+    fun writeDifficulty(activity: Activity, difficulty: String) {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val editor = sharedPreferences.edit()
+        editor.putString(preferenceKeyDifficulty, difficulty)
+        editor.apply()
+    }
+
+    fun readDifficulty(activity: Activity): String {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val storedDifficulty = sharedPreferences.getString(preferenceKeyDifficulty, null)
+        if (storedDifficulty == null) {
+            writeDifficulty(activity, defaultDifficulty)
+            return defaultDifficulty
+        }
+        return storedDifficulty
+    }
+
+    fun occupiedAreaGoalForDifficulty(difficulty: String): Double {
+        return when (difficulty.lowercase()) {
+            "easy" -> 50.0
+            "hard" -> 70.0
+            else -> 60.0
+        }
+    }
+
 
 
 }
-
 
