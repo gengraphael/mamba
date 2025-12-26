@@ -6,6 +6,8 @@ import android.view.MotionEvent
 import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
+import kotlin.math.ln
+import kotlin.math.roundToInt
 import kotlin.properties.Delegates
 
 
@@ -29,6 +31,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     var isSpiderInitialized: Boolean = false
     lateinit var callback: MovementCallback
+    private var lastOccupiedAreaPercentage: Double = 0.0
 
     var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
         resetSpider()
@@ -158,7 +161,20 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     private fun updatePoints(addedPoints: Int) {
-        Masterdata.totalPoints = Masterdata.occupiedAreaPercentage.toInt()
+        val currentOccupiedAreaPercentage = Masterdata.occupiedAreaPercentage
+        val deltaOccupiedArea = (currentOccupiedAreaPercentage - lastOccupiedAreaPercentage).coerceAtLeast(0.0)
+        val levelMultiplier = 1.0 + (ln(currentLevel.spiderspeed.toDouble() + 1.0) / 5.0)
+        val progressMultiplier = 1.0 + (currentOccupiedAreaPercentage / 100.0)
+        val stepMultiplier = 1.0 + (deltaOccupiedArea / 10.0)
+
+        val earnedPoints = if (deltaOccupiedArea > 0.0) {
+            (deltaOccupiedArea * 10.0 * levelMultiplier * progressMultiplier * stepMultiplier) + addedPoints
+        } else {
+            0.0
+        }
+
+        Masterdata.totalPoints += earnedPoints.roundToInt()
+        lastOccupiedAreaPercentage = currentOccupiedAreaPercentage
         Masterdata.updatePointsText(activity, Masterdata.totalPoints)
     }
 
