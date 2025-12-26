@@ -30,6 +30,7 @@ object Masterdata {
     var spiderWayLineUnbiten: Boolean = true
     var spiderNetsList = mutableListOf<MutableList<Point>>()
     var occupiedAreaPercentage: Double = 0.0
+    var occupiedAreaGoal: Double = 0.0
 
     // mamba
     var mambaPosition: Point = Point(0,0)

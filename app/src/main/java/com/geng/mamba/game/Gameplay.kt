@@ -97,7 +97,7 @@ class Gameplay(
     }
 
     private fun checkOccupied(): Boolean {
-        if (Masterdata.occupiedAreaPercentage>50.0){
+        if (Masterdata.occupiedAreaPercentage>Masterdata.occupiedAreaGoal){
             print("occupied")
             return true
         }
