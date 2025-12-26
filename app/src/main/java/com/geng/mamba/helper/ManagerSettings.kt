@@ -59,6 +59,37 @@ class ManagerSettings(private val activity: Activity){
         language_spinner.setSelection(position)
 
         // ------------------------------------
+        // setup difficulty spinner
+        // ------------------------------------
+        val difficultyAdapter = ArrayAdapter.createFromResource(
+            activity,
+            R.array.difficulties_array,
+            R.layout.language_spinner_item)
+        val difficultySpinner: Spinner = activity.findViewById(R.id.difficulty_spinner)
+
+        difficultyAdapter.also { adapter ->
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            difficultySpinner.adapter = adapter
+        }
+        difficultySpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
+                val selectedDifficulty = parent.getItemAtPosition(position).toString()
+                ConfigMainHelper().writeDifficulty(activity, selectedDifficulty)
+                Masterdata.occupiedAreaGoal = ConfigMainHelper().occupiedAreaGoalForDifficulty(selectedDifficulty)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {
+                println("Nichts ausgewählt")
+            }
+        }
+
+        val selectedDifficulty = ConfigMainHelper().readDifficulty(activity)
+        val difficultyPosition = difficultyAdapter.getPosition(selectedDifficulty)
+        if (difficultyPosition >= 0) {
+            difficultySpinner.setSelection(difficultyPosition)
+        }
+
+        // ------------------------------------
         // setup addfree button
         // ------------------------------------
         val addfreeButton: ToggleButton = activity.findViewById(R.id.btn_addfree)
@@ -73,4 +104,3 @@ class ManagerSettings(private val activity: Activity){
     }
 
 }
-
