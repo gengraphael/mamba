@@ -28,6 +28,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private var moving:Boolean = true
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
+    private val spiderNetViews = mutableListOf<GameNet>()
 
     var isSpiderInitialized: Boolean = false
     var isTouchInitialized: Boolean = false
@@ -43,6 +44,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetSpider(){
+        resetSpiderNets()
+        resetSpiderWayLine()
         Masterdata.spiderPosition = Point(minimalXSpider, (Masterdata.totalHeight/2))
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         Masterdata.spiderWayPoints.clear()
@@ -50,8 +53,24 @@ class Spider(val activity: Activity, currentLevel: Level) {
         spiderMovementDirection = Masterdata.MoveDirection.WEST
         spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
         spiderCircle.reDraw()
-        drawSpiderWayLine()
+        //drawSpiderWayLine()
         startSpider()
+    }
+
+    private fun resetSpiderNets() {
+        activity.runOnUiThread {
+            spiderNetViews.forEach { netView ->
+                getLayout()?.removeView(netView)
+            }
+            spiderNetViews.clear()
+        }
+    }
+
+    fun resetSpiderWayLine(){
+        activity.runOnUiThread {
+            getLayout()?.removeView(Masterdata.spiderWayLine)
+            Masterdata.spiderWayLine = null
+        }
     }
 
     fun initSpider() {
@@ -333,6 +352,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 val spiderNet = GameNet(activity, simplifyPoints(spiderNetsPolygon), R.color.gray)
                 spiderNet.elevation = Masterdata.elevation_spider_net
                 getLayout()?.addView(spiderNet, layoutParams)
+                spiderNetViews.add(spiderNet)
             }
         }
     }
@@ -341,7 +361,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
     // draws the line behind the spider
     private fun drawSpiderWayLine(){
         if(Masterdata.spiderWayLine == null){
-            removeSpiderWayLine()
+            Masterdata.spiderWayLine = GameLine(activity)
+            Masterdata.spiderWayLine!!.elevation = Masterdata.elevation_spider_line
+            getLayout()?.addView(Masterdata.spiderWayLine, layoutParams)
         }
         Masterdata.spiderWayLine!!.setPoints(Masterdata.spiderWayPoints)
         Masterdata.spiderWayLine!!.bringToFront()
@@ -353,9 +375,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     private fun removeSpiderWayLine(){
-        Masterdata.spiderWayLine = GameLine(activity)
-        Masterdata.spiderWayLine!!.elevation = Masterdata.elevation_spider_line
-        getLayout()?.addView(Masterdata.spiderWayLine, layoutParams)
     }
 
     private fun addPoint2SpiderWay(position: Point) {

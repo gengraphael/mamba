@@ -86,16 +86,14 @@ object Masterdata {
     //}
     // --- time
 
-    fun defaults(){
+    fun defaults(activity: Activity){
         spiderWayPoints.clear()
         spiderWayLineUnbiten = true
-        spiderWayLine = null
-        spiderNetsList = mutableListOf<MutableList<Point>>()
-        playableArea.clear()
+        spiderNetsList.clear()
         occupiedAreaPercentage = 0.0
     }
-    fun reset() {
-        defaults()
+    fun reset(activity: Activity) {
+        defaults(activity)
         totalPoints = 0
         spiderPosition =  Point(0,0)
         mambaPosition = Point(0, 0)
@@ -117,13 +115,11 @@ object Masterdata {
 
     private fun polygonArea(points: List<Point>): Double {
         if (points.size < 3) return 0.0
-
         var area = 0.0
         for (i in points.indices) {
             val j = (i + 1) % points.size
             area += points[i].x * points[j].y - points[j].x * points[i].y
         }
-
         return kotlin.math.abs(area) / 2.0
     }
 
@@ -202,7 +198,7 @@ object Masterdata {
         return region
     }
 
-    private fun updateOccupiedAreaText(activity: Activity) {
+    fun updateOccupiedAreaText(activity: Activity) {
         val percentageString = String.format(Locale.getDefault(), "%.1f", occupiedAreaPercentage)
         val displayText = activity.getString(R.string.text_occupied_area_percentage, percentageString)
 
@@ -212,7 +208,7 @@ object Masterdata {
         }
     }
 
-    public fun updateLevelAreaText(activity: Activity, newLevel: String) {
+    fun updateLevelAreaText(activity: Activity, newLevel: String) {
         val displayText = activity.getString(R.string.text_level)
 
         activity.runOnUiThread {
