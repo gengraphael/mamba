@@ -27,6 +27,7 @@ class Gameplay(
 ) {
     var alllevels = levels
     var currentlevel: Int = 0
+    var occupiedChecked: Boolean = false
 
     val movementCallback = object : MovementCallback {
         override fun movement(caller: CallbackCaller) {
@@ -78,20 +79,36 @@ class Gameplay(
                         spider.stopSpider()
                     }
 
-                    val occupied: Boolean = checkOccupied()
-                    if(occupied){
-                        Masterdata.defaults() // at beginning to stop occupied again
-                        mamba.stopMamba()
-                        spider.stopSpider()
-                        Thread.sleep(100)
-                        currentlevel += 1
-                        activity.runOnUiThread(Runnable {
-                            mamba.currentLevel = alllevels[currentlevel]
-                            spider.currentLevel = alllevels[currentlevel]
-                        })
-                        //Masterdata.defaults() // at end because mamba makes a few s
-                        Masterdata.updateLevelAreaText(activity, currentlevel.toString())
+                    if (!occupiedChecked){
+                        val occupied: Boolean = checkOccupied()
+                        if(occupied){
+                            occupiedChecked = true
+                            Masterdata.defaults() // at beginning to stop occupied again
+                            Thread.sleep(100)
+
+                            mamba.stopMamba()
+                            spider.stopSpider()
+                            Thread.sleep(100)
+
+                            currentlevel += 1
+                            activity.runOnUiThread(Runnable {
+                                // init happend in listener of currentLevel in mamba & spider
+                                mamba.currentLevel = alllevels[currentlevel]
+                                spider.currentLevel = alllevels[currentlevel]
+                            })
+                            Masterdata.updateLevelAreaText(activity, (currentlevel+1).toString())
+                            // TODO countdown
+
+                            //mamba.startMamba()
+                            //spider.startSpider()
+
+                            Thread.sleep(100)
+                            Thread {mamba.walk()}.start()
+                            Thread {spider.walk()}.start()
+                            occupiedChecked=false
+                        }
                     }
+
                 }
             }.start()
         }

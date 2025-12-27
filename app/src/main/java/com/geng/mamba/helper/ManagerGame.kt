@@ -98,7 +98,7 @@ class ManagerGame(private val activity: Activity) {
 
         waitBothReady()
         Thread {mamba.walk()}.start()
-        Thread {spider.startSpiderWalk()}.start()
+        Thread {spider.walk()}.start()
     }
 
     @OptIn(DelicateCoroutinesApi::class)

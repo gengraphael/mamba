@@ -213,11 +213,11 @@ object Masterdata {
     }
 
     public fun updateLevelAreaText(activity: Activity, newLevel: String) {
-        val displayText = activity.getString(R.string.text_level, newLevel)
+        val displayText = activity.getString(R.string.text_level)
 
         activity.runOnUiThread {
             val levelView = activity.findViewById<TextView>(R.id.text_level)
-            levelView?.text = displayText
+            levelView?.text = displayText + newLevel
         }
     }
 

@@ -105,7 +105,7 @@ class ConfigMainHelper{
 
     fun occupiedAreaGoalForDifficulty(difficulty: String): Double {
         return when (difficulty.lowercase()) {
-            "easy" -> 50.0
+            "easy" -> 10.0 //TODO
             "hard" -> 70.0
             else -> 60.0
         }

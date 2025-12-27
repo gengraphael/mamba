@@ -26,10 +26,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var minimalYSpider:Int = 0
     private var maximalYSpider:Int = 0
 
-    private var isSpiderMoving:Boolean = true
+    private var moving:Boolean = true
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
 
     var isSpiderInitialized: Boolean = false
+    var isTouchInitialized: Boolean = false
     lateinit var callback: MovementCallback
     private var lastOccupiedAreaPercentage: Double = 0.0
 
@@ -44,10 +45,12 @@ class Spider(val activity: Activity, currentLevel: Level) {
     fun resetSpider(){
         Masterdata.spiderPosition = Point(minimalXSpider, (Masterdata.totalHeight/2))
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
+        Masterdata.spiderWayPoints.clear()
         addPoint2SpiderWay(Masterdata.spiderPosition)
         spiderMovementDirection = Masterdata.MoveDirection.WEST
         spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
         spiderCircle.reDraw()
+        drawSpiderWayLine()
         startSpider()
     }
 
@@ -72,11 +75,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    fun startSpiderWalk() {
+    fun walk() {
         touchMovementGeastureListener()
 
         // move until wall
-        while (isSpiderMoving){
+        while (moving){
             moveSpider()
         }
     }
@@ -153,7 +156,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
             }
 
 
-            if(!isSpiderMoving){
+            if(!moving){
                 return
             }
             Thread.sleep(speed)
@@ -338,9 +341,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     // draws the line behind the spider
     private fun drawSpiderWayLine(){
         if(Masterdata.spiderWayLine == null){
-            Masterdata.spiderWayLine = GameLine(activity)
-            Masterdata.spiderWayLine!!.elevation = Masterdata.elevation_spider_line
-            getLayout()?.addView(Masterdata.spiderWayLine, layoutParams)
+            removeSpiderWayLine()
         }
         Masterdata.spiderWayLine!!.setPoints(Masterdata.spiderWayPoints)
         Masterdata.spiderWayLine!!.bringToFront()
@@ -349,6 +350,12 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
         Masterdata.drawBoarder(activity)
 
+    }
+
+    private fun removeSpiderWayLine(){
+        Masterdata.spiderWayLine = GameLine(activity)
+        Masterdata.spiderWayLine!!.elevation = Masterdata.elevation_spider_line
+        getLayout()?.addView(Masterdata.spiderWayLine, layoutParams)
     }
 
     private fun addPoint2SpiderWay(position: Point) {
@@ -361,48 +368,53 @@ class Spider(val activity: Activity, currentLevel: Level) {
     @SuppressLint("ClickableViewAccessibility")
     fun touchMovementGeastureListener() {
         // Set an OnTouchListener on the RelativeLayout
-        getLayout()?.setOnTouchListener { v, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.x
-                    downY = event.y
-                    true
-                }
-                MotionEvent.ACTION_UP -> {
-                    val upX = event.x
-                    val upY = event.y
-                    val deltaX = downX - upX
-                    val deltaY = downY - upY
-
-                    if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                        if (deltaX > 0) {
-                            // Left swipe detected
-                            spiderMovementDirection = Masterdata.MoveDirection.WEST
-                        } else {
-                            // Right swipe detected
-                            spiderMovementDirection = Masterdata.MoveDirection.EAST
-                        }
-                    } else {
-                        if (deltaY > 0) {
-                            // Up swipe detected
-                            spiderMovementDirection = Masterdata.MoveDirection.NORTH
-                        } else {
-                            // Down swipe detected
-                            spiderMovementDirection = Masterdata.MoveDirection.SOUTH
-                        }
+        if (!isTouchInitialized) {
+            getLayout()?.setOnTouchListener { v, event ->
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        downX = event.x
+                        downY = event.y
+                        true
                     }
-                    true
+
+                    MotionEvent.ACTION_UP -> {
+                        val upX = event.x
+                        val upY = event.y
+                        val deltaX = downX - upX
+                        val deltaY = downY - upY
+
+                        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                            if (deltaX > 0) {
+                                // Left swipe detected
+                                spiderMovementDirection = Masterdata.MoveDirection.WEST
+                            } else {
+                                // Right swipe detected
+                                spiderMovementDirection = Masterdata.MoveDirection.EAST
+                            }
+                        } else {
+                            if (deltaY > 0) {
+                                // Up swipe detected
+                                spiderMovementDirection = Masterdata.MoveDirection.NORTH
+                            } else {
+                                // Down swipe detected
+                                spiderMovementDirection = Masterdata.MoveDirection.SOUTH
+                            }
+                        }
+                        true
+                    }
+
+                    else -> false
                 }
-                else -> false
             }
+            isTouchInitialized=true
         }
     }
 
     fun stopSpider() {
-        isSpiderMoving = false
+        moving = false
     }
 
     fun startSpider() {
-        isSpiderMoving = true
+        moving = true
     }
 }
