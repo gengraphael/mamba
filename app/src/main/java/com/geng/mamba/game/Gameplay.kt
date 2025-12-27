@@ -83,7 +83,7 @@ class Gameplay(
                         val occupied: Boolean = checkOccupied()
                         if(occupied){
                             occupiedChecked = true
-                            Masterdata.defaults() // at beginning to stop occupied again
+                            Masterdata.defaults(activity) // at beginning to stop occupied again
                             Thread.sleep(100)
 
                             mamba.stopMamba()
@@ -97,6 +97,7 @@ class Gameplay(
                                 spider.currentLevel = alllevels[currentlevel]
                             })
                             Masterdata.updateLevelAreaText(activity, (currentlevel+1).toString())
+                            Masterdata.updateOccupiedAreaText(activity)
                             // TODO countdown
 
                             //mamba.startMamba()

@@ -76,7 +76,7 @@ class ManagerGame(private val activity: Activity) {
     fun gamePageCreated(gametype: Gametype){
         val levels = Levelconfig().getLevel(gametype)
 
-        Masterdata.reset()
+        Masterdata.reset(activity)
         mamba = Mamba(activity, levels[0])
         spider = Spider(activity, levels[0])
         gp = Gameplay(activity, mamba, spider, levels, gametype)

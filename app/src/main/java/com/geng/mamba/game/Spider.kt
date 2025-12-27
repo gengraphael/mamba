@@ -45,6 +45,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     fun resetSpider(){
         resetSpiderNets()
+        resetSpiderWayLine()
         Masterdata.spiderPosition = Point(minimalXSpider, (Masterdata.totalHeight/2))
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         Masterdata.spiderWayPoints.clear()
@@ -52,18 +53,23 @@ class Spider(val activity: Activity, currentLevel: Level) {
         spiderMovementDirection = Masterdata.MoveDirection.WEST
         spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
         spiderCircle.reDraw()
-        drawSpiderWayLine()
+        //drawSpiderWayLine()
         startSpider()
     }
 
     private fun resetSpiderNets() {
-        Masterdata.spiderNetsList.clear()
-        Masterdata.updateOccupiedAreaPercentage(activity)
         activity.runOnUiThread {
             spiderNetViews.forEach { netView ->
                 getLayout()?.removeView(netView)
             }
             spiderNetViews.clear()
+        }
+    }
+
+    fun resetSpiderWayLine(){
+        activity.runOnUiThread {
+            getLayout()?.removeView(Masterdata.spiderWayLine)
+            Masterdata.spiderWayLine = null
         }
     }
 
@@ -355,7 +361,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
     // draws the line behind the spider
     private fun drawSpiderWayLine(){
         if(Masterdata.spiderWayLine == null){
-            removeSpiderWayLine()
+            Masterdata.spiderWayLine = GameLine(activity)
+            Masterdata.spiderWayLine!!.elevation = Masterdata.elevation_spider_line
+            getLayout()?.addView(Masterdata.spiderWayLine, layoutParams)
         }
         Masterdata.spiderWayLine!!.setPoints(Masterdata.spiderWayPoints)
         Masterdata.spiderWayLine!!.bringToFront()
@@ -367,9 +375,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     private fun removeSpiderWayLine(){
-        Masterdata.spiderWayLine = GameLine(activity)
-        Masterdata.spiderWayLine!!.elevation = Masterdata.elevation_spider_line
-        getLayout()?.addView(Masterdata.spiderWayLine, layoutParams)
     }
 
     private fun addPoint2SpiderWay(position: Point) {
