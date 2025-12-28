@@ -2,6 +2,7 @@ package com.geng.mamba.game
 
 import android.app.Activity
 import com.geng.mamba.helper.Masterdata
+import kotlin.math.abs
 
 val boarderratio = 0.025
 val dotratio = 0.04
@@ -121,10 +122,7 @@ class Gameplay(
     }
 
     private fun checkOccupied(): Boolean {
-        if (Masterdata.occupiedAreaPercentage>Masterdata.occupiedAreaGoal ){
-            return true
-        }
-        return false
+        return Masterdata.occupiedAreaPercentage > Masterdata.occupiedAreaGoal
     }
 
     private fun checkCatched(): Boolean {
@@ -132,12 +130,9 @@ class Gameplay(
         val positionMamba = Masterdata.mambaPosition
         val positionSpider = Masterdata.spiderPosition
 
-        if (positionSpider.x in positionMamba.x..positionMamba.x+size && positionSpider.y in positionMamba.y..positionMamba.y+size){
-            print("catched")
-            return true
-        }
-
-        if (positionMamba.x in positionSpider.x..positionSpider.x+size && positionMamba.y in positionSpider.y..positionSpider.y+size){
+        val dx = positionSpider.x - positionMamba.x
+        val dy = positionSpider.y - positionMamba.y
+        if (abs(dx) <= size && abs(dy) <= size) {
             print("catched")
             return true
         }
