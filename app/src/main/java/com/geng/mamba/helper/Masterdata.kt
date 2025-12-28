@@ -41,6 +41,7 @@ object Masterdata {
     var gamerAreaInitialized: Boolean = false
     var totalWidth: Int = 0
     var totalHeight: Int = 0
+    var totalArea: Double = 0.0
     var edgeLeftUpper: Point = Point(0,0)
     var edgeRightUpper: Point = Point(0,0)
     var edgeLeftLower: Point = Point(0,0)
@@ -115,6 +116,7 @@ object Masterdata {
         gamerAreaInitialized = false
         totalWidth = 0
         totalHeight = 0
+        totalArea = 0.0
         edgeLeftUpper = Point(0, 0)
         edgeRightUpper = Point(0, 0)
         edgeLeftLower = Point(0, 0)
@@ -142,12 +144,15 @@ object Masterdata {
     }
 
     fun updateOccupiedAreaPercentage(activity: Activity? = null) {
-        val totalArea = playableAreaSize()
-        if (totalArea == 0.0) {
-            occupiedAreaPercentage = 0.0
-            activity?.let { updateOccupiedAreaText(it) }
-            return
+        if(totalArea==0.0){
+            totalArea = playableAreaSize()
+            if (totalArea == 0.0) {
+                occupiedAreaPercentage = 0.0
+                activity?.let { updateOccupiedAreaText(it) }
+                return
+            }
         }
+
 
         if (spiderNetsList.isEmpty()) {
             occupiedAreaPercentage = 0.0

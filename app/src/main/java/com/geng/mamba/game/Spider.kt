@@ -152,7 +152,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     // redraw spider
                     spiderCircle.reDraw()
 
-                    //addNetzLine
+                    //draw the line the spider is going
                     drawSpiderWayLine()
 
                     // callback e.g. check clash of spider and mamba
@@ -215,22 +215,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
         var spiderNetsPolygon = Masterdata.spiderWayPoints.map { it.deepCopy() }.toMutableList()
         val spiderNetsPolygonAlternative = Masterdata.spiderWayPoints.map { it.deepCopy() }.toMutableList()
 
-        //val first = spiderNetsPolygon.first()
-        //val last = spiderNetsPolygon.last()
-        //val avgX = ((first.x+last.x)/2).toInt()
-        //val avgY = ((first.y+last.y)/2).toInt()
         val firstSide = getBorderSideOfPoint(spiderNetsPolygon.first())
         val lastSide = getBorderSideOfPoint(spiderNetsPolygon.last())
-
-        // check if mamba is upper or lower
-        //var isMambaLeft = true
-        //if (Masterdata.mambaposition.x>Masterdata.middleX){
-        //    isMambaLeft = false
-        //}
-        //var isMambaTop = true
-        //if (Masterdata.mambaposition.y>Masterdata.middleY){
-        //    isMambaTop = false
-        //}
 
         if(firstSide != lastSide){
             // ---- LEFT -----
