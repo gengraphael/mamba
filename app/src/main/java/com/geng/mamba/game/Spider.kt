@@ -28,7 +28,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private var moving:Boolean = true
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
-    private val spiderNetViews = mutableListOf<GameNet>()
+    private var spiderNetsView: SpiderNetsView? = null
 
     var isSpiderInitialized: Boolean = false
     var isTouchInitialized: Boolean = false
@@ -59,10 +59,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private fun resetSpiderNets() {
         activity.runOnUiThread {
-            spiderNetViews.forEach { netView ->
+            spiderNetsView?.let { netView ->
                 getLayout()?.removeView(netView)
             }
-            spiderNetViews.clear()
+            spiderNetsView = null
         }
     }
 
@@ -345,14 +345,16 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
         Masterdata.spiderWayPoints.clear()
 
-        Masterdata.spiderNetsList.add(simplifyPoints(spiderNetsPolygon))
-        Masterdata.updateOccupiedAreaPercentage(activity)
+        Masterdata.addSpiderNetPolygon(simplifyPoints(spiderNetsPolygon), activity)
         if(Masterdata.spiderWayLineUnbiten){
             activity.runOnUiThread {
-                val spiderNet = GameNet(activity, simplifyPoints(spiderNetsPolygon), R.color.gray)
-                spiderNet.elevation = Masterdata.elevation_spider_net
-                getLayout()?.addView(spiderNet, layoutParams)
-                spiderNetViews.add(spiderNet)
+                if (spiderNetsView == null) {
+                    spiderNetsView = SpiderNetsView(activity, { Masterdata.spiderNetsList }, R.color.gray).apply {
+                        elevation = Masterdata.elevation_spider_net
+                    }
+                    getLayout()?.addView(spiderNetsView, layoutParams)
+                }
+                spiderNetsView?.invalidate()
             }
         }
     }
