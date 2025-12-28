@@ -98,26 +98,26 @@ class Gameplay(
     }
 
     private fun cutSpiderLineByMamba() {
-        try {
-            if (Masterdata.spiderWayLine != null && Masterdata.spiderWayPoints.isNotEmpty()) {
-                val mambaX = Masterdata.mambaPosition.x
-                val mambaY = Masterdata.mambaPosition.y
-                val thresholdSquared = 4
-                val hit = Masterdata.spiderWayPoints.any { point ->
-                    val dx = point.x - mambaX
-                    val dy = point.y - mambaY
-                    dx * dx + dy * dy <= thresholdSquared
+        val line = Masterdata.spiderWayLine ?: return
+        val points = Masterdata.spiderWayPoints
+        if (points.isEmpty()) return
+
+        val mambaPosition = Masterdata.mambaPosition
+        val mambaX = mambaPosition.x
+        val mambaY = mambaPosition.y
+        val thresholdSquared = 4
+        for (index in 0 until points.size) {
+            val point = points[index]
+            val dx = point.x - mambaX
+            val dy = point.y - mambaY
+            if (dx * dx + dy * dy <= thresholdSquared) {
+                points.clear()
+                Masterdata.spiderWayLineUnbiten = false
+                activity.runOnUiThread {
+                    line.setPoints(points)
                 }
-                if (hit) {
-                    Masterdata.spiderWayPoints.clear()
-                    Masterdata.spiderWayLineUnbiten = false
-                    activity.runOnUiThread {
-                        Masterdata.spiderWayLine!!.setPoints(Masterdata.spiderWayPoints)
-                    }
-                }
+                return
             }
-        } catch (e: Exception){
-            print("Exception cut the spider net")
         }
     }
 
