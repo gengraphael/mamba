@@ -62,7 +62,7 @@ class Gameplay(
                     }
 
                     if (!occupiedChecked){
-                        val occupied: Boolean = false//checkOccupied()
+                        val occupied: Boolean = checkOccupied()
                         if(occupied){
                             occupiedChecked = true
                             Masterdata.defaults(activity) // at beginning to stop occupied again

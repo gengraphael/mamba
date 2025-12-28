@@ -33,9 +33,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
     var isSpiderInitialized: Boolean = false
     var isTouchInitialized: Boolean = false
     lateinit var callback: MovementCallback
-    private var lastOccupiedAreaPercentage: Double = 0.0
 
     var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
+        Masterdata.occupiedAreaPercentageLast=0.0
         resetSpider()
     }
 
@@ -148,30 +148,49 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
                 isBoarder = spiderCircle.isAtBorder()
 
+                var redraw_done = false
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
                     // redraw spider
                     spiderCircle.reDraw()
-
-                    //draw the line the spider is going
-                    drawSpiderWayLine()
-
-                    // callback e.g. check clash of spider and mamba
-                    callback.movement(CallbackCaller.Spider)
+                    redraw_done=true
                 })
 
-                Thread {
+                var line_done = false
+                activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                    //draw the line the spider is going
+                    drawSpiderWayLine()
+                    line_done=true
+                })
+
+                var callback_done=false
+                //Thread {
+                if(true){
+                    // callback e.g. check clash of spider and mamba
+                    callback.movement(CallbackCaller.Spider)
                     // save the current point for the polygone filling
                     addPoint2SpiderWay(Masterdata.spiderPosition)
+                    callback_done=true
+                //}.start()
+                }
 
+                var fillnet_done=false
+                //Thread {
+                if(true){
                     // check if spider is again at the border and then fill the polygone
                     if (Masterdata.spiderWayPoints.size > 1 && isBoarder && !isBoarderPrevious) {
                         addPoint2SpiderWay(Masterdata.spiderPosition)
                         fillSpiderNet()
                         updatePoints(1)
                         Masterdata.spiderWayLineUnbiten = true
+                        Masterdata.drawBoarder(activity)
                     }
+                    fillnet_done=true
+                //}.start()
+                }
 
-                }.start()
+                while(!callback_done && !line_done && !redraw_done && !fillnet_done){
+                    Thread.sleep(5)
+                }
             }
 
 
@@ -184,19 +203,19 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private fun updatePoints(addedPoints: Int) {
         val currentOccupiedAreaPercentage = Masterdata.occupiedAreaPercentage
-        val deltaOccupiedArea = (currentOccupiedAreaPercentage - lastOccupiedAreaPercentage).coerceAtLeast(0.0)
+        val deltaOccupiedArea = (currentOccupiedAreaPercentage - Masterdata.occupiedAreaPercentageLast).coerceAtLeast(0.0)
         val levelMultiplier = 1.0 + (ln(currentLevel.spiderspeed.toDouble() + 1.0) / 5.0)
         val progressMultiplier = 1.0 + (currentOccupiedAreaPercentage / 100.0)
         val stepMultiplier = 1.0 + (deltaOccupiedArea / 10.0)
 
         val earnedPoints = if (deltaOccupiedArea > 0.0) {
-            (deltaOccupiedArea * 10.0 * levelMultiplier * progressMultiplier * stepMultiplier) + addedPoints
+            (deltaOccupiedArea * 10.0 * levelMultiplier * progressMultiplier * stepMultiplier)
         } else {
             0.0
         }
 
         Masterdata.totalPoints += earnedPoints.roundToInt()
-        lastOccupiedAreaPercentage = currentOccupiedAreaPercentage
+        Masterdata.occupiedAreaPercentageLast = currentOccupiedAreaPercentage
         Masterdata.updatePointsText(activity, Masterdata.totalPoints)
     }
 
@@ -357,8 +376,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
         Masterdata.spiderWayLine!!.bringToFront()
         Masterdata.spiderWayLine!!.invalidate()
         Masterdata.spiderWayLine!!.requestLayout()
-
-        Masterdata.drawBoarder(activity)
 
     }
 

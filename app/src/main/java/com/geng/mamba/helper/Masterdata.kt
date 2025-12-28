@@ -30,6 +30,7 @@ object Masterdata {
     var spiderWayLineUnbiten: Boolean = true
     var spiderNetsList = mutableListOf<MutableList<Point>>()
     var occupiedAreaPercentage: Double = 0.0
+    var occupiedAreaPercentageLast: Double = 0.0
     var occupiedAreaGoal: Double = 0.0
     var totalPoints: Int =0
 
@@ -109,6 +110,7 @@ object Masterdata {
     }
     fun reset(activity: Activity) {
         defaults(activity)
+        occupiedAreaPercentageLast = 0.0
         totalPoints = 0
         spiderPosition =  Point(0,0)
         mambaPosition = Point(0, 0)

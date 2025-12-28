@@ -31,6 +31,8 @@ class Levelconfig {
             levels.add(Level(mambaspeed = 10, mambaamount = 1, spiderspeed = 20))
             levels.add(Level(mambaspeed = 20, mambaamount = 1, spiderspeed = 25))
             levels.add(Level(mambaspeed = 30, mambaamount = 1, spiderspeed = 30))
+            levels.add(Level(mambaspeed = 40, mambaamount = 1, spiderspeed = 40))
+            levels.add(Level(mambaspeed = 50, mambaamount = 1, spiderspeed = 40))
         }
         return levels
     }
