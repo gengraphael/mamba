@@ -74,7 +74,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun initSpider() {
-        updatePoints(0)
+        updatePoints()
         activity.runOnUiThread(Runnable {
             minimalXSpider = Masterdata.minimalX
             maximalXSpider = Masterdata.maximalX
@@ -180,7 +180,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     if (Masterdata.spiderWayPoints.size > 1 && isBoarder && !isBoarderPrevious) {
                         addPoint2SpiderWay(Masterdata.spiderPosition)
                         fillSpiderNet()
-                        updatePoints(1)
+                        updatePoints()
                         Masterdata.spiderWayLineUnbiten = true
                         Masterdata.drawBoarder(activity)
                     }
@@ -201,7 +201,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
-    private fun updatePoints(addedPoints: Int) {
+    private fun updatePoints() {
         val currentOccupiedAreaPercentage = Masterdata.occupiedAreaPercentage
         val deltaOccupiedArea = (currentOccupiedAreaPercentage - Masterdata.occupiedAreaPercentageLast).coerceAtLeast(0.0)
         val levelMultiplier = 1.0 + (ln(currentLevel.spiderspeed.toDouble() + 1.0) / 5.0)
