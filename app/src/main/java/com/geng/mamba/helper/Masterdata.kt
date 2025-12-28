@@ -53,6 +53,7 @@ object Masterdata {
     var middleY: Int = 0
 
     var innerGamefield: GameNet? = null
+    private var spiderOccupiedRegion: Region? = null
     var outerGameLine: GameLine? = null
     val elevation_spider = 70f
     val elevation_mamba = 80f
@@ -91,6 +92,19 @@ object Masterdata {
         spiderWayLineUnbiten = true
         spiderNetsList.clear()
         occupiedAreaPercentage = 0.0
+        spiderOccupiedRegion = null
+    }
+
+    fun addSpiderNetPolygon(polygon: MutableList<Point>, activity: Activity? = null) {
+        spiderNetsList.add(polygon)
+        createRegionFromPolygon(polygon)?.let { region ->
+            if (spiderOccupiedRegion == null) {
+                spiderOccupiedRegion = Region(region)
+            } else {
+                spiderOccupiedRegion?.op(region, Region.Op.UNION)
+            }
+        }
+        updateOccupiedAreaPercentage(activity)
     }
     fun reset(activity: Activity) {
         defaults(activity)
@@ -135,22 +149,35 @@ object Masterdata {
             return
         }
 
-        val unionRegion = Region()
-        var hasRegion = false
+        if (spiderNetsList.isEmpty()) {
+            occupiedAreaPercentage = 0.0
+            activity?.let { updateOccupiedAreaText(it) }
+            return
+        }
 
-        spiderNetsList.forEach { polygon ->
-            val region = createRegionFromPolygon(polygon)
-            if (region != null) {
-                if (!hasRegion) {
-                    unionRegion.set(region)
-                    hasRegion = true
-                } else {
-                    unionRegion.op(region, Region.Op.UNION)
+        val unionRegion = spiderOccupiedRegion ?: run {
+            val newRegion = Region()
+            var hasRegion = false
+            spiderNetsList.forEach { polygon ->
+                val region = createRegionFromPolygon(polygon)
+                if (region != null) {
+                    if (!hasRegion) {
+                        newRegion.set(region)
+                        hasRegion = true
+                    } else {
+                        newRegion.op(region, Region.Op.UNION)
+                    }
                 }
+            }
+            if (hasRegion) {
+                spiderOccupiedRegion = Region(newRegion)
+                newRegion
+            } else {
+                null
             }
         }
 
-        if (!hasRegion) {
+        if (unionRegion == null) {
             occupiedAreaPercentage = 0.0
             activity?.let { updateOccupiedAreaText(it) }
             return
