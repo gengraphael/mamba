@@ -40,27 +40,8 @@ class Gameplay(
                 //}
 
                 // cut the spider net if the mamba catches it
-                try {
-                    if (Masterdata.spiderWayLine != null && Masterdata.spiderWayPoints.isNotEmpty()) {
-                        val mambaX = Masterdata.mambaPosition.x
-                        val mambaY = Masterdata.mambaPosition.y
-                        val thresholdSquared = 4
-                        val hit = Masterdata.spiderWayPoints.any { point ->
-                            val dx = point.x - mambaX
-                            val dy = point.y - mambaY
-                            dx * dx + dy * dy <= thresholdSquared
-                        }
-                        if (hit) {
-                            Masterdata.spiderWayPoints.clear()
-                            Masterdata.spiderWayLineUnbiten = false
-                            activity.runOnUiThread {
-                                Masterdata.spiderWayLine!!.setPoints(Masterdata.spiderWayPoints)
-                            }
-                        }
-                    }
-                } catch (e: Exception){
-                    print("Exception cut the spider net")
-                }
+                cutSpiderLineByMamba()
+
 
                 if (gametype == Gametype.CATCH) {
                     val catched: Boolean = checkCatched()
@@ -80,7 +61,7 @@ class Gameplay(
                     }
 
                     if (!occupiedChecked){
-                        val occupied: Boolean = checkOccupied()
+                        val occupied: Boolean = false//checkOccupied()
                         if(occupied){
                             occupiedChecked = true
                             Masterdata.defaults(activity) // at beginning to stop occupied again
@@ -115,9 +96,32 @@ class Gameplay(
         }
     }
 
+    private fun cutSpiderLineByMamba() {
+        try {
+            if (Masterdata.spiderWayLine != null && Masterdata.spiderWayPoints.isNotEmpty()) {
+                val mambaX = Masterdata.mambaPosition.x
+                val mambaY = Masterdata.mambaPosition.y
+                val thresholdSquared = 4
+                val hit = Masterdata.spiderWayPoints.any { point ->
+                    val dx = point.x - mambaX
+                    val dy = point.y - mambaY
+                    dx * dx + dy * dy <= thresholdSquared
+                }
+                if (hit) {
+                    Masterdata.spiderWayPoints.clear()
+                    Masterdata.spiderWayLineUnbiten = false
+                    activity.runOnUiThread {
+                        Masterdata.spiderWayLine!!.setPoints(Masterdata.spiderWayPoints)
+                    }
+                }
+            }
+        } catch (e: Exception){
+            print("Exception cut the spider net")
+        }
+    }
+
     private fun checkOccupied(): Boolean {
         if (Masterdata.occupiedAreaPercentage>Masterdata.occupiedAreaGoal ){
-            //print("occupied")
             return true
         }
         return false
