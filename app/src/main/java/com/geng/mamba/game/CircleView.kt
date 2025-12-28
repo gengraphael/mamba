@@ -70,13 +70,13 @@ class CircleView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
     }
 
     fun isAtBorder():Boolean{
-        if(limits){
-            if(floatEquals(circleX,limitxmin) || floatEquals(circleX,limitxmax) || floatEquals(circleY,limitymin) || floatEquals(circleY,limitymax)){
-                return true
-            }
+        if (!limits) {
+            return false
         }
-        return false
-
+        return floatEquals(circleX, limitxmin) ||
+            floatEquals(circleX, limitxmax) ||
+            floatEquals(circleY, limitymin) ||
+            floatEquals(circleY, limitymax)
     }
 
 
