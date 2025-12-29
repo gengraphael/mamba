@@ -128,6 +128,9 @@ class Gameplay(
     }
 
     private fun recordHighscore() {
+        if (Masterdata.totalPoints <= 0) {
+            return
+        }
         val timestamp = System.currentTimeMillis()
         ConfigMainHelper().addHighscore(activity, Masterdata.totalPoints, timestamp)
     }

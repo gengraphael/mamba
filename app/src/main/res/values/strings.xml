@@ -3,7 +3,7 @@
     <string name="btn_main_page_newgame">NEW GAME</string>
     <string name="btn_main_page_continue">CONTINUE</string>
     <string name="btn_main_page_settings" translatable="false">SETTINGS</string>
-    <string name="btn_main_page_noadds">highscore</string>
+    <string name="btn_main_page_highscore">highscore</string>
     <string name="btn_main_page_howto">HOW-TO</string>
 
     <string name="btn_newgame_page_l1">SUPER EASY</string>
