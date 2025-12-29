@@ -30,6 +30,7 @@ class Gameplay(
     var alllevels = levels
     var currentlevel: Int = 0
     var occupiedChecked: Boolean = false
+    private var highscoreRecorded: Boolean = false
 
     val movementCallback = object : MovementCallback {
         override fun movement(caller: CallbackCaller) {
@@ -128,9 +129,13 @@ class Gameplay(
     }
 
     private fun recordHighscore() {
+        if (highscoreRecorded) {
+            return
+        }
         if (Masterdata.totalPoints <= 0) {
             return
         }
+        highscoreRecorded = true
         val timestamp = System.currentTimeMillis()
         ConfigMainHelper().addHighscore(activity, Masterdata.totalPoints, timestamp)
     }
