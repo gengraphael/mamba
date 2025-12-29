@@ -1,6 +1,7 @@
 package com.geng.mamba.game
 
 import android.app.Activity
+import com.geng.mamba.helper.ConfigMainHelper
 import com.geng.mamba.helper.Masterdata
 import kotlin.math.abs
 
@@ -29,6 +30,7 @@ class Gameplay(
     var alllevels = levels
     var currentlevel: Int = 0
     var occupiedChecked: Boolean = false
+    private var highscoreRecorded: Boolean = false
 
     val movementCallback = object : MovementCallback {
         override fun movement(caller: CallbackCaller) {
@@ -56,6 +58,7 @@ class Gameplay(
                 if (gametype == Gametype.TRAP) {
                     val catched: Boolean = checkCatched()
                     if (catched) {
+                        recordHighscore()
                         gameover(activity)
                         mamba.stopMamba()
                         spider.stopSpider()
@@ -123,6 +126,18 @@ class Gameplay(
 
     private fun checkOccupied(): Boolean {
         return Masterdata.occupiedAreaPercentage > Masterdata.occupiedAreaGoal
+    }
+
+    private fun recordHighscore() {
+        if (highscoreRecorded) {
+            return
+        }
+        if (Masterdata.totalPoints <= 0) {
+            return
+        }
+        highscoreRecorded = true
+        val timestamp = System.currentTimeMillis()
+        ConfigMainHelper().addHighscore(activity, Masterdata.totalPoints, timestamp)
     }
 
     private fun checkCatched(): Boolean {

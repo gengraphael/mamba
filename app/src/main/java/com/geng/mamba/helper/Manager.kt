@@ -60,6 +60,11 @@ class Manager(private val activity: Activity) {
         isActiveAdd = false
     }
 
+    fun highscorePage() {
+        ManagerHighscore(activity).highscorePage(this)
+        isActiveAdd = false
+    }
+
     private fun loadAd() {
         val adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)

@@ -3,7 +3,7 @@
     <string name="btn_main_page_newgame">NEW GAME</string>
     <string name="btn_main_page_continue">CONTINUE</string>
     <string name="btn_main_page_settings" translatable="false">SETTINGS</string>
-    <string name="btn_main_page_noadds">AD-FREE</string>
+    <string name="btn_main_page_highscore">highscore</string>
     <string name="btn_main_page_howto">HOW-TO</string>
 
     <string name="btn_newgame_page_l1">SUPER EASY</string>
@@ -35,6 +35,10 @@
     <string name="text_level_initial">Level: 1</string>
     <string name="text_level">Level: </string>
     <string name="text_points">Points: </string>
+
+    <string name="text_highscore_title">HIGHSCORE</string>
+    <string name="text_highscore_empty">No scores yet.</string>
+    <string name="text_highscore_datetime">Date/Time</string>
 
     <string name="adfree_1">Pay 0.20€ for AD-FREE</string>
     <string name="adfree_2">Pay 0.50€ for AD-FREE</string>

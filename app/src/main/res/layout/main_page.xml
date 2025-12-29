@@ -75,7 +75,7 @@
                 android:id="@+id/btn_noadds"
                 style="@style/MainButton"
                 android:background="@color/game_brown_dark"
-                android:text="@string/btn_main_page_noadds"
+                android:text="@string/btn_main_page_highscore"
                 android:textColor="#000000" />
 
             <Space

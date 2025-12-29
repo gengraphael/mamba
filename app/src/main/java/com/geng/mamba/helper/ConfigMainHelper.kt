@@ -12,6 +12,9 @@ const val preferenceKeyLanguage = "SettingsLanguageSelected"
 const val preferenceKeyDifficulty = "SettingsDifficultySelected"
 const val preferenceKeyContinue = "ContinueValue"
 const val preferenceKeyContinueState = "ContinueState"
+const val preferenceKeyHighscores = "Highscores"
+
+data class HighscoreEntry(val points: Int, val timestamp: Long)
 
 
 
@@ -48,6 +51,40 @@ class ConfigMainHelper{
     fun readContinueValues(activity: Activity): String? {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         return sharedPreferences.getString(preferenceKeyContinue, "")
+    }
+
+    fun writeHighscores(activity: Activity, highscores: List<HighscoreEntry>) {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val editor = sharedPreferences.edit()
+        val encoded = highscores.joinToString(";") { "${it.points}|${it.timestamp}" }
+        editor.putString(preferenceKeyHighscores, encoded)
+        editor.apply()
+    }
+
+    fun readHighscores(activity: Activity): List<HighscoreEntry> {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val raw = sharedPreferences.getString(preferenceKeyHighscores, "") ?: ""
+        if (raw.isBlank()) {
+            return emptyList()
+        }
+        return raw.split(";")
+            .mapNotNull { entry ->
+                val parts = entry.split("|")
+                if (parts.size != 2) {
+                    null
+                } else {
+                    val points = parts[0].toIntOrNull()
+                    val timestamp = parts[1].toLongOrNull()
+                    if (points == null || timestamp == null) null else HighscoreEntry(points, timestamp)
+                }
+            }
+    }
+
+    fun addHighscore(activity: Activity, points: Int, timestamp: Long) {
+        val highscores = readHighscores(activity).toMutableList()
+        highscores.add(HighscoreEntry(points, timestamp))
+        val trimmed = highscores.sortedBy { it.timestamp }.takeLast(100)
+        writeHighscores(activity, trimmed)
     }
 
     @SuppressLint("CommitPrefEdits")
@@ -114,4 +151,3 @@ class ConfigMainHelper{
 
 
 }
-
