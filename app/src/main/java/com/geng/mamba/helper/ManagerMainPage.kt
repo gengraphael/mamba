@@ -22,10 +22,10 @@ class ManagerMainPage(private val activity: Activity){
             manager.settingsPage()
         }
 
-        // listener noadds button
-        val btnNoadds: Button = activity.findViewById(R.id.btn_noadds)
-        btnNoadds.setOnClickListener {
-            manager.settingsPage()
+        // listener highscore button
+        val btnHighscore: Button = activity.findViewById(R.id.btn_noadds)
+        btnHighscore.setOnClickListener {
+            manager.highscorePage()
         }
 
         // listener newgame button
@@ -61,7 +61,7 @@ class ManagerMainPage(private val activity: Activity){
         btnNewGame.textSize = textsize_mainpage
         btnContinueGame.textSize = textsize_mainpage
         btnSettings.textSize = textsize_mainpage
-        btnNoadds.textSize = textsize_mainpage
+        btnHighscore.textSize = textsize_mainpage
         btnHowto.textSize = textsize_mainpage
 
     }
