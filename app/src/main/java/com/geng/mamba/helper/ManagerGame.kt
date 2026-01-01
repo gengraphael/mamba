@@ -96,10 +96,16 @@ class ManagerGame(private val activity: Activity) {
         mamba.callback = gp.movementCallback
         spider.callback = gp.movementCallback
 
-        wordart(activity, "START", 2000, 1000)
+        wordart(activity, arrayOf("START", "IN", "3", "2", "1"), 700, 300, R.color.game_white)
         waitBothReady()
-        Thread {mamba.walk()}.start()
-        Thread {spider.walk()}.start()
+        Thread {
+            Thread.sleep(5500)
+            mamba.walk()
+        }.start()
+        Thread {
+            Thread.sleep(5500)
+            spider.walk()
+        }.start()
     }
 
     @OptIn(DelicateCoroutinesApi::class)
