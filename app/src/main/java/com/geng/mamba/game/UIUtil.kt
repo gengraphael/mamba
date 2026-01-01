@@ -28,49 +28,58 @@ fun wordart(
     millsVisible: Long,
     textColorRes: Int,
 ){
+    val waitBuffer:Long=50
     val showWordart = {
         val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
         val metrics = DisplayMetrics()
         activity.windowManager.defaultDisplay.getMetrics(metrics)
 
         for(text in texts){
-            val textView = TextView(activity).apply {
-                this.text = text
-                gravity = Gravity.CENTER
-                setTextColor(ContextCompat.getColor(activity, textColorRes))
-                textSize = 32f
-            }
-
-            val width = (metrics.widthPixels * 0.5f).toInt()
-            val height = (metrics.heightPixels * 0.5f).toInt()
-            val params = FrameLayout.LayoutParams(width, height).apply {
-                gravity = Gravity.CENTER
-            }
-            rootView.addView(textView, params)
-
-            textView.scaleX = 1f
-            textView.scaleY = 1f
-            textView.animate()
-                .scaleX(1.5f)
-                .scaleY(1.5f)
-                .setInterpolator(DecelerateInterpolator())
-                .setDuration(millsIncrease)
-                .withEndAction {
-                    Handler(Looper.getMainLooper()).postDelayed({
-                        textView.animate()
-                            .alpha(0f)
-                            .setDuration(200L)
-                            .withEndAction {
-                                rootView.removeView(textView)
-                            }
-                    }, millsVisible)
+            var finished = false
+            activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                val textView = TextView(activity).apply {
+                    this.text = text
+                    gravity = Gravity.CENTER
+                    setTextColor(ContextCompat.getColor(activity, textColorRes))
+                    textSize = 40f
                 }
+
+                val width = (metrics.widthPixels * 0.7f).toInt()
+                val height = (metrics.heightPixels * 0.7f).toInt()
+                val params = FrameLayout.LayoutParams(width, height).apply {
+                    gravity = Gravity.CENTER
+                }
+                rootView.addView(textView, params)
+
+                textView.scaleX = 1f
+                textView.scaleY = 1f
+                textView.animate()
+                    .scaleX(1.5f)
+                    .scaleY(1.5f)
+                    .setInterpolator(DecelerateInterpolator())
+                    .setDuration(millsIncrease)
+                    .withEndAction {
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            textView.animate()
+                                .alpha(0f)
+                                .setDuration(200L)
+                                .withEndAction {
+                                    rootView.removeView(textView)
+                                    finished=true
+                                }
+                        }, millsVisible)
+                    }
+            })
+            while(!finished){
+                Thread.sleep(25)
+            }
+            //Thread.sleep(waitBuffer)
+            //Thread.sleep(millsIncrease+millsVisible+waitBuffer)
         }
     }
 
-    activity.runOnUiThread(kotlinx.coroutines.Runnable {
-        showWordart()
-    })
+
+    Thread {showWordart()}.start()
 }
 
 fun gameover(activity: Activity) {
