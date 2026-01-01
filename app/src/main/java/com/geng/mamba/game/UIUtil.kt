@@ -65,7 +65,6 @@ fun wordart(
                             }
                     }, millsVisible)
                 }
-            Thread.sleep(millsIncrease+millsVisible)
         }
     }
 
