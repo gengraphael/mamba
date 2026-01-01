@@ -16,6 +16,10 @@ import com.geng.mamba.R
 
 var gameoverShown = false
 
+fun wordart(activity: Activity, text:String, millsIncrease: Int, millsVisible:Int){
+    println("done")
+}
+
 fun gameover(activity: Activity) {
     if (gameoverShown){
         return

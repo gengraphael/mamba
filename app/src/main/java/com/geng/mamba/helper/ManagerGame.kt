@@ -8,6 +8,7 @@ import com.geng.mamba.game.Gametype
 import com.geng.mamba.game.Levelconfig
 import com.geng.mamba.game.Mamba
 import com.geng.mamba.game.Spider
+import com.geng.mamba.game.wordart
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
@@ -95,7 +96,7 @@ class ManagerGame(private val activity: Activity) {
         mamba.callback = gp.movementCallback
         spider.callback = gp.movementCallback
 
-
+        wordart(activity, "START", 2000, 1000)
         waitBothReady()
         Thread {mamba.walk()}.start()
         Thread {spider.walk()}.start()
