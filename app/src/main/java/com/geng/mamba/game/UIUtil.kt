@@ -23,9 +23,9 @@ var gameoverShown = false
 
 fun wordart(
     activity: Activity,
-    text: String,
-    millsIncrease: Int,
-    millsVisible: Int,
+    texts: Array<String>,
+    millsIncrease: Long,
+    millsVisible: Long,
     textColorRes: Int,
 ){
     val showWordart = {
@@ -33,50 +33,45 @@ fun wordart(
         val metrics = DisplayMetrics()
         activity.windowManager.defaultDisplay.getMetrics(metrics)
 
-        val textView = TextView(activity).apply {
-            this.text = text
-            gravity = Gravity.CENTER
-            setTextColor(ContextCompat.getColor(activity, textColorRes))
-            textSize = 32f
-        }
-
-        val width = (metrics.widthPixels * 0.5f).toInt()
-        val height = (metrics.heightPixels * 0.5f).toInt()
-        val params = FrameLayout.LayoutParams(width, height).apply {
-            gravity = Gravity.CENTER
-        }
-        rootView.addView(textView, params)
-
-        textView.scaleX = 1f
-        textView.scaleY = 1f
-        textView.animate()
-            .scaleX(1.5f)
-            .scaleY(1.5f)
-            .setInterpolator(DecelerateInterpolator())
-            .setDuration(millsIncrease.toLong())
-            .withEndAction {
-                Handler(Looper.getMainLooper()).postDelayed({
-                    textView.animate()
-                        .alpha(0f)
-                        .setDuration(200L)
-                        .withEndAction {
-                            rootView.removeView(textView)
-                        }
-                }, millsVisible.toLong())
+        for(text in texts){
+            val textView = TextView(activity).apply {
+                this.text = text
+                gravity = Gravity.CENTER
+                setTextColor(ContextCompat.getColor(activity, textColorRes))
+                textSize = 32f
             }
+
+            val width = (metrics.widthPixels * 0.5f).toInt()
+            val height = (metrics.heightPixels * 0.5f).toInt()
+            val params = FrameLayout.LayoutParams(width, height).apply {
+                gravity = Gravity.CENTER
+            }
+            rootView.addView(textView, params)
+
+            textView.scaleX = 1f
+            textView.scaleY = 1f
+            textView.animate()
+                .scaleX(1.5f)
+                .scaleY(1.5f)
+                .setInterpolator(DecelerateInterpolator())
+                .setDuration(millsIncrease)
+                .withEndAction {
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        textView.animate()
+                            .alpha(0f)
+                            .setDuration(200L)
+                            .withEndAction {
+                                rootView.removeView(textView)
+                            }
+                    }, millsVisible)
+                }
+            Thread.sleep(millsIncrease+millsVisible)
+        }
     }
 
-    if (Looper.myLooper() == Looper.getMainLooper()) {
+    activity.runOnUiThread(kotlinx.coroutines.Runnable {
         showWordart()
-        return
-    }
-
-    Handler(Looper.getMainLooper()).runWithScissors(
-        {
-            showWordart()
-        },
-        0
-    )
+    })
 }
 
 fun gameover(activity: Activity) {

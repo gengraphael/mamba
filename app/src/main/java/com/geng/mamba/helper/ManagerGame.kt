@@ -96,7 +96,7 @@ class ManagerGame(private val activity: Activity) {
         mamba.callback = gp.movementCallback
         spider.callback = gp.movementCallback
 
-        wordart(activity, "START", 2000, 1000, R.color.game_white)
+        wordart(activity, arrayOf("START", "IN", "3", "2", "1"), 1000, 500, R.color.game_white)
         waitBothReady()
         Thread {mamba.walk()}.start()
         Thread {spider.walk()}.start()
