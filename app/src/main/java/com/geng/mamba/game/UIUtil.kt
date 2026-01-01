@@ -17,6 +17,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.animation.DecelerateInterpolator
+import java.util.concurrent.CountDownLatch
 import com.geng.mamba.R
 
 var gameoverShown = false
@@ -28,7 +29,7 @@ fun wordart(
     millsVisible: Int,
     textColorRes: Int,
 ){
-    activity.runOnUiThread {
+    val showWordart = {
         val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
         val metrics = DisplayMetrics()
         activity.windowManager.defaultDisplay.getMetrics(metrics)
@@ -65,6 +66,18 @@ fun wordart(
                 }, millsVisible.toLong())
             }
     }
+
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+        showWordart()
+        return
+    }
+
+    val latch = CountDownLatch(1)
+    activity.runOnUiThread {
+        showWordart()
+        latch.countDown()
+    }
+    latch.await()
 }
 
 fun gameover(activity: Activity) {
