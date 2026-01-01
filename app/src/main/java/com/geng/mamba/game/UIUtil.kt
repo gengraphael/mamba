@@ -7,17 +7,76 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.view.Gravity
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.app.AlertDialog
 import androidx.core.content.ContextCompat
 import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
+import android.util.DisplayMetrics
+import android.view.animation.DecelerateInterpolator
 import com.geng.mamba.R
 
 var gameoverShown = false
 
-fun wordart(activity: Activity, text:String, millsIncrease: Int, millsVisible:Int){
-    println("done")
+fun wordart(
+    activity: Activity,
+    text: String,
+    millsIncrease: Int,
+    millsVisible: Int,
+    textColorRes: Int,
+){
+    val showWordart = {
+        val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
+        val metrics = DisplayMetrics()
+        activity.windowManager.defaultDisplay.getMetrics(metrics)
+
+        val textView = TextView(activity).apply {
+            this.text = text
+            gravity = Gravity.CENTER
+            setTextColor(ContextCompat.getColor(activity, textColorRes))
+            textSize = 32f
+        }
+
+        val width = (metrics.widthPixels * 0.5f).toInt()
+        val height = (metrics.heightPixels * 0.5f).toInt()
+        val params = FrameLayout.LayoutParams(width, height).apply {
+            gravity = Gravity.CENTER
+        }
+        rootView.addView(textView, params)
+
+        textView.scaleX = 1f
+        textView.scaleY = 1f
+        textView.animate()
+            .scaleX(1.5f)
+            .scaleY(1.5f)
+            .setInterpolator(DecelerateInterpolator())
+            .setDuration(millsIncrease.toLong())
+            .withEndAction {
+                Handler(Looper.getMainLooper()).postDelayed({
+                    textView.animate()
+                        .alpha(0f)
+                        .setDuration(200L)
+                        .withEndAction {
+                            rootView.removeView(textView)
+                        }
+                }, millsVisible.toLong())
+            }
+    }
+
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+        showWordart()
+        return
+    }
+
+    Handler(Looper.getMainLooper()).runWithScissors(
+        {
+            showWordart()
+        },
+        0
+    )
 }
 
 fun gameover(activity: Activity) {
