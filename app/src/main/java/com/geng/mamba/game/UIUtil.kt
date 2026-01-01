@@ -25,11 +25,13 @@ var gameoverShown = false
 fun wordart(
     activity: Activity,
     text: String,
-    millsIncrease: Int,
-    millsVisible: Int,
+    millsIncrease: Long,
+    millsVisible: Long,
     textColorRes: Int,
 ){
-    val showWordart = {
+    val waitBuffer:Long=50
+
+    activity.runOnUiThread{
         val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
         val metrics = DisplayMetrics()
         activity.windowManager.defaultDisplay.getMetrics(metrics)
@@ -54,7 +56,7 @@ fun wordart(
             .scaleX(1.5f)
             .scaleY(1.5f)
             .setInterpolator(DecelerateInterpolator())
-            .setDuration(millsIncrease.toLong())
+            .setDuration(millsIncrease)
             .withEndAction {
                 Handler(Looper.getMainLooper()).postDelayed({
                     textView.animate()
@@ -63,21 +65,11 @@ fun wordart(
                         .withEndAction {
                             rootView.removeView(textView)
                         }
-                }, millsVisible.toLong())
+                }, millsVisible)
             }
     }
+    Thread.sleep(millsIncrease+millsVisible+waitBuffer)
 
-    if (Looper.myLooper() == Looper.getMainLooper()) {
-        showWordart()
-        return
-    }
-
-    val latch = CountDownLatch(1)
-    activity.runOnUiThread {
-        showWordart()
-        latch.countDown()
-    }
-    latch.await()
 }
 
 fun gameover(activity: Activity) {
