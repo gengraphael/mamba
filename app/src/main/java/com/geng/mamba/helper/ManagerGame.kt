@@ -99,11 +99,11 @@ class ManagerGame(private val activity: Activity) {
         wordart(activity, arrayOf("START", "IN", "3", "2", "1"), 700, 300, R.color.game_white)
         waitBothReady()
         Thread {
-            Thread.sleep(5000)
+            Thread.sleep(5500)
             mamba.walk()
         }.start()
         Thread {
-            Thread.sleep(5000)
+            Thread.sleep(5500)
             spider.walk()
         }.start()
     }
