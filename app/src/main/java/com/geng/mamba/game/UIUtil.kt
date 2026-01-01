@@ -21,7 +21,13 @@ import com.geng.mamba.R
 
 var gameoverShown = false
 
-fun wordart(activity: Activity, text:String, millsIncrease: Int, millsVisible:Int){
+fun wordart(
+    activity: Activity,
+    text: String,
+    millsIncrease: Int,
+    millsVisible: Int,
+    textColorRes: Int,
+){
     activity.runOnUiThread {
         val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
         val metrics = DisplayMetrics()
@@ -30,7 +36,7 @@ fun wordart(activity: Activity, text:String, millsIncrease: Int, millsVisible:In
         val textView = TextView(activity).apply {
             this.text = text
             gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
+            setTextColor(ContextCompat.getColor(activity, textColorRes))
             textSize = 32f
         }
 
