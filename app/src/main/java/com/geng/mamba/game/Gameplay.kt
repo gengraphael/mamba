@@ -1,6 +1,7 @@
 package com.geng.mamba.game
 
 import android.app.Activity
+import com.geng.mamba.R
 import com.geng.mamba.helper.ConfigMainHelper
 import com.geng.mamba.helper.Masterdata
 import kotlin.math.abs
@@ -76,12 +77,13 @@ class Gameplay(
                             Thread.sleep(100)
 
                             currentlevel += 1
+                            val currentlevelText = (currentlevel+1).toString()
                             activity.runOnUiThread(Runnable {
                                 // init happend in listener of currentLevel in mamba & spider
                                 mamba.currentLevel = alllevels[currentlevel]
                                 spider.currentLevel = alllevels[currentlevel]
                             })
-                            Masterdata.updateLevelAreaText(activity, (currentlevel+1).toString())
+                            Masterdata.updateLevelAreaText(activity, currentlevelText)
                             Masterdata.updateOccupiedAreaText(activity)
                             // TODO countdown
 
@@ -89,8 +91,17 @@ class Gameplay(
                             //spider.startSpider()
 
                             Thread.sleep(100)
-                            Thread {mamba.walk()}.start()
-                            Thread {spider.walk()}.start()
+
+                            wordart(activity, arrayOf("LEVEL "+currentlevelText, "IN", "3", "2", "1"), 700, 300, R.color.game_white)
+
+                            Thread {
+                                Thread.sleep(5500)
+                                mamba.walk()
+                            }.start()
+                            Thread {
+                                Thread.sleep(5500)
+                                spider.walk()
+                            }.start()
                             occupiedChecked=false
                         }
                     }
