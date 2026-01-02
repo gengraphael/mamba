@@ -31,8 +31,8 @@ class Gameplay(
     var alllevels = levels
     var currentlevel: Int = 0
     var occupiedChecked: Boolean = false
-    private var highscoreRecorded: Boolean = false
-    private var amountGamesRecorded: Boolean = false
+    private var isHighscoreRecorded: Boolean = false
+    private var isAmountGamesPlayedRecorded: Boolean = false
 
     val movementCallback = object : MovementCallback {
         override fun movement(caller: CallbackCaller) {
@@ -61,7 +61,7 @@ class Gameplay(
                     val catched: Boolean = checkCatched()
                     if (catched) {
                         recordHighscore()
-                        recordAmountsGames()
+                        recordAmountGamesPlayed()
                         gameover(activity)
                         mamba.stopMamba()
                         spider.stopSpider()
@@ -142,22 +142,22 @@ class Gameplay(
     }
 
     private fun recordHighscore() {
-        if (highscoreRecorded) {
+        if (isHighscoreRecorded) {
             return
         }
         if (Masterdata.totalPoints <= 0) {
             return
         }
-        highscoreRecorded = true
+        isHighscoreRecorded = true
         val timestamp = System.currentTimeMillis()
         ConfigMainHelper().addHighscore(activity, Masterdata.totalPoints, timestamp)
     }
 
-    private fun recordAmountsGames() {
-        if (amountGamesRecorded) {
+    private fun recordAmountGamesPlayed() {
+        if (isAmountGamesPlayedRecorded) {
             return
         }
-        amountGamesRecorded = true
+        isAmountGamesPlayedRecorded = true
         ConfigMainHelper().incrementGamesPlayed(activity)
     }
 

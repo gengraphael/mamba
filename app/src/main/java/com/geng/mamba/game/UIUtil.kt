@@ -19,6 +19,7 @@ import android.util.DisplayMetrics
 import android.view.animation.DecelerateInterpolator
 import com.geng.mamba.R
 import com.geng.mamba.helper.ConfigMainHelper
+import com.geng.mamba.helper.Masterdata
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -127,12 +128,18 @@ fun gameover(activity: Activity) {
                 gameoverShown = false
                 dialog?.dismiss()
                 val stats = ConfigMainHelper().readGameStats(activity)
-                val shouldShowAd = stats.gamesPlayed > 0 && stats.gamesPlayed % 2 == 0
+
+                var shouldShowAd = false
+                if(stats.gamesPlayed > 0){
+                    if(stats.gamesPlayed > 45){
+                        shouldShowAd = stats.gamesPlayed % 7 == 0
+                    }
+                }
+                //val shouldShowAd = stats.gamesPlayed > 0 && stats.gamesPlayed % 2 == 0
                 if (shouldShowAd) {
-                    println("fullscreenadd")
+                    Masterdata.isFullScreenAfterGameover=true
                     backButton.performClick()
                 } else {
-                    println("no fullscreenadd")
                     backButton.performClick()
                 }
             }

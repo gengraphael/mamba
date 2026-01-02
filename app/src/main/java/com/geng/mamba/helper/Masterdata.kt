@@ -18,6 +18,9 @@ import java.util.Locale
 
 
 object Masterdata {
+    // ads
+    var isFullScreenAfterGameover = false
+
     // statics
     enum class MoveDirection {
         NORTH, SOUTH, EAST, WEST
