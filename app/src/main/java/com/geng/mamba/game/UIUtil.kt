@@ -18,6 +18,11 @@ import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.animation.DecelerateInterpolator
 import com.geng.mamba.R
+import com.geng.mamba.helper.ConfigMainHelper
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.MobileAds
 
 var gameoverShown = false
 
@@ -120,8 +125,16 @@ fun gameover(activity: Activity) {
             okButton.setOnClickListener {
                 val backButton: ImageButton = activity.findViewById(R.id.btn_back)
                 gameoverShown = false
-                backButton.performClick()
                 dialog?.dismiss()
+                val stats = ConfigMainHelper().readGameStats(activity)
+                val shouldShowAd = stats.gamesPlayed > 0 && stats.gamesPlayed % 2 == 0
+                if (shouldShowAd) {
+                    println("fullscreenadd")
+                    backButton.performClick()
+                } else {
+                    println("no fullscreenadd")
+                    backButton.performClick()
+                }
             }
             val okButtonLayout = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -138,3 +151,4 @@ fun gameover(activity: Activity) {
         })
     }
 }
+
