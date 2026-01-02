@@ -18,6 +18,11 @@ import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.animation.DecelerateInterpolator
 import com.geng.mamba.R
+import com.geng.mamba.helper.ConfigMainHelper
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.MobileAds
 
 var gameoverShown = false
 
@@ -120,8 +125,16 @@ fun gameover(activity: Activity) {
             okButton.setOnClickListener {
                 val backButton: ImageButton = activity.findViewById(R.id.btn_back)
                 gameoverShown = false
-                backButton.performClick()
                 dialog?.dismiss()
+                val stats = ConfigMainHelper().readGameStats(activity)
+                val shouldShowAd = stats.gamesPlayed > 0 && stats.gamesPlayed % 5 == 0
+                if (shouldShowAd) {
+                    showGameoverInterstitialAd(activity) {
+                        backButton.performClick()
+                    }
+                } else {
+                    backButton.performClick()
+                }
             }
             val okButtonLayout = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -137,4 +150,54 @@ fun gameover(activity: Activity) {
             dialog.show()
         })
     }
+}
+
+private fun showGameoverInterstitialAd(activity: Activity, onDismiss: () -> Unit) {
+    MobileAds.initialize(activity)
+    val adDialog = AlertDialog.Builder(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        .setCancelable(true)
+        .create()
+
+    val container = FrameLayout(activity).apply {
+        layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+    }
+
+    val adView = AdView(activity).apply {
+        adUnitId = "ca-app-pub-5813141346456864/7095805662"
+        setAdSize(AdSize.FLUID)
+        layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+    }
+
+    val closeButton = Button(activity).apply {
+        text = activity.getString(R.string.text_btn_finish)
+        layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.END
+            topMargin = 24
+            rightMargin = 24
+        }
+        setOnClickListener {
+            adDialog.dismiss()
+        }
+    }
+
+    container.addView(adView)
+    container.addView(closeButton)
+    adDialog.setView(container)
+    adDialog.setOnDismissListener {
+        adView.destroy()
+        onDismiss()
+    }
+    adDialog.show()
+
+    val adRequest = AdRequest.Builder().build()
+    adView.loadAd(adRequest)
 }
