@@ -127,12 +127,12 @@ fun gameover(activity: Activity) {
                 gameoverShown = false
                 dialog?.dismiss()
                 val stats = ConfigMainHelper().readGameStats(activity)
-                val shouldShowAd = stats.gamesPlayed > 0 && stats.gamesPlayed % 5 == 0
+                val shouldShowAd = stats.gamesPlayed > 0 && stats.gamesPlayed % 2 == 0
                 if (shouldShowAd) {
-                    showGameoverInterstitialAd(activity) {
-                        backButton.performClick()
-                    }
+                    println("fullscreenadd")
+                    backButton.performClick()
                 } else {
+                    println("no fullscreenadd")
                     backButton.performClick()
                 }
             }
@@ -152,52 +152,3 @@ fun gameover(activity: Activity) {
     }
 }
 
-private fun showGameoverInterstitialAd(activity: Activity, onDismiss: () -> Unit) {
-    MobileAds.initialize(activity)
-    val adDialog = AlertDialog.Builder(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        .setCancelable(true)
-        .create()
-
-    val container = FrameLayout(activity).apply {
-        layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-    }
-
-    val adView = AdView(activity).apply {
-        adUnitId = "ca-app-pub-5813141346456864/7095805662"
-        setAdSize(AdSize.FLUID)
-        layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-    }
-
-    val closeButton = Button(activity).apply {
-        text = activity.getString(R.string.text_btn_finish)
-        layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = Gravity.TOP or Gravity.END
-            topMargin = 24
-            rightMargin = 24
-        }
-        setOnClickListener {
-            adDialog.dismiss()
-        }
-    }
-
-    container.addView(adView)
-    container.addView(closeButton)
-    adDialog.setView(container)
-    adDialog.setOnDismissListener {
-        adView.destroy()
-        onDismiss()
-    }
-    adDialog.show()
-
-    val adRequest = AdRequest.Builder().build()
-    adView.loadAd(adRequest)
-}
