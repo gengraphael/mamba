@@ -60,6 +60,7 @@ class Gameplay(
                     val catched: Boolean = checkCatched()
                     if (catched) {
                         recordHighscore()
+                        ConfigMainHelper().incrementGamesPlayed(activity)
                         gameover(activity)
                         mamba.stopMamba()
                         spider.stopSpider()

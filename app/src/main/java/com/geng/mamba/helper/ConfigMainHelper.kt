@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import com.geng.mamba.SystemApplication
+import org.json.JSONObject
 
 
 const val preferenceName = "SudokuPreference"
@@ -13,8 +14,10 @@ const val preferenceKeyDifficulty = "SettingsDifficultySelected"
 const val preferenceKeyContinue = "ContinueValue"
 const val preferenceKeyContinueState = "ContinueState"
 const val preferenceKeyHighscores = "Highscores"
+const val preferenceKeyGameStats = "GameStats"
 
 data class HighscoreEntry(val points: Int, val timestamp: Long)
+data class GameStats(val gamesPlayed: Int, val metadata: Map<String, String> = emptyMap())
 
 
 
@@ -85,6 +88,47 @@ class ConfigMainHelper{
         highscores.add(HighscoreEntry(points, timestamp))
         val trimmed = highscores.sortedBy { it.timestamp }.takeLast(100)
         writeHighscores(activity, trimmed)
+    }
+
+    fun writeGameStats(context: Context, stats: GameStats) {
+        val sharedPreferences = context.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val editor = sharedPreferences.edit()
+        val metadataJson = JSONObject()
+        for ((key, value) in stats.metadata) {
+            metadataJson.put(key, value)
+        }
+        val root = JSONObject()
+        root.put("gamesPlayed", stats.gamesPlayed)
+        root.put("metadata", metadataJson)
+        editor.putString(preferenceKeyGameStats, root.toString())
+        editor.apply()
+    }
+
+    fun readGameStats(context: Context): GameStats {
+        val sharedPreferences = context.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val raw = sharedPreferences.getString(preferenceKeyGameStats, "") ?: ""
+        if (raw.isBlank()) {
+            return GameStats(gamesPlayed = 0)
+        }
+        return try {
+            val root = JSONObject(raw)
+            val gamesPlayed = root.optInt("gamesPlayed", 0)
+            val metadataObject = root.optJSONObject("metadata") ?: JSONObject()
+            val metadata = mutableMapOf<String, String>()
+            val keys = metadataObject.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                metadata[key] = metadataObject.optString(key, "")
+            }
+            GameStats(gamesPlayed = gamesPlayed, metadata = metadata)
+        } catch (e: Exception) {
+            GameStats(gamesPlayed = 0)
+        }
+    }
+
+    fun incrementGamesPlayed(context: Context) {
+        val stats = readGameStats(context)
+        writeGameStats(context, stats.copy(gamesPlayed = stats.gamesPlayed + 1))
     }
 
     @SuppressLint("CommitPrefEdits")
