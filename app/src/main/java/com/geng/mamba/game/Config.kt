@@ -28,11 +28,15 @@ class Levelconfig {
 
         if (gametype==Gametype.TRAP){
             levels = mutableListOf()
-            levels.add(Level(mambaspeed = 10, mambaamount = 1, spiderspeed = 20))
-            levels.add(Level(mambaspeed = 20, mambaamount = 1, spiderspeed = 25))
-            levels.add(Level(mambaspeed = 30, mambaamount = 1, spiderspeed = 30))
-            levels.add(Level(mambaspeed = 40, mambaamount = 1, spiderspeed = 40))
-            levels.add(Level(mambaspeed = 50, mambaamount = 1, spiderspeed = 40))
+            val baseSpeed = 10000
+            val incrementerSpider = 5
+            val incrementerMamba = 7
+            levels.add(Level(mambaspeed = baseSpeed, mambaamount = 1, spiderspeed = baseSpeed))
+            for (i in 1..12){
+                val mambaspeed = ((1-((incrementerMamba.toDouble()/100)*i))*baseSpeed).toInt()
+                val spiderspeed = ((1-((incrementerSpider.toDouble()/100)*i))*baseSpeed).toInt()
+                levels.add(Level(mambaspeed = mambaspeed, mambaamount = 1, spiderspeed = spiderspeed))
+            }
         }
         return levels
     }

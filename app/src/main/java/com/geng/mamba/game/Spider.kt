@@ -6,6 +6,7 @@ import android.view.MotionEvent
 import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
+import java.time.Instant
 import kotlin.random.Random
 import kotlin.math.ln
 import kotlin.math.roundToInt
@@ -124,6 +125,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         var isBoarderPrevious = false
 
         while (true){
+            var startTimestamp = System.currentTimeMillis()
             var movex = 0
             var movey = 0
             when (spiderMovementDirection) {
@@ -211,7 +213,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
             if(!moving){
                 return
             }
-            Thread.sleep(speed)
+
+
+            val diffStartEnd =  System.currentTimeMillis() - startTimestamp
+            val remainingSleep = speed-diffStartEnd
+            if(remainingSleep>0){
+                Thread.sleep(remainingSleep)
+            }
         }
     }
 

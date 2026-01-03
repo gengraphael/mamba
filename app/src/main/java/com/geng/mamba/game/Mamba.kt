@@ -199,6 +199,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             //if (Masterdata.writelog){
             //    Log.d("Mamba", "gp - Mamba: move ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
             //}
+            var startTimestamp = System.currentTimeMillis()
             var movex = 0
             var movey = 0
             when (newDirection) {
@@ -278,7 +279,11 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                 return
             }
 
-            Thread.sleep(speed)
+            val diffStartEnd =  System.currentTimeMillis() - startTimestamp
+            val remainingSleep = speed-diffStartEnd
+            if(remainingSleep>0){
+                Thread.sleep(remainingSleep)
+            }
         }
     }
 
