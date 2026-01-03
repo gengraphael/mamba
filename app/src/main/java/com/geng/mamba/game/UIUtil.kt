@@ -35,6 +35,7 @@ fun wordart(
     textColorRes: Int,
 ){
     val waitBuffer:Long=50
+    var finished=false
     val showWordart = {
         val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
         val metrics = DisplayMetrics()
@@ -82,10 +83,14 @@ fun wordart(
             //Thread.sleep(waitBuffer)
             //Thread.sleep(millsIncrease+millsVisible+waitBuffer)
         }
+        finished=true
     }
 
 
     Thread {showWordart()}.start()
+    while (!finished){
+        Thread.sleep(10)
+    }
 }
 
 fun gameover(activity: Activity) {
@@ -129,6 +134,7 @@ fun gameover(activity: Activity) {
                 dialog?.dismiss()
                 val stats = ConfigMainHelper().readGameStats(activity)
 
+                // check if a fullscreen ad shoul dbe shown after this gameover action
                 var shouldShowAd = false
                 if(stats.gamesPlayed > 0){
                     if(stats.gamesPlayed > 45){

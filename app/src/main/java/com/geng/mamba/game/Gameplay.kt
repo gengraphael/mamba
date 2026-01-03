@@ -92,17 +92,10 @@ class Gameplay(
                             //mamba.startMamba()
                             //spider.startSpider()
 
-                            Thread.sleep(100)
-
-                            wordart(activity, arrayOf("LEVEL "+currentlevelText, "IN", "3", "2", "1"), 700, 300, R.color.game_white)
-
                             Thread {
-                                Thread.sleep(5500)
-                                mamba.walk()
-                            }.start()
-                            Thread {
-                                Thread.sleep(5500)
-                                spider.walk()
+                                wordart(activity, arrayOf("LEVEL "+currentlevelText, "IN", "3", "2", "1"), 700, 300, R.color.purple_700)
+                                Thread {mamba.walk()}.start()
+                                Thread {spider.walk()}.start()
                             }.start()
                             occupiedChecked=false
                         }
