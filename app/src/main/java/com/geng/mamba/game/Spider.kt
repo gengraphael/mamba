@@ -6,6 +6,7 @@ import android.view.MotionEvent
 import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
+import kotlin.random.Random
 import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.properties.Delegates
@@ -46,7 +47,14 @@ class Spider(val activity: Activity, currentLevel: Level) {
     fun resetSpider(){
         resetSpiderNets()
         resetSpiderWayLine()
-        Masterdata.spiderPosition = Point(minimalXSpider, (Masterdata.totalHeight/2))
+        val side = BorderSide.entries[Random.nextInt(BorderSide.entries.size)]
+        Masterdata.spiderPosition = when (side) {
+            BorderSide.LEFT -> Point(minimalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
+            BorderSide.RIGHT -> Point(maximalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
+            BorderSide.TOP -> Point(getRandomValue(minimalXSpider, maximalXSpider), minimalYSpider)
+            BorderSide.BOTTOM -> Point(getRandomValue(minimalXSpider, maximalXSpider), maximalYSpider)
+            BorderSide.NONE -> Point(minimalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
+        }
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         Masterdata.spiderWayPoints.clear()
         addPoint2SpiderWay(Masterdata.spiderPosition)

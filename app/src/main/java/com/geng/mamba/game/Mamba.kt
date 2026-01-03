@@ -78,7 +78,13 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetMamba(){
-        Masterdata.mambaPosition = Point(Masterdata.totalWidth/2, (Masterdata.totalHeight/2))
+        val xRange = maxxMamba - minxMamba
+        val yRange = maxyMamba - minyMamba
+        val minX = minxMamba + (xRange * 0.25).toInt()
+        val maxX = maxxMamba - (xRange * 0.25).toInt()
+        val minY = minyMamba + (yRange * 0.25).toInt()
+        val maxY = maxyMamba - (yRange * 0.25).toInt()
+        Masterdata.mambaPosition = Point(getRandomValue(minX, maxX), getRandomValue(minY, maxY))
         //Masterdata.mambaPosition = Point(mambapoint.circleX.toInt(), mambapoint.circleY.toInt())
 
 //        mambapoint = CircleView(activity, null)
