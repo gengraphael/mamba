@@ -55,10 +55,16 @@ class Spider(val activity: Activity, currentLevel: Level) {
             BorderSide.BOTTOM -> Point(getRandomValue(minimalXSpider, maximalXSpider), maximalYSpider)
             BorderSide.NONE -> Point(minimalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
         }
+        spiderMovementDirection = when (side) {
+            BorderSide.LEFT -> Masterdata.MoveDirection.WEST
+            BorderSide.RIGHT -> Masterdata.MoveDirection.EAST
+            BorderSide.TOP -> Masterdata.MoveDirection.NORTH
+            BorderSide.BOTTOM -> Masterdata.MoveDirection.SOUTH
+            BorderSide.NONE -> Masterdata.MoveDirection.WEST
+        }
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         Masterdata.spiderWayPoints.clear()
         addPoint2SpiderWay(Masterdata.spiderPosition)
-        spiderMovementDirection = Masterdata.MoveDirection.WEST
         spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
         spiderCircle.reDraw()
         //drawSpiderWayLine()
