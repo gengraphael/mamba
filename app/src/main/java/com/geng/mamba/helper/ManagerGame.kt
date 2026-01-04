@@ -25,7 +25,6 @@ class ManagerGame(private val activity: Activity) {
     private lateinit var mamba: Mamba
     private lateinit var spider: Spider
     private lateinit var gp: Gameplay
-    private var currentGametype: Gametype? = null
 
 
     fun general(manager: Manager) {
@@ -40,9 +39,7 @@ class ManagerGame(private val activity: Activity) {
         btn_back.setOnClickListener {
             if (this::gp.isInitialized) {
                 gp.stop()
-                currentGametype?.let { gametype ->
-                    Continue().onBackPressed(activity, gametype, gp)
-                }
+                Continue().onBackPressed(activity, gp)
             }
             manager.mainPage()
         }
@@ -87,7 +84,6 @@ class ManagerGame(private val activity: Activity) {
         mamba = Mamba(activity, levels[0])
         spider = Spider(activity, levels[0])
         gp = Gameplay(activity, mamba, spider, levels, gametype)
-        currentGametype = gametype
         Continue().allowSavingOnBack()
 
         // setup Game
@@ -137,7 +133,7 @@ class ManagerGame(private val activity: Activity) {
                 manager.mainPage()
                 return@post
             }
-            val levels = Levelconfig().getLevel(state.gametype)
+            val levels = Levelconfig().getLevel(Gametype.TRAP)
             val validatedState = Continue().readStateForLevels(activity, levels)
             if (validatedState == null) {
                 Continue().clear(activity)
@@ -148,9 +144,8 @@ class ManagerGame(private val activity: Activity) {
             Masterdata.reset(activity)
             mamba = Mamba(activity, levels[validatedState.levelIndex])
             spider = Spider(activity, levels[validatedState.levelIndex])
-            gp = Gameplay(activity, mamba, spider, levels, validatedState.gametype)
+            gp = Gameplay(activity, mamba, spider, levels, Gametype.TRAP)
             gp.currentlevel = validatedState.levelIndex
-            currentGametype = validatedState.gametype
             Continue().allowSavingOnBack()
 
             activity.runOnUiThread(kotlinx.coroutines.Runnable {

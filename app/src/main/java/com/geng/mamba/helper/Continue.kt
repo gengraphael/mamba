@@ -13,7 +13,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 data class ContinueState(
-    val gametype: Gametype,
     val levelIndex: Int,
     val totalPoints: Int,
     val mambaPosition: Point,
@@ -26,7 +25,7 @@ data class ContinueState(
 
 class Continue {
     companion object {
-        private const val continueVersion = 1
+        private const val continueVersion = 2
         private var allowSaveOnBack = true
     }
 
@@ -44,12 +43,15 @@ class Continue {
         clear(activity)
     }
 
-    fun onBackPressed(activity: Activity, gametype: Gametype, gameplay: Gameplay) {
+    fun onBackPressed(activity: Activity, gameplay: Gameplay) {
         if (!allowSaveOnBack) {
             return
         }
+        if (gameplay.gametype != Gametype.TRAP) {
+            clear(activity)
+            return
+        }
         val state = ContinueState(
-            gametype = gametype,
             levelIndex = gameplay.currentlevel,
             totalPoints = Masterdata.totalPoints,
             mambaPosition = Masterdata.mambaPosition.deepCopy(),
@@ -140,7 +142,6 @@ class Continue {
     private fun saveState(activity: Activity, state: ContinueState) {
         val json = JSONObject().apply {
             put("version", continueVersion)
-            put("gametype", state.gametype.name)
             put("levelIndex", state.levelIndex)
             put("totalPoints", state.totalPoints)
             put("mambaPosition", encodePoint(state.mambaPosition))
@@ -161,7 +162,6 @@ class Continue {
             if (version != continueVersion) {
                 return null
             }
-            val gametype = Gametype.valueOf(json.getString("gametype"))
             val levelIndex = json.getInt("levelIndex")
             val totalPoints = json.getInt("totalPoints")
             val mambaPosition = decodePoint(json.getJSONObject("mambaPosition")) ?: return null
@@ -171,7 +171,6 @@ class Continue {
             val spiderNets = decodePolygons(json.getJSONArray("spiderNets"))
             val occupiedAreaPercentageLast = json.optDouble("occupiedAreaPercentageLast", 0.0)
             ContinueState(
-                gametype = gametype,
                 levelIndex = levelIndex,
                 totalPoints = totalPoints,
                 mambaPosition = mambaPosition,
