@@ -31,6 +31,7 @@ class ManagerMainPage(private val activity: Activity){
         // listener newgame button
         val btnNewGame: Button = activity.findViewById((R.id.btn_new_game))
         btnNewGame.setOnClickListener{
+            Continue().onNewGameStart(activity)
             manager.gamePage()
         }
 
@@ -39,7 +40,7 @@ class ManagerMainPage(private val activity: Activity){
         btnContinueGame.setOnClickListener{
             manager.gamePageContinue()
         }
-        val continueGame = ConfigMainHelper().readContinue(activity)
+        val continueGame = Continue().hasValidContinue(activity)
         if(!continueGame){
             val layout: LinearLayout = activity.findViewById(R.id.button_container)
             val spacer: Space = activity.findViewById(R.id.spacer_continue)

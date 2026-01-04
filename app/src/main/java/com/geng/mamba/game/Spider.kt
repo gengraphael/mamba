@@ -81,6 +81,46 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    fun ensureSpiderNetsView() {
+        if (Masterdata.spiderNetsList.isEmpty()) {
+            return
+        }
+        activity.runOnUiThread {
+            if (spiderNetsView == null) {
+                val layoutParams = createMatchParentLayoutParams()
+                spiderNetsView = SpiderNetsView(activity, { Masterdata.spiderNetsList }, R.color.gray).apply {
+                    elevation = Masterdata.elevation_spider_net
+                }
+                getLayout()?.addView(spiderNetsView, layoutParams)
+            }
+            spiderNetsView?.invalidate()
+        }
+    }
+
+    fun ensureSpiderWayLine() {
+        if (!Masterdata.spiderWayLineUnbiten || Masterdata.spiderWayPoints.isEmpty()) {
+            return
+        }
+        activity.runOnUiThread {
+            if (Masterdata.spiderWayLine == null) {
+                Masterdata.spiderWayLine = GameLine(activity).apply {
+                    elevation = Masterdata.elevation_spider_line
+                }
+                getLayout()?.addView(Masterdata.spiderWayLine, createMatchParentLayoutParams())
+            }
+            Masterdata.spiderWayLine?.setPoints(Masterdata.spiderWayPoints)
+            Masterdata.spiderWayLine?.bringToFront()
+            Masterdata.spiderWayLine?.invalidate()
+        }
+    }
+
+    private fun createMatchParentLayoutParams(): RelativeLayout.LayoutParams {
+        return RelativeLayout.LayoutParams(
+            RelativeLayout.LayoutParams.MATCH_PARENT,
+            RelativeLayout.LayoutParams.MATCH_PARENT
+        )
+    }
+
     fun resetSpiderWayLine(){
         activity.runOnUiThread {
             getLayout()?.removeView(Masterdata.spiderWayLine)
@@ -106,6 +146,18 @@ class Spider(val activity: Activity, currentLevel: Level) {
             resetSpider()
             isSpiderInitialized = true
         })
+    }
+
+    fun setPosition(position: Point) {
+        Masterdata.spiderPosition = position.deepCopy()
+        activity.runOnUiThread {
+            spiderCircle.updatePosition(
+                Masterdata.spiderPosition.x.toFloat(),
+                Masterdata.spiderPosition.y.toFloat()
+            )
+            spiderCircle.reDraw()
+            spiderCircle.bringToFront()
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")

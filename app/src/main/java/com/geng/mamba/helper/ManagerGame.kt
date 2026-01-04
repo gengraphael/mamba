@@ -37,7 +37,10 @@ class ManagerGame(private val activity: Activity) {
         // listener back button
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
         btn_back.setOnClickListener {
-            gp.stop()
+            if (this::gp.isInitialized) {
+                gp.stop()
+                Continue().onBackPressed(activity, gp)
+            }
             manager.mainPage()
         }
 
@@ -81,6 +84,7 @@ class ManagerGame(private val activity: Activity) {
         mamba = Mamba(activity, levels[0])
         spider = Spider(activity, levels[0])
         gp = Gameplay(activity, mamba, spider, levels, gametype)
+        Continue().allowSavingOnBack()
 
         // setup Game
         activity.runOnUiThread(kotlinx.coroutines.Runnable {
@@ -108,7 +112,6 @@ class ManagerGame(private val activity: Activity) {
 
     }
 
-    @OptIn(DelicateCoroutinesApi::class)
     fun gamePage(manager: Manager, gametype: Gametype){
         general(manager)
 
@@ -118,13 +121,56 @@ class ManagerGame(private val activity: Activity) {
         }
     }
 
-    @OptIn(DelicateCoroutinesApi::class)
     fun gamePageContinue(manager: Manager){
         general(manager)
 
         // continue Game
-        GlobalScope.launch{
-            // nothing
+        val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
+        btn_back.post {
+            val state = Continue().readState(activity)
+            if (state == null) {
+                Continue().clear(activity)
+                manager.mainPage()
+                return@post
+            }
+            val levels = Levelconfig().getLevel(Gametype.TRAP)
+            val validatedState = Continue().readStateForLevels(activity, levels)
+            if (validatedState == null) {
+                Continue().clear(activity)
+                manager.mainPage()
+                return@post
+            }
+
+            Masterdata.reset(activity)
+            mamba = Mamba(activity, levels[validatedState.levelIndex])
+            spider = Spider(activity, levels[validatedState.levelIndex])
+            gp = Gameplay(activity, mamba, spider, levels, Gametype.TRAP)
+            gp.currentlevel = validatedState.levelIndex
+            Continue().allowSavingOnBack()
+
+            activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                Masterdata.setGameArea2(activity)
+            })
+            waitGamerAreaInitialized()
+
+            mamba.initMamba()
+            spider.initSpider()
+
+            mamba.callback = gp.movementCallback
+            spider.callback = gp.movementCallback
+
+            waitBothReady()
+
+            Continue().applyState(activity, spider, validatedState, levels)
+            mamba.setPosition(Masterdata.mambaPosition)
+            spider.setPosition(Masterdata.spiderPosition)
+
+            Thread {
+                wordart(activity, arrayOf("CONTINUE", "IN"), 600, 200, R.color.purple_700)
+                wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.purple_700)
+                Thread { mamba.walk() }.start()
+                Thread { spider.walk() }.start()
+            }.start()
         }
     }
 

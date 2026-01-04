@@ -18,6 +18,7 @@ import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.animation.DecelerateInterpolator
 import com.geng.mamba.R
+import com.geng.mamba.helper.Continue
 import com.geng.mamba.helper.ConfigMainHelper
 import com.geng.mamba.helper.Masterdata
 import com.google.android.gms.ads.AdRequest
@@ -132,6 +133,7 @@ fun gameover(activity: Activity) {
                 val backButton: ImageButton = activity.findViewById(R.id.btn_back)
                 gameoverShown = false
                 dialog?.dismiss()
+                Continue().onGameOver(activity)
                 val stats = ConfigMainHelper().readGameStats(activity)
 
                 // check if a fullscreen ad shoul dbe shown after this gameover action
@@ -164,4 +166,3 @@ fun gameover(activity: Activity) {
         })
     }
 }
-
