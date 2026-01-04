@@ -168,6 +168,18 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         })
     }
 
+    fun setPosition(position: Point) {
+        Masterdata.mambaPosition = position.deepCopy()
+        activity.runOnUiThread {
+            mambapoint.updatePosition(
+                Masterdata.mambaPosition.x.toFloat(),
+                Masterdata.mambaPosition.y.toFloat()
+            )
+            mambapoint.reDraw()
+            mambapoint.bringToFront()
+        }
+    }
+
 
 
 

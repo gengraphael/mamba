@@ -47,16 +47,6 @@ class Gameplay(
                 // cut the spider net if the mamba catches it
                 cutSpiderLineByMamba()
 
-
-                if (gametype == Gametype.CATCH) {
-                    val catched: Boolean = checkCatched()
-                    if (catched) {
-                        currentlevel += 1
-                        mamba.currentLevel = alllevels[currentlevel]
-                        spider.currentLevel = alllevels[currentlevel]
-                    }
-                }
-
                 if (gametype == Gametype.TRAP) {
                     val catched: Boolean = checkCatched()
                     if (catched) {
