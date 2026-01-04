@@ -81,6 +81,25 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    fun ensureSpiderNetsView() {
+        if (Masterdata.spiderNetsList.isEmpty()) {
+            return
+        }
+        activity.runOnUiThread {
+            if (spiderNetsView == null) {
+                val layoutParams = RelativeLayout.LayoutParams(
+                    RelativeLayout.LayoutParams.MATCH_PARENT,
+                    RelativeLayout.LayoutParams.MATCH_PARENT
+                )
+                spiderNetsView = SpiderNetsView(activity, { Masterdata.spiderNetsList }, R.color.gray).apply {
+                    elevation = Masterdata.elevation_spider_net
+                }
+                getLayout()?.addView(spiderNetsView, layoutParams)
+            }
+            spiderNetsView?.invalidate()
+        }
+    }
+
     fun resetSpiderWayLine(){
         activity.runOnUiThread {
             getLayout()?.removeView(Masterdata.spiderWayLine)
@@ -106,6 +125,18 @@ class Spider(val activity: Activity, currentLevel: Level) {
             resetSpider()
             isSpiderInitialized = true
         })
+    }
+
+    fun setPosition(position: Point) {
+        Masterdata.spiderPosition = position.deepCopy()
+        activity.runOnUiThread {
+            spiderCircle.updatePosition(
+                Masterdata.spiderPosition.x.toFloat(),
+                Masterdata.spiderPosition.y.toFloat()
+            )
+            spiderCircle.reDraw()
+            spiderCircle.bringToFront()
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
