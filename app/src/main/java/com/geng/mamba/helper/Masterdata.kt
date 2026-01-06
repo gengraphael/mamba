@@ -6,7 +6,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Region
 import android.graphics.RegionIterator
-import android.view.ViewTreeObserver
 import android.widget.RelativeLayout
 import android.widget.TextView
 import com.geng.mamba.R
@@ -254,7 +253,7 @@ object Masterdata {
         }
     }
 
-    public fun updatePointsText(activity: Activity, points: Int) {
+    fun updatePointsText(activity: Activity, points: Int) {
         val pointsString = points.toString()
         val pointsText = activity.getString(R.string.text_points)
 
@@ -308,7 +307,7 @@ object Masterdata {
             layout.addView(outerGameLine, layoutParams)
         }
     }
-    fun setGameArea2(activity: Activity){
+    fun setGameArea(activity: Activity){
         val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
         totalWidth = (layout.width ).toInt()
         totalHeight = (layout.height ).toInt()
@@ -352,58 +351,6 @@ object Masterdata {
 
         gamerAreaInitialized = true
     }
-    fun setGameArea(activity: Activity){
-        activity.runOnUiThread(Runnable {
-            val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
-            layout?.viewTreeObserver?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
 
-                    totalWidth = (layout.width ).toInt()
-                    totalHeight = (layout.height ).toInt()
-                    minimalX = (totalWidth* boarderratio).toInt()
-                    maximalX = totalWidth-(totalWidth* boarderratio).toInt()
-                    middleX = ((maximalX-minimalX)/2).toInt()
-
-                    minimalY = minimalX
-                    maximalY = totalHeight-(minimalX)
-                    middleY = ((maximalY-minimalY)/2).toInt()
-
-                    edgeLeftUpper = Point(minimalX, minimalY)
-                    edgeRightUpper = Point(maximalX, minimalY)
-                    edgeLeftLower = Point(minimalX, maximalY)
-                    edgeRightLower = Point(maximalX, maximalY)
-
-                    // spielfeld
-                    var layoutParams = RelativeLayout.LayoutParams(
-                        RelativeLayout.LayoutParams.MATCH_PARENT,
-                        RelativeLayout.LayoutParams.MATCH_PARENT
-                    )
-                    //gamearea = GameQuadrat(activity, R.color.game_blue_bright, R.color.black)
-                    //gamearea.updatePosition(_left = minx.toFloat(), _right = maxx.toFloat(), _top = miny.toFloat(), _bottom = maxy.toFloat())
-                    //val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
-                    //layout.addView(gamearea, layoutParams)
-
-                    // äußere begrenzungslinie des spielfeldes
-                    drawBoarder(activity)
-
-                    // polygon of borders
-                    playableArea.clear()
-                    playableArea.add(edgeLeftUpper)
-                    playableArea.add(edgeRightUpper)
-                    playableArea.add(edgeRightLower)
-                    playableArea.add(edgeLeftLower)
-
-                    // innerer spielfeldbereich
-                    drawInnerBackground(activity)
-
-                    gamerAreaInitialized = true
-
-                    updateOccupiedAreaPercentage(activity)
-
-
-                }
-            })
-        })
-    }
 
 }

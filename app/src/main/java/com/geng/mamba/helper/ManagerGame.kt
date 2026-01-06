@@ -88,7 +88,7 @@ class ManagerGame(private val activity: Activity) {
 
         // setup Game
         activity.runOnUiThread(kotlinx.coroutines.Runnable {
-            Masterdata.setGameArea2(activity)
+            Masterdata.setGameArea(activity)
         })
         waitGameAreaInitialized()
 
@@ -149,7 +149,7 @@ class ManagerGame(private val activity: Activity) {
             Continue().allowSavingOnBack()
 
             activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                Masterdata.setGameArea2(activity)
+                Masterdata.setGameArea(activity)
             })
             waitGameAreaInitialized()
 
