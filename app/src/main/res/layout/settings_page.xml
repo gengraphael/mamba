@@ -166,7 +166,7 @@
                 android:layout_height="30dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/toggle_button_background"
-                android:text="ToggleButton"
+                android:text="@string/text_settings_addfree_off"
                 android:textColor="#000000"
                 android:textOff="@string/text_settings_addfree_off"
                 android:textOn="@string/text_settings_addfree_on"

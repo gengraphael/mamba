@@ -103,7 +103,16 @@ class ManagerGame(private val activity: Activity) {
         waitBothReady()
 
         Thread {
-            wordart(activity, arrayOf("START", "IN"), 600, 200, R.color.purple_700)
+            wordart(
+                activity,
+                arrayOf(
+                    activity.getString(R.string.wordart_start),
+                    activity.getString(R.string.wordart_in),
+                ),
+                600,
+                200,
+                R.color.purple_700,
+            )
             wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.purple_700)
             Thread {mamba.walk()}.start()
             Thread {spider.walk()}.start()
@@ -166,7 +175,16 @@ class ManagerGame(private val activity: Activity) {
             spider.setPosition(Masterdata.spiderPosition)
 
             Thread {
-                wordart(activity, arrayOf("CONTINUE", "IN"), 600, 200, R.color.purple_700)
+                wordart(
+                    activity,
+                    arrayOf(
+                        activity.getString(R.string.wordart_continue),
+                        activity.getString(R.string.wordart_in),
+                    ),
+                    600,
+                    200,
+                    R.color.purple_700,
+                )
                 wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.purple_700)
                 Thread { mamba.walk() }.start()
                 Thread { spider.walk() }.start()
