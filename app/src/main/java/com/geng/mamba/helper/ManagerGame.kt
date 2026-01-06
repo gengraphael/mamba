@@ -62,7 +62,7 @@ class ManagerGame(private val activity: Activity) {
 
     }
 
-    fun waitGamerAreaInitialized() {
+    fun waitGameAreaInitialized() {
         while(Masterdata.gamerAreaInitialized==false){
             Thread.sleep(25)
         }
@@ -90,7 +90,7 @@ class ManagerGame(private val activity: Activity) {
         activity.runOnUiThread(kotlinx.coroutines.Runnable {
             Masterdata.setGameArea2(activity)
         })
-        waitGamerAreaInitialized()
+        waitGameAreaInitialized()
 
         // init both mamba and spider
         mamba.initMamba()
@@ -151,7 +151,7 @@ class ManagerGame(private val activity: Activity) {
             activity.runOnUiThread(kotlinx.coroutines.Runnable {
                 Masterdata.setGameArea2(activity)
             })
-            waitGamerAreaInitialized()
+            waitGameAreaInitialized()
 
             mamba.initMamba()
             spider.initSpider()
