@@ -322,7 +322,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
 
-            if(firstSide==BorderSide.LEFT && lastSide==BorderSide.RIGHT){
+            else if(firstSide==BorderSide.LEFT && lastSide==BorderSide.RIGHT){
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightUpper, Masterdata.edgeLeftUpper))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightLower,Masterdata.edgeLeftLower))
 
@@ -331,7 +331,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
 
-            if(firstSide==BorderSide.LEFT && lastSide==BorderSide.BOTTOM){
+            else if(firstSide==BorderSide.LEFT && lastSide==BorderSide.BOTTOM){
                 spiderNetsPolygon.add(Masterdata.edgeLeftLower)
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightLower,Masterdata.edgeRightUpper,Masterdata.edgeLeftUpper))
 
@@ -340,7 +340,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
             // ---- TOP -----
-            if(firstSide==BorderSide.TOP && lastSide==BorderSide.RIGHT){
+            else if(firstSide==BorderSide.TOP && lastSide==BorderSide.RIGHT){
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightUpper))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightLower, Masterdata.edgeLeftLower, Masterdata.edgeLeftUpper))
 
@@ -349,7 +349,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
 
-            if(firstSide==BorderSide.TOP && lastSide==BorderSide.BOTTOM){
+            else if(firstSide==BorderSide.TOP && lastSide==BorderSide.BOTTOM){
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightLower, Masterdata.edgeRightUpper))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftLower,Masterdata.edgeLeftUpper))
 
@@ -358,7 +358,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
 
-            if(firstSide==BorderSide.TOP && lastSide==BorderSide.LEFT){
+            else if(firstSide==BorderSide.TOP && lastSide==BorderSide.LEFT){
                 spiderNetsPolygon.add(Masterdata.edgeLeftUpper)
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftLower,Masterdata.edgeRightLower,Masterdata.edgeRightUpper))
 
@@ -367,7 +367,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
             // ---- RIGHT -----
-            if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.BOTTOM){
+            else if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.BOTTOM){
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightLower))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftLower, Masterdata.edgeLeftUpper, Masterdata.edgeRightUpper))
 
@@ -376,7 +376,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
 
-            if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.LEFT){
+            else if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.LEFT){
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftLower, Masterdata.edgeRightLower))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftUpper,Masterdata.edgeRightUpper))
 
@@ -385,7 +385,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
 
-            if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.TOP){
+            else if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.TOP){
                 spiderNetsPolygon.add(Masterdata.edgeRightUpper)
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftUpper,Masterdata.edgeLeftLower,Masterdata.edgeRightLower))
 
@@ -394,7 +394,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
             // ---- BOTTOM; -----
-            if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.LEFT){
+            else if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.LEFT){
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftLower))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftUpper, Masterdata.edgeRightUpper, Masterdata.edgeRightLower))
 
@@ -403,7 +403,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
 
-            if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.TOP){
+            else if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.TOP){
                 spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftUpper, Masterdata.edgeLeftLower))
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightUpper,Masterdata.edgeRightLower))
 
@@ -412,13 +412,16 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
             }
 
-            if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.RIGHT){
+            else if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.RIGHT){
                 spiderNetsPolygon.add(Masterdata.edgeRightLower)
                 spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightUpper,Masterdata.edgeLeftUpper,Masterdata.edgeLeftLower))
 
                 if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
                     spiderNetsPolygon = spiderNetsPolygonAlternative
                 }
+            }
+            else {
+                print("problem")
             }
         }
 
