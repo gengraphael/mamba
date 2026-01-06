@@ -19,6 +19,13 @@
     <string name="text_settings_addfree_sub">Thank you for playing with my app.\nHere you can deactivate the advertising banner until the next time you start the app.</string>
     <string name="text_settings_addfree_off">WITH ADDS</string>
     <string name="text_settings_addfree_on">AD-FREE</string>
+    <string name="text_highscore_rank_header">#</string>
+
+    <string name="wordart_level">LEVEL %1$s</string>
+    <string name="wordart_in">IN</string>
+    <string name="wordart_start">START</string>
+    <string name="wordart_continue">CONTINUE</string>
+
 
 
     <string name="text_dialog_gameover">Game Over.\n\n</string>
