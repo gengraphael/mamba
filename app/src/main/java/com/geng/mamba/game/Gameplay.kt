@@ -83,7 +83,19 @@ class Gameplay(
                             //spider.startSpider()
 
                             Thread {
-                                wordart(activity, arrayOf("LEVEL "+currentlevelText, "IN", "3", "2", "1"), 700, 300, R.color.purple_700)
+                                wordart(
+                                    activity,
+                                    arrayOf(
+                                        activity.getString(R.string.wordart_level, currentlevelText),
+                                        activity.getString(R.string.wordart_in),
+                                        "3",
+                                        "2",
+                                        "1",
+                                    ),
+                                    700,
+                                    300,
+                                    R.color.purple_700,
+                                )
                                 Thread {mamba.walk()}.start()
                                 Thread {spider.walk()}.start()
                             }.start()
