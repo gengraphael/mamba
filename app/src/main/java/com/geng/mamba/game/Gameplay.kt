@@ -33,7 +33,7 @@ class Gameplay(
     var occupiedChecked: Boolean = false
     private var isHighscoreRecorded: Boolean = false
     private var isAmountGamesPlayedRecorded: Boolean = false
-    private var lastMambaPosition: Point? = null
+    private var isCutCheckInProgress: Boolean = false
 
     val movementCallback = object : MovementCallback {
         override fun movement(caller: CallbackCaller) {
@@ -110,13 +110,21 @@ class Gameplay(
     }
 
     private fun cutSpiderLineByMamba() {
+        if(isCutCheckInProgress){
+            return
+        }
+        isCutCheckInProgress=true
         val mambaPosition = Masterdata.mambaPosition
-        val previousMambaPosition = lastMambaPosition
-        lastMambaPosition = mambaPosition.deepCopy()
+        val previousMambaPosition = Masterdata.mambaPositionPrevious
 
-        val line = Masterdata.spiderWayLine ?: return
-        val points = Masterdata.spiderWayPoints
-        if (points.isEmpty() || previousMambaPosition == null) return
+        val line = Masterdata.spiderWayLine ?: run {
+            isCutCheckInProgress=false
+            return
+        }
+        if (Masterdata.spiderWayPoints.isEmpty()) {
+            isCutCheckInProgress=false
+            return
+        }
 
         val ax = previousMambaPosition.x.toDouble()
         val ay = previousMambaPosition.y.toDouble()
@@ -124,22 +132,11 @@ class Gameplay(
         val by = mambaPosition.y.toDouble()
         val mambaRadius = (Masterdata.totalWidth * dotratio) / 2.0 + 2.0
         val radiusSquared = mambaRadius * mambaRadius
-        val pointCount = points.size
+        val pointCount = Masterdata.spiderWayPoints.size
 
-        val hit = if (pointCount == 1) {
-            val point = points[0]
-            distanceSquaredPointToSegment(
-                point.x.toDouble(),
-                point.y.toDouble(),
-                ax,
-                ay,
-                bx,
-                by,
-            ) <= radiusSquared
-        } else {
-            (0 until pointCount - 1).any { index ->
-                val start = points[index]
-                val end = points[index + 1]
+        val hit = (0 until pointCount - 1).any { index ->
+                val start = Masterdata.spiderWayPoints[index]
+                val end = Masterdata.spiderWayPoints[index + 1]
                 val cx = start.x.toDouble()
                 val cy = start.y.toDouble()
                 val dx = end.x.toDouble()
@@ -158,16 +155,17 @@ class Gameplay(
                 val d3 = distanceSquaredPointToSegment(cx, cy, ax, ay, bx, by)
                 val d4 = distanceSquaredPointToSegment(dx, dy, ax, ay, bx, by)
                 minOf(d1, d2, d3, d4) <= radiusSquared
-            }
         }
 
         if (hit) {
-            points.clear()
+            //# clear everything
+            Masterdata.spiderWayPoints.clear()
             Masterdata.spiderWayLineUnbiten = false
             activity.runOnUiThread {
-                line.setPoints(points)
+                line.setPoints(Masterdata.spiderWayPoints)
             }
         }
+        isCutCheckInProgress=false
     }
 
     private fun distanceSquaredPointToSegment(

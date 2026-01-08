@@ -26,6 +26,10 @@ class ManagerGame(private val activity: Activity) {
     private lateinit var spider: Spider
     private lateinit var gp: Gameplay
 
+    private var stringSTART:String = activity.getString(R.string.wordart_start)
+    private var stringIN:String = activity.getString(R.string.wordart_in)
+    private var stringCONTINUE:String = activity.getString(R.string.wordart_continue)
+
 
     fun general(manager: Manager) {
         // init Language
@@ -106,8 +110,8 @@ class ManagerGame(private val activity: Activity) {
             wordart(
                 activity,
                 arrayOf(
-                    activity.getString(R.string.wordart_start),
-                    activity.getString(R.string.wordart_in),
+                    stringSTART,
+                    stringIN,
                 ),
                 600,
                 200,
@@ -177,10 +181,7 @@ class ManagerGame(private val activity: Activity) {
             Thread {
                 wordart(
                     activity,
-                    arrayOf(
-                        activity.getString(R.string.wordart_continue),
-                        activity.getString(R.string.wordart_in),
-                    ),
+                    arrayOf(stringCONTINUE,stringIN,),
                     600,
                     200,
                     R.color.purple_700,

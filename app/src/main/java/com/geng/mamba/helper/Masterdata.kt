@@ -38,6 +38,7 @@ object Masterdata {
 
     // mamba
     var mambaPosition: Point = Point(0,0)
+    var mambaPositionPrevious: Point = Point(0,0)
 
     // gameArea
     var playableArea = mutableListOf<Point>()
