@@ -186,11 +186,17 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         movex = 0
                         movey = -distance
                     }
+                    if (Masterdata.spiderPosition.x==maximalXSpider || Masterdata.spiderPosition.x==minimalXSpider){
+                        Masterdata.spiderWayPoints.clear()
+                    }
                 }
                 Masterdata.MoveDirection.SOUTH -> {
                     if (Masterdata.spiderPosition.y < maximalYSpider){
                         movex = 0
                         movey = distance
+                    }
+                    if (Masterdata.spiderPosition.x==maximalXSpider || Masterdata.spiderPosition.x==minimalXSpider){
+                        Masterdata.spiderWayPoints.clear()
                     }
                 }
                 Masterdata.MoveDirection.EAST -> {
@@ -198,14 +204,21 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         movex = distance
                         movey = 0
                     }
+                    if (Masterdata.spiderPosition.y==minimalYSpider || Masterdata.spiderPosition.y==maximalYSpider){
+                        Masterdata.spiderWayPoints.clear()
+                    }
                 }
                 Masterdata.MoveDirection.WEST -> {
                     if (Masterdata.spiderPosition.x > minimalXSpider){
                         movex = -distance
                         movey = 0
                     }
+                    if (Masterdata.spiderPosition.y==minimalYSpider || Masterdata.spiderPosition.y==maximalYSpider){
+                        Masterdata.spiderWayPoints.clear()
+                    }
                 }
             }
+
 
             if (movex!=0 || movey!=0){
 
@@ -213,6 +226,21 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 // new position
                 Masterdata.spiderPosition.x += movex
                 Masterdata.spiderPosition.y += movey
+
+                // check if mamba is not outside of limits
+                if(Masterdata.spiderPosition.x>maximalXSpider){
+                    Masterdata.spiderPosition.x=maximalXSpider
+                }
+                if(Masterdata.spiderPosition.x<minimalXSpider){
+                    Masterdata.spiderPosition.x=minimalXSpider
+                }
+                if(Masterdata.spiderPosition.y>maximalYSpider){
+                    Masterdata.spiderPosition.y=maximalYSpider
+                }
+                if(Masterdata.spiderPosition.y<minimalYSpider){
+                    Masterdata.spiderPosition.y=minimalYSpider
+                }
+
                 spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
                 isBoarder = spiderCircle.isAtBorder()
 
@@ -230,33 +258,23 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     line_done=true
                 })
 
-                var callback_done=false
-                //Thread {
-                if(true){
-                    // callback e.g. check clash of spider and mamba
-                    callback.movement(CallbackCaller.Spider)
-                    // save the current point for the polygone filling
+                // callback e.g. check clash of spider and mamba
+                callback.movement(CallbackCaller.Spider)
+                // save the current point for the polygone filling
+                addPoint2SpiderWay(Masterdata.spiderPosition)
+
+
+                // check if spider is again at the border and then fill the polygone
+                if (Masterdata.spiderWayPoints.size > 1 && isBoarder && !isBoarderPrevious) {
                     addPoint2SpiderWay(Masterdata.spiderPosition)
-                    callback_done=true
-                //}.start()
+                    fillSpiderNet()
+                    updatePoints()
+                    Masterdata.spiderWayLineUnbiten = true
+                    Masterdata.drawBoarder(activity)
                 }
 
-                var fillnet_done=false
-                //Thread {
-                if(true){
-                    // check if spider is again at the border and then fill the polygone
-                    if (Masterdata.spiderWayPoints.size > 1 && isBoarder && !isBoarderPrevious) {
-                        addPoint2SpiderWay(Masterdata.spiderPosition)
-                        fillSpiderNet()
-                        updatePoints()
-                        Masterdata.spiderWayLineUnbiten = true
-                        Masterdata.drawBoarder(activity)
-                    }
-                    fillnet_done=true
-                //}.start()
-                }
 
-                while(!callback_done && !line_done && !redraw_done && !fillnet_done){
+                while(!line_done && !redraw_done){
                     Thread.sleep(5)
                 }
             }
@@ -425,7 +443,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
             }
         }
 
+        val lastSpiderPoint = Masterdata.spiderWayPoints.last().deepCopy()
         Masterdata.spiderWayPoints.clear()
+        Masterdata.spiderWayPoints.add(lastSpiderPoint)
 
         Masterdata.addSpiderNetPolygon(simplifyPoints(spiderNetsPolygon), activity)
         if(Masterdata.spiderWayLineUnbiten){
@@ -456,11 +476,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     }
 
-    private fun removeSpiderWayLine(){
-    }
 
     private fun addPoint2SpiderWay(position: Point) {
+        //if(Masterdata.spiderWayLineUnbiten){
         Masterdata.spiderWayPoints.add(Point(x=position.x, y=position.y))
+        //}
     }
 
 

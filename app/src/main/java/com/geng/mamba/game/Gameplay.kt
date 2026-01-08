@@ -30,90 +30,60 @@ class Gameplay(
 ) {
     var alllevels = levels
     var currentlevel: Int = 0
-    var occupiedChecked: Boolean = false
     private var isHighscoreRecorded: Boolean = false
     private var isAmountGamesPlayedRecorded: Boolean = false
     private var isCutCheckInProgress: Boolean = false
+    private var isOccupiedCheckInProgress: Boolean = false
+    private var isCatchedCheckInProgress: Boolean = false
 
     val movementCallback = object : MovementCallback {
         override fun movement(caller: CallbackCaller) {
             Thread {
-                //if (caller == CallbackCaller.Spider) {
-                //    print("spider")
-                //}
-                //if (caller == CallbackCaller.Mamba) {
-                //    print("mamba")
-                //}
-
-                // cut the spider net if the mamba catches it
-                cutSpiderLineByMamba()
-
-                if (gametype == Gametype.TRAP) {
-                    val catched: Boolean = checkCatched()
-                    if (catched) {
-                        recordHighscore()
-                        recordAmountGamesPlayed()
-                        gameover(activity)
-                        mamba.stopMamba()
-                        spider.stopSpider()
+                try {
+// cut the spider net if the mamba catches it
+                    if(!isCutCheckInProgress){
+                        isCutCheckInProgress=true
+                        cutSpiderLineByMamba()
+                        isCutCheckInProgress=false
                     }
 
-                    if (!occupiedChecked){
-                        val occupied: Boolean = checkOccupied()
-                        if(occupied){
-                            occupiedChecked = true
-                            Masterdata.defaults(activity) // at beginning to stop occupied again
-                            Thread.sleep(100)
+                    if (gametype == Gametype.TRAP) {
 
-                            mamba.stopMamba()
-                            spider.stopSpider()
-                            Thread.sleep(100)
-
-                            currentlevel += 1
-                            val currentlevelText = (currentlevel+1).toString()
-                            activity.runOnUiThread(Runnable {
-                                // init happend in listener of currentLevel in mamba & spider
-                                mamba.currentLevel = alllevels[currentlevel]
-                                spider.currentLevel = alllevels[currentlevel]
-                            })
-                            Masterdata.updateLevelAreaText(activity, currentlevelText)
-                            Masterdata.updateOccupiedAreaText(activity)
-                            // TODO countdown
-
-                            //mamba.startMamba()
-                            //spider.startSpider()
-
-                            Thread {
-                                wordart(
-                                    activity,
-                                    arrayOf(
-                                        activity.getString(R.string.wordart_level, currentlevelText),
-                                        activity.getString(R.string.wordart_in),
-                                        "3",
-                                        "2",
-                                        "1",
-                                    ),
-                                    700,
-                                    300,
-                                    R.color.purple_700,
-                                )
-                                Thread {mamba.walk()}.start()
-                                Thread {spider.walk()}.start()
-                            }.start()
-                            occupiedChecked=false
+                        // check if the mamba catched the spider
+                        if(!isCatchedCheckInProgress){
+                            isCatchedCheckInProgress=true
+                            if (checkCatched()) {
+                                recordHighscore()
+                                recordAmountGamesPlayed()
+                                gameover(activity)
+                                mamba.stopMamba()
+                                spider.stopSpider()
+                            }
+                            isCatchedCheckInProgress=false
                         }
-                    }
 
+                        // check if the spider occupied enough of the playfield to get the next level
+                        if (!isOccupiedCheckInProgress){
+                            isOccupiedCheckInProgress = true
+                            if(checkOccupied()){
+                                handleOccupied()
+                            }
+                            isOccupiedCheckInProgress = false
+                        }
+
+                    }
+                } catch (e: Exception){
+                    print("Exception: "+e)
+                    isOccupiedCheckInProgress = false
+                    isCatchedCheckInProgress=false
+                    isCutCheckInProgress=false
+                } finally {
                 }
             }.start()
         }
     }
 
     private fun cutSpiderLineByMamba() {
-        if(isCutCheckInProgress){
-            return
-        }
-        isCutCheckInProgress=true
         val mambaPosition = Masterdata.mambaPosition
         val previousMambaPosition = Masterdata.mambaPositionPrevious
 
@@ -159,13 +129,12 @@ class Gameplay(
 
         if (hit) {
             //# clear everything
-            Masterdata.spiderWayPoints.clear()
             Masterdata.spiderWayLineUnbiten = false
+            Masterdata.spiderWayPoints.clear()
             activity.runOnUiThread {
                 line.setPoints(Masterdata.spiderWayPoints)
             }
         }
-        isCutCheckInProgress=false
     }
 
     private fun distanceSquaredPointToSegment(
@@ -264,6 +233,44 @@ class Gameplay(
         return px in minOf(ax, bx)..maxOf(ax, bx) && py in minOf(ay, by)..maxOf(ay, by)
     }
 
+    private fun handleOccupied() {
+        Masterdata.defaults(activity) // at beginning to stop occupied again
+        Thread.sleep(100)
+
+        mamba.stopMamba()
+        spider.stopSpider()
+        Thread.sleep(100)
+
+        currentlevel += 1
+        val currentlevelText = (currentlevel+1).toString()
+        activity.runOnUiThread(Runnable {
+            // init happend in listener of currentLevel in mamba & spider
+            mamba.currentLevel = alllevels[currentlevel]
+            spider.currentLevel = alllevels[currentlevel]
+        })
+        Masterdata.updateLevelAreaText(activity, currentlevelText)
+        Masterdata.updateOccupiedAreaText(activity)
+
+
+        Thread {
+            wordart(
+                activity,
+                arrayOf(
+                    activity.getString(R.string.wordart_level, currentlevelText),
+                    activity.getString(R.string.wordart_in),
+                    "3",
+                    "2",
+                    "1",
+                ),
+                700,
+                300,
+                R.color.purple_700,
+            )
+            Thread {mamba.walk()}.start()
+            Thread {spider.walk()}.start()
+        }.start()
+    }
+
     private fun checkOccupied(): Boolean {
         return Masterdata.occupiedAreaPercentage > Masterdata.occupiedAreaGoal
     }
@@ -296,7 +303,6 @@ class Gameplay(
         val dx = positionSpider.x - positionMamba.x
         val dy = positionSpider.y - positionMamba.y
         if (abs(dx) <= size && abs(dy) <= size) {
-            print("catched")
             return true
         }
         return false
