@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
@@ -25,16 +26,12 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
 
     private val legPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.BLACK
-        strokeWidth = 4f
+        strokeWidth = 6f
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(54, 39, 25)
-        style = Paint.Style.FILL
-    }
-    private val headPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(190, 150, 110)
+        color = Color.BLACK
         style = Paint.Style.FILL
     }
     private val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -52,8 +49,7 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val bodyRadius = size * 0.28f
-        val headRadius = size * 0.19f
+        val bodyRadius = size * 0.32f
         val time = SystemClock.uptimeMillis().toFloat()
         val legSwing = if (isMoving) sin(time / 140f) * 12f else 0f
         val directionAngle = when (direction) {
@@ -68,9 +64,9 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         canvas.rotate(directionAngle)
 
         val legSpacing = bodyRadius * 0.55f
-        val legBaseX = bodyRadius * 0.45f
-        val thighLength = size * 0.32f
-        val shinLength = size * 0.25f
+        val legBaseX = bodyRadius * 0.5f
+        val thighLength = size * 0.36f
+        val shinLength = size * 0.28f
 
         for (index in 0 until 4) {
             val baseY = (index - 1.5f) * legSpacing
@@ -79,17 +75,16 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
             drawLeg(canvas, -legBaseX, baseY, thighLength, shinLength, -baseAngle - legSwing, -1f)
         }
 
-        canvas.drawCircle(0f, 0f, bodyRadius, bodyPaint)
-        canvas.drawCircle(bodyRadius * 0.8f, 0f, headRadius, headPaint)
+        drawFuzzyBody(canvas, bodyRadius)
 
-        val eyeOffsetX = bodyRadius * 0.95f
-        val eyeOffsetY = headRadius * 0.4f
-        val eyeRadius = headRadius * 0.28f
+        val eyeOffsetX = bodyRadius * 0.35f
+        val eyeOffsetY = bodyRadius * 0.2f
+        val eyeRadius = bodyRadius * 0.28f
         canvas.drawCircle(eyeOffsetX, -eyeOffsetY, eyeRadius, eyePaint)
         canvas.drawCircle(eyeOffsetX, eyeOffsetY, eyeRadius, eyePaint)
-        val pupilRadius = eyeRadius * 0.45f
-        canvas.drawCircle(eyeOffsetX + eyeRadius * 0.2f, -eyeOffsetY, pupilRadius, pupilPaint)
-        canvas.drawCircle(eyeOffsetX + eyeRadius * 0.2f, eyeOffsetY, pupilRadius, pupilPaint)
+        val pupilRadius = eyeRadius * 0.4f
+        canvas.drawCircle(eyeOffsetX + eyeRadius * 0.1f, -eyeOffsetY, pupilRadius, pupilPaint)
+        canvas.drawCircle(eyeOffsetX + eyeRadius * 0.1f, eyeOffsetY, pupilRadius, pupilPaint)
 
         canvas.restore()
 
@@ -110,11 +105,37 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         val radians = Math.toRadians(angleDegrees.toDouble())
         val kneeX = baseX + cos(radians).toFloat() * thighLength
         val kneeY = baseY + sin(radians).toFloat() * thighLength
-        val footAngle = Math.toRadians((angleDegrees + side * 18f).toDouble())
+        val footAngle = Math.toRadians((angleDegrees + side * 22f).toDouble())
         val footX = kneeX + cos(footAngle).toFloat() * shinLength
         val footY = kneeY + sin(footAngle).toFloat() * shinLength
-        canvas.drawLine(baseX, baseY, kneeX, kneeY, legPaint)
-        canvas.drawLine(kneeX, kneeY, footX, footY, legPaint)
+        val controlX = (baseX + kneeX) / 2f + side * 6f
+        val controlY = (baseY + kneeY) / 2f + side * 6f
+        val path = Path().apply {
+            moveTo(baseX, baseY)
+            quadTo(controlX, controlY, kneeX, kneeY)
+            quadTo((kneeX + footX) / 2f, (kneeY + footY) / 2f, footX, footY)
+        }
+        canvas.drawPath(path, legPaint)
+    }
+
+    private fun drawFuzzyBody(canvas: Canvas, bodyRadius: Float) {
+        val spikes = 18
+        val innerRadius = bodyRadius * 0.9f
+        val outerRadius = bodyRadius * 1.12f
+        val path = Path()
+        for (index in 0..spikes) {
+            val angle = (index.toFloat() / spikes) * (Math.PI * 2.0)
+            val radius = if (index % 2 == 0) outerRadius else innerRadius
+            val x = cos(angle).toFloat() * radius
+            val y = sin(angle).toFloat() * radius
+            if (index == 0) {
+                path.moveTo(x, y)
+            } else {
+                path.lineTo(x, y)
+            }
+        }
+        path.close()
+        canvas.drawPath(path, bodyPaint)
     }
 
     fun setLimits(_limitxmin: Float, _limitxmax: Float, _limitymin: Float, _limitymax: Float) {
