@@ -1,0 +1,9 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/spider_base">
+    <target
+        android:name="legsLeft"
+        android:animation="@animator/spider_legs_left" />
+    <target
+        android:name="legsRight"
+        android:animation="@animator/spider_legs_right" />
+</animated-vector>

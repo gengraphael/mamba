@@ -1,0 +1,9 @@
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="400"
+    android:propertyName="rotation"
+    android:repeatCount="infinite"
+    android:repeatMode="reverse"
+    android:startOffset="120"
+    android:valueFrom="6"
+    android:valueTo="-6"
+    android:valueType="floatType" />
