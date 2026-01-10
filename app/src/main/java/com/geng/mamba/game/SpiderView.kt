@@ -83,8 +83,8 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         legPaint.strokeWidth = legWidth
 
         val baseAngles = listOf(
-            225f, 250f, 275f, 300f,
-            60f, 85f, 110f, 135f
+            315f, 340f, 365f, 390f,
+            150f, 175f, 200f, 225f
         )
 
         baseAngles.forEachIndexed { index, baseAngle ->
