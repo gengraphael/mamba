@@ -21,7 +21,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         RelativeLayout.LayoutParams.MATCH_PARENT
     )
 
-    private lateinit var spiderCircle: CircleView
+    private lateinit var spiderView: SpiderView
 
     private var minimalXSpider:Int = 0
     private var maximalXSpider:Int = 0
@@ -66,8 +66,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         Masterdata.spiderWayPoints.clear()
         addPoint2SpiderWay(Masterdata.spiderPosition)
-        spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
-        spiderCircle.reDraw()
+        spiderView.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
+        spiderView.reDraw()
         //drawSpiderWayLine()
         startSpider()
     }
@@ -136,12 +136,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
             minimalYSpider = Masterdata.minimalY
             maximalYSpider = Masterdata.maximalY
 
-            spiderCircle = CircleView(activity, null)
-            spiderCircle.setLimits(minimalXSpider.toFloat(), maximalXSpider.toFloat(),minimalYSpider.toFloat(),maximalYSpider.toFloat())
-            spiderCircle.setColor(activity, R.color.teal_200)
-            spiderCircle.setSize((Masterdata.totalWidth*dotratio).toFloat())
-            spiderCircle.elevation = Masterdata.elevation_spider
-            getLayout()?.addView(spiderCircle, layoutParams)
+            spiderView = SpiderView(activity, null)
+            spiderView.setLimits(minimalXSpider.toFloat(), maximalXSpider.toFloat(), minimalYSpider.toFloat(), maximalYSpider.toFloat())
+            spiderView.setSize((Masterdata.totalWidth * dotratio).toFloat())
+            spiderView.elevation = Masterdata.elevation_spider
+            getLayout()?.addView(spiderView, layoutParams)
 
             resetSpider()
             isSpiderInitialized = true
@@ -151,12 +150,12 @@ class Spider(val activity: Activity, currentLevel: Level) {
     fun setPosition(position: Point) {
         Masterdata.spiderPosition = position.deepCopy()
         activity.runOnUiThread {
-            spiderCircle.updatePosition(
+            spiderView.updatePosition(
                 Masterdata.spiderPosition.x.toFloat(),
                 Masterdata.spiderPosition.y.toFloat()
             )
-            spiderCircle.reDraw()
-            spiderCircle.bringToFront()
+            spiderView.reDraw()
+            spiderView.bringToFront()
         }
     }
 
@@ -222,7 +221,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
             if (movex!=0 || movey!=0){
 
-                isBoarderPrevious = spiderCircle.isAtBorder()
+                isBoarderPrevious = spiderView.isAtBorder()
                 // new position
                 Masterdata.spiderPosition.x += movex
                 Masterdata.spiderPosition.y += movey
@@ -241,13 +240,14 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     Masterdata.spiderPosition.y=minimalYSpider
                 }
 
-                spiderCircle.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
-                isBoarder = spiderCircle.isAtBorder()
+                spiderView.setMoving(true)
+                spiderView.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
+                isBoarder = spiderView.isAtBorder()
 
                 var redraw_done = false
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
                     // redraw spider
-                    spiderCircle.reDraw()
+                    spiderView.reDraw()
                     redraw_done=true
                 })
 
@@ -533,9 +533,15 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     fun stopSpider() {
         moving = false
+        if (isSpiderInitialized) {
+            activity.runOnUiThread { spiderView.setMoving(false) }
+        }
     }
 
     fun startSpider() {
         moving = true
+        if (isSpiderInitialized) {
+            activity.runOnUiThread { spiderView.setMoving(true) }
+        }
     }
 }
