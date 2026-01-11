@@ -88,7 +88,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         this.headRadius = headRadius
         this.bodyRadius = bodyRadius
         this.tailRadius = tailRadius
-        this.segmentSpacing = max(1f, min(segmentSpacing, bodyRadius * 1.8f))
+        this.segmentSpacing = max(1f, min(segmentSpacing, bodyRadius * 1.2f))
         this.middleCount = max(1, middleCount)
         this.tailCount = max(1, tailCount)
         updateShaders()
@@ -168,17 +168,20 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         for (i in 0 until totalSegments) {
             val distance = segmentStartOffset() + segmentSpacing * (i + 1)
             val pos = pointAtDistance(distance)
-            canvas.drawCircle(pos.x, pos.y, bodyRadius, bodyPaint)
+            val direction = directionAtDistance(distance)
+            drawBodySegment(canvas, pos, direction, bodyRadius)
         }
     }
 
     private fun drawTail(canvas: Canvas) {
         for (i in 0 until tailCount) {
-            val distance = segmentStartOffset() + segmentSpacing * (middleCount + i + 1)
+            val tailStart = middleCount - 0.4f
+            val distance = segmentStartOffset() + segmentSpacing * (tailStart + i + 1f)
             val pos = pointAtDistance(distance)
+            val direction = directionAtDistance(distance)
             val t = if (tailCount <= 1) 1f else i.toFloat() / (tailCount - 1).toFloat()
             val radius = lerp(bodyRadius * 0.85f, tailRadius, t)
-            canvas.drawCircle(pos.x, pos.y, radius, bodyPaint)
+            drawBodySegment(canvas, pos, direction, radius)
         }
     }
 
@@ -213,6 +216,13 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             remaining -= segmentLength
         }
         return pathPoints.first()
+    }
+
+    private fun directionAtDistance(distance: Float): Float {
+        val delta = max(1f, segmentSpacing * 0.3f)
+        val p1 = pointAtDistance(distance)
+        val p2 = pointAtDistance(distance + delta)
+        return atan2(p2.y - p1.y, p2.x - p1.x)
     }
 
     private fun ensureMinimumLength() {
@@ -264,17 +274,6 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
 
     private fun updateShaders() {
-        val lighterBody = lighten(bodyColor, 0.2f)
-        val darkerBody = darken(bodyColor, 0.2f)
-        bodyPaint.shader = LinearGradient(
-            0f,
-            -bodyRadius,
-            0f,
-            bodyRadius,
-            intArrayOf(lighterBody, bodyColor, darkerBody),
-            floatArrayOf(0f, 0.5f, 1f),
-            Shader.TileMode.CLAMP
-        )
         val lighterHead = lighten(headColor, 0.25f)
         val darkerHead = darken(headColor, 0.25f)
         headPaint.shader = LinearGradient(
@@ -286,6 +285,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             floatArrayOf(0f, 0.5f, 1f),
             Shader.TileMode.CLAMP
         )
+        bodyPaint.shader = headPaint.shader
     }
 
     private fun lighten(color: Int, factor: Float): Int {
@@ -304,5 +304,15 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     private fun lerp(start: Float, end: Float, t: Float): Float {
         return start + (end - start) * t
+    }
+
+    private fun drawBodySegment(canvas: Canvas, position: PointF, direction: Float, radius: Float) {
+        val segmentLength = max(radius * 2.2f, segmentSpacing * 1.4f)
+        canvas.save()
+        canvas.translate(position.x, position.y)
+        canvas.rotate(Math.toDegrees(direction.toDouble()).toFloat())
+        val rect = RectF(-segmentLength / 2f, -radius, segmentLength / 2f, radius)
+        canvas.drawRoundRect(rect, radius, radius, bodyPaint)
+        canvas.restore()
     }
 }
