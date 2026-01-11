@@ -13,11 +13,9 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.geng.mamba.R
 import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 
 class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val pathPoints = ArrayDeque<PointF>()
@@ -28,6 +26,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private var segmentSpacing = 30f
     private var middleCount = 6
     private var tailCount = 5
+    private var lastDirection = PointF(1f, 0f)
 
     private var headColor: Int = 0
     private var bodyColor: Int = 0
@@ -89,7 +88,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         this.headRadius = headRadius
         this.bodyRadius = bodyRadius
         this.tailRadius = tailRadius
-        this.segmentSpacing = max(1f, segmentSpacing)
+        this.segmentSpacing = max(1f, min(segmentSpacing, bodyRadius * 1.8f))
         this.middleCount = max(1, middleCount)
         this.tailCount = max(1, tailCount)
         updateShaders()
@@ -104,12 +103,13 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             val distance = hypot(adjusted.x - last.x, adjusted.y - last.y)
             if (distance > segmentSpacing * 0.2f) {
                 pathPoints.add(PointF(adjusted.x, adjusted.y))
+                lastDirection = PointF((adjusted.x - last.x) / distance, (adjusted.y - last.y) / distance)
             } else {
                 last.x = adjusted.x
                 last.y = adjusted.y
             }
         }
-        trimPath()
+        ensureMinimumLength()
     }
 
     fun reDraw() {
@@ -166,7 +166,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private fun drawMiddle(canvas: Canvas) {
         val totalSegments = middleCount
         for (i in 0 until totalSegments) {
-            val distance = headLength * 0.5f + segmentSpacing * (i + 1)
+            val distance = segmentStartOffset() + segmentSpacing * (i + 1)
             val pos = pointAtDistance(distance)
             canvas.drawCircle(pos.x, pos.y, bodyRadius, bodyPaint)
         }
@@ -174,7 +174,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     private fun drawTail(canvas: Canvas) {
         for (i in 0 until tailCount) {
-            val distance = headLength * 0.5f + segmentSpacing * (middleCount + i + 1)
+            val distance = segmentStartOffset() + segmentSpacing * (middleCount + i + 1)
             val pos = pointAtDistance(distance)
             val t = if (tailCount <= 1) 1f else i.toFloat() / (tailCount - 1).toFloat()
             val radius = lerp(bodyRadius * 0.85f, tailRadius, t)
@@ -215,21 +215,42 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         return pathPoints.first()
     }
 
-    private fun trimPath() {
-        val maxLength = headLength * 0.5f + segmentSpacing * (middleCount + tailCount + 2)
+    private fun ensureMinimumLength() {
+        val requiredLength = segmentStartOffset() + segmentSpacing * (middleCount + tailCount + 2)
+        var length = totalPathLength()
+        var tailDirection = lastDirection
+        if (pathPoints.size >= 2) {
+            val first = pathPoints.first()
+            val second = pathPoints.elementAt(1)
+            val segmentLength = hypot(second.x - first.x, second.y - first.y)
+            if (segmentLength > 0f) {
+                tailDirection = PointF((first.x - second.x) / segmentLength, (first.y - second.y) / segmentLength)
+            }
+        }
+        while (length < requiredLength) {
+            val tail = pathPoints.first()
+            val extension = segmentSpacing
+            val newTail = PointF(
+                tail.x + tailDirection.x * extension,
+                tail.y + tailDirection.y * extension
+            )
+            pathPoints.addFirst(newTail)
+            length += extension
+        }
+    }
+
+    private fun totalPathLength(): Float {
         var length = 0f
         for (i in pathPoints.size - 1 downTo 1) {
             val p1 = pathPoints.elementAt(i)
             val p0 = pathPoints.elementAt(i - 1)
             length += hypot(p1.x - p0.x, p1.y - p0.y)
-            if (length > maxLength) {
-                val targetSize = i + 1
-                while (pathPoints.size > targetSize) {
-                    pathPoints.removeFirst()
-                }
-                return
-            }
         }
+        return length
+    }
+
+    private fun segmentStartOffset(): Float {
+        return max(headRadius * 0.9f, headLength * 0.35f)
     }
 
     private fun clampPosition(x: Float, y: Float): PointF {
