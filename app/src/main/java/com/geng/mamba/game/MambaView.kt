@@ -43,6 +43,11 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val bodyStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
     private val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = ContextCompat.getColor(context, R.color.white)
@@ -124,8 +129,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val headPoint = pathPoints.last()
         val direction = resolveDirection()
 
-        drawTail(canvas)
-        drawMiddle(canvas)
+        drawBody(canvas)
         drawHead(canvas, headPoint, direction)
     }
 
@@ -163,26 +167,22 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         canvas.drawPath(tongue, tonguePaint)
     }
 
-    private fun drawMiddle(canvas: Canvas) {
-        val totalSegments = middleCount
-        for (i in 0 until totalSegments) {
-            val distance = segmentStartOffset() + segmentSpacing * (i + 1)
-            val pos = pointAtDistance(distance)
-            val direction = directionAtDistance(distance)
-            drawBodySegment(canvas, pos, direction, bodyRadius)
+    private fun drawBody(canvas: Canvas) {
+        if (pathPoints.size < 2) {
+            return
         }
-    }
+        val bodyPath = Path()
+        val start = pathPoints.first()
+        bodyPath.moveTo(start.x, start.y)
+        for (i in 1 until pathPoints.size) {
+            val point = pathPoints.elementAt(i)
+            bodyPath.lineTo(point.x, point.y)
+        }
+        bodyStrokePaint.strokeWidth = bodyRadius * 2f
+        canvas.drawPath(bodyPath, bodyStrokePaint)
 
-    private fun drawTail(canvas: Canvas) {
-        for (i in 0 until tailCount) {
-            val tailStart = middleCount - 0.4f
-            val distance = segmentStartOffset() + segmentSpacing * (tailStart + i + 1f)
-            val pos = pointAtDistance(distance)
-            val direction = directionAtDistance(distance)
-            val t = if (tailCount <= 1) 1f else i.toFloat() / (tailCount - 1).toFloat()
-            val radius = lerp(bodyRadius * 0.85f, tailRadius, t)
-            drawBodySegment(canvas, pos, direction, radius)
-        }
+        val tailPoint = pathPoints.first()
+        canvas.drawCircle(tailPoint.x, tailPoint.y, tailRadius, bodyPaint)
     }
 
     private fun resolveDirection(): Float {
@@ -192,37 +192,6 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val last = pathPoints.last()
         val prev = pathPoints.elementAt(pathPoints.size - 2)
         return atan2(last.y - prev.y, last.x - prev.x)
-    }
-
-    private fun pointAtDistance(distance: Float): PointF {
-        if (pathPoints.size == 1) {
-            return pathPoints.first()
-        }
-        var remaining = distance
-        for (i in pathPoints.size - 1 downTo 1) {
-            val p1 = pathPoints.elementAt(i)
-            val p0 = pathPoints.elementAt(i - 1)
-            val segmentLength = hypot(p1.x - p0.x, p1.y - p0.y)
-            if (segmentLength <= 0f) {
-                continue
-            }
-            if (remaining <= segmentLength) {
-                val ratio = remaining / segmentLength
-                return PointF(
-                    p1.x + (p0.x - p1.x) * ratio,
-                    p1.y + (p0.y - p1.y) * ratio
-                )
-            }
-            remaining -= segmentLength
-        }
-        return pathPoints.first()
-    }
-
-    private fun directionAtDistance(distance: Float): Float {
-        val delta = max(1f, segmentSpacing * 0.3f)
-        val p1 = pointAtDistance(distance)
-        val p2 = pointAtDistance(distance + delta)
-        return atan2(p2.y - p1.y, p2.x - p1.x)
     }
 
     private fun ensureMinimumLength() {
@@ -286,6 +255,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             Shader.TileMode.CLAMP
         )
         bodyPaint.shader = headPaint.shader
+        bodyStrokePaint.shader = headPaint.shader
     }
 
     private fun lighten(color: Int, factor: Float): Int {
@@ -302,17 +272,4 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         return (color and -0x1000000) or (r shl 16) or (g shl 8) or b
     }
 
-    private fun lerp(start: Float, end: Float, t: Float): Float {
-        return start + (end - start) * t
-    }
-
-    private fun drawBodySegment(canvas: Canvas, position: PointF, direction: Float, radius: Float) {
-        val segmentLength = max(radius * 2.2f, segmentSpacing * 1.4f)
-        canvas.save()
-        canvas.translate(position.x, position.y)
-        canvas.rotate(Math.toDegrees(direction.toDouble()).toFloat())
-        val rect = RectF(-segmentLength / 2f, -radius, segmentLength / 2f, radius)
-        canvas.drawRoundRect(rect, radius, radius, bodyPaint)
-        canvas.restore()
-    }
 }
