@@ -43,6 +43,10 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val tonguePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
 
     init {
         setLayerType(LAYER_TYPE_HARDWARE, null)
@@ -62,6 +66,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         tailPaint.color = ContextCompat.getColor(activity, R.color.mamba_tail)
         outlinePaint.color = ContextCompat.getColor(activity, R.color.mamba_outline)
         eyePaint.color = ContextCompat.getColor(activity, R.color.mamba_eye)
+        tonguePaint.color = 0xffe06a7a.toInt()
     }
 
     fun setSegmentConfig(
@@ -106,7 +111,8 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
         val headCenter = pointAtDistance(headLength / 2f)
         drawSegment(canvas, headCenter, headLength, segmentThickness, headPaint, outlinePaint)
-        drawEye(canvas, headCenter, headLength, segmentThickness)
+        drawEyes(canvas, headCenter, headLength, segmentThickness)
+        drawTongue(canvas, headCenter, headLength, segmentThickness)
 
         var offset = headLength
         repeat(middleCount) {
@@ -120,7 +126,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             canvas,
             tailCenter,
             tailLength,
-            segmentThickness * 0.85f,
+            segmentThickness * 0.9f,
             tailPaint,
             outlinePaint
         )
@@ -215,20 +221,75 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
                 segmentPoint.point.y + halfLength
             )
         }
-        canvas.drawRect(rect, fillPaint)
-        canvas.drawRect(rect, strokePaint)
+        val cornerRadius = halfThickness
+        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, fillPaint)
+        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, strokePaint)
     }
 
-    private fun drawEye(canvas: Canvas, segmentPoint: SegmentPoint, length: Float, thickness: Float) {
-        val eyeOffset = length * 0.2f
-        val eyeRadius = thickness * 0.12f
-        val (x, y) = when (segmentPoint.direction) {
-            Direction.EAST -> PointF(segmentPoint.point.x + eyeOffset, segmentPoint.point.y - thickness * 0.15f)
-            Direction.WEST -> PointF(segmentPoint.point.x - eyeOffset, segmentPoint.point.y - thickness * 0.15f)
-            Direction.NORTH -> PointF(segmentPoint.point.x - thickness * 0.15f, segmentPoint.point.y - eyeOffset)
-            Direction.SOUTH -> PointF(segmentPoint.point.x - thickness * 0.15f, segmentPoint.point.y + eyeOffset)
+    private fun drawEyes(canvas: Canvas, segmentPoint: SegmentPoint, length: Float, thickness: Float) {
+        val eyeOffset = length * 0.22f
+        val eyeSpacing = thickness * 0.22f
+        val eyeRadius = thickness * 0.14f
+        val (primaryX, primaryY, secondaryX, secondaryY) = when (segmentPoint.direction) {
+            Direction.EAST -> listOf(
+                segmentPoint.point.x + eyeOffset,
+                segmentPoint.point.y - eyeSpacing,
+                segmentPoint.point.x + eyeOffset,
+                segmentPoint.point.y + eyeSpacing
+            )
+            Direction.WEST -> listOf(
+                segmentPoint.point.x - eyeOffset,
+                segmentPoint.point.y - eyeSpacing,
+                segmentPoint.point.x - eyeOffset,
+                segmentPoint.point.y + eyeSpacing
+            )
+            Direction.NORTH -> listOf(
+                segmentPoint.point.x - eyeSpacing,
+                segmentPoint.point.y - eyeOffset,
+                segmentPoint.point.x + eyeSpacing,
+                segmentPoint.point.y - eyeOffset
+            )
+            Direction.SOUTH -> listOf(
+                segmentPoint.point.x - eyeSpacing,
+                segmentPoint.point.y + eyeOffset,
+                segmentPoint.point.x + eyeSpacing,
+                segmentPoint.point.y + eyeOffset
+            )
         }
-        canvas.drawCircle(x, y, eyeRadius, eyePaint)
+        canvas.drawCircle(primaryX, primaryY, eyeRadius, eyePaint)
+        canvas.drawCircle(secondaryX, secondaryY, eyeRadius, eyePaint)
+    }
+
+    private fun drawTongue(canvas: Canvas, segmentPoint: SegmentPoint, length: Float, thickness: Float) {
+        tonguePaint.strokeWidth = thickness * 0.08f
+        val tongueLength = length * 0.35f
+        val tongueSpread = thickness * 0.15f
+        when (segmentPoint.direction) {
+            Direction.EAST -> {
+                val startX = segmentPoint.point.x + length * 0.35f
+                val startY = segmentPoint.point.y
+                canvas.drawLine(startX, startY, startX + tongueLength, startY - tongueSpread, tonguePaint)
+                canvas.drawLine(startX, startY, startX + tongueLength, startY + tongueSpread, tonguePaint)
+            }
+            Direction.WEST -> {
+                val startX = segmentPoint.point.x - length * 0.35f
+                val startY = segmentPoint.point.y
+                canvas.drawLine(startX, startY, startX - tongueLength, startY - tongueSpread, tonguePaint)
+                canvas.drawLine(startX, startY, startX - tongueLength, startY + tongueSpread, tonguePaint)
+            }
+            Direction.NORTH -> {
+                val startX = segmentPoint.point.x
+                val startY = segmentPoint.point.y - length * 0.35f
+                canvas.drawLine(startX, startY, startX - tongueSpread, startY - tongueLength, tonguePaint)
+                canvas.drawLine(startX, startY, startX + tongueSpread, startY - tongueLength, tonguePaint)
+            }
+            Direction.SOUTH -> {
+                val startX = segmentPoint.point.x
+                val startY = segmentPoint.point.y + length * 0.35f
+                canvas.drawLine(startX, startY, startX - tongueSpread, startY + tongueLength, tonguePaint)
+                canvas.drawLine(startX, startY, startX + tongueSpread, startY + tongueLength, tonguePaint)
+            }
+        }
     }
 
     private fun distance(a: PointF, b: PointF): Float = hypot((a.x - b.x).toDouble(), (a.y - b.y).toDouble()).toFloat()
