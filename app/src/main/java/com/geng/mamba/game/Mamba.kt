@@ -49,8 +49,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     )
 
     lateinit var callback: MovementCallback
-    private lateinit var mambapoint: CircleView
-    private var dots  = mutableListOf<CircleView>()
+    private lateinit var mambapoint: MambaView
     var initialized: Boolean = false
     private val minDistance: Int = 60
 //    private var width:Int = 0
@@ -96,7 +95,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 //        mambapoint.reDraw()
 //        mambapoint.elevation = Masterdata.elevation_mamba
 
-        mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
+        mambapoint.resetPath(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
         mambapoint.reDraw()
         startMamba()
 
@@ -157,10 +156,17 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             minyMamba = Masterdata.minimalY
             maxyMamba = Masterdata.maximalY
 
-            mambapoint = CircleView(activity, null)
+            mambapoint = MambaView(activity, null)
             mambapoint.setLimits(minxMamba.toFloat(), maxxMamba.toFloat(),minyMamba.toFloat(),maxyMamba.toFloat())
-            mambapoint.setColor(activity, R.color.purple_700)
-            mambapoint.setSize((Masterdata.totalWidth*dotratio).toFloat())
+            val baseSize = (Masterdata.totalWidth * dotratio).toFloat()
+            mambapoint.setColors(activity)
+            mambapoint.setSegmentConfig(
+                headLength = baseSize * Masterdata.mambaHeadLengthRatio,
+                segmentLength = baseSize * Masterdata.mambaSegmentLengthRatio,
+                tailLength = baseSize * Masterdata.mambaTailLengthRatio,
+                segmentThickness = baseSize,
+                middleCount = Masterdata.mambaSegmentCount
+            )
             mambapoint.elevation = Masterdata.elevation_mamba
             getLayout()?.addView(mambapoint, layoutParams)
 
@@ -173,7 +179,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         Masterdata.mambaPositionPrevious = Masterdata.mambaPosition.deepCopy()
         Masterdata.mambaPosition = position.deepCopy()
         activity.runOnUiThread {
-            mambapoint.updatePosition(
+            mambapoint.resetPath(
                 Masterdata.mambaPosition.x.toFloat(),
                 Masterdata.mambaPosition.y.toFloat()
             )

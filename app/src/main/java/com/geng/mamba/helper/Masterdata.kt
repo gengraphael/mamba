@@ -67,6 +67,10 @@ object Masterdata {
     val elevation_spider_net = 40f
     val elevation_background = 30f
     val minimalDistanceMambaNet = 30.toDouble()
+    var mambaHeadLengthRatio = 1.6f
+    var mambaSegmentLengthRatio = 1.2f
+    var mambaTailLengthRatio = 1.0f
+    var mambaSegmentCount = 5
 
     // --- time
     //val writelog = true
