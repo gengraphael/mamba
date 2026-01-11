@@ -49,7 +49,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     )
 
     lateinit var callback: MovementCallback
-    private lateinit var mambapoint: CircleView
+    private lateinit var mambapoint: MambaView
     private var dots  = mutableListOf<CircleView>()
     var initialized: Boolean = false
     private val minDistance: Int = 60
@@ -157,10 +157,18 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             minyMamba = Masterdata.minimalY
             maxyMamba = Masterdata.maximalY
 
-            mambapoint = CircleView(activity, null)
+            mambapoint = MambaView(activity, null)
             mambapoint.setLimits(minxMamba.toFloat(), maxxMamba.toFloat(),minyMamba.toFloat(),maxyMamba.toFloat())
-            mambapoint.setColor(activity, R.color.purple_700)
-            mambapoint.setSize((Masterdata.totalWidth*dotratio).toFloat())
+            mambapoint.setColors(activity, R.color.mamba_body, R.color.mamba_head)
+            mambapoint.setSegmentConfig(
+                headLength = (Masterdata.totalWidth * dotratio * 1.6f),
+                headRadius = (Masterdata.totalWidth * dotratio * 0.7f),
+                bodyRadius = (Masterdata.totalWidth * dotratio * 0.55f),
+                tailRadius = (Masterdata.totalWidth * dotratio * 0.28f),
+                segmentSpacing = (Masterdata.totalWidth * dotratio * 0.7f),
+                middleCount = 6,
+                tailCount = 5
+            )
             mambapoint.elevation = Masterdata.elevation_mamba
             getLayout()?.addView(mambapoint, layoutParams)
 

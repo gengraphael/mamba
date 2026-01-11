@@ -21,5 +21,7 @@
     <color name="game_red">#ab886c</color>
     <color name="game_white">#fffefc</color>
     <color name="game_mamba">#00ffff</color>
+    <color name="mamba_body">#6bbf3a</color>
+    <color name="mamba_head">#4e9a2b</color>
 
 </resources>
