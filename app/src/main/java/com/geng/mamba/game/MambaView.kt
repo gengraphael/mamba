@@ -115,6 +115,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             }
         }
         ensureMinimumLength()
+        trimPath()
     }
 
     fun reDraw() {
@@ -218,6 +219,23 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         }
     }
 
+    private fun trimPath() {
+        val maxLength = segmentStartOffset() + segmentSpacing * (middleCount + tailCount + 2)
+        var length = 0f
+        for (i in pathPoints.size - 1 downTo 1) {
+            val p1 = pathPoints.elementAt(i)
+            val p0 = pathPoints.elementAt(i - 1)
+            length += hypot(p1.x - p0.x, p1.y - p0.y)
+            if (length > maxLength) {
+                val targetSize = i + 1
+                while (pathPoints.size > targetSize) {
+                    pathPoints.removeFirst()
+                }
+                return
+            }
+        }
+    }
+
     private fun totalPathLength(): Float {
         var length = 0f
         for (i in pathPoints.size - 1 downTo 1) {
@@ -254,8 +272,19 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             floatArrayOf(0f, 0.5f, 1f),
             Shader.TileMode.CLAMP
         )
-        bodyPaint.shader = headPaint.shader
-        bodyStrokePaint.shader = headPaint.shader
+        val lighterBody = lighten(bodyColor, 0.2f)
+        val darkerBody = darken(bodyColor, 0.2f)
+        val bodyShader = LinearGradient(
+            0f,
+            -bodyRadius,
+            0f,
+            bodyRadius,
+            intArrayOf(lighterBody, bodyColor, darkerBody),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        bodyPaint.shader = bodyShader
+        bodyStrokePaint.shader = bodyShader
     }
 
     private fun lighten(color: Int, factor: Float): Int {
