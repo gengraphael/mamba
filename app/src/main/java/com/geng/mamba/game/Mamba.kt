@@ -2,6 +2,7 @@ package com.geng.mamba.game
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.graphics.PointF
 import android.view.MotionEvent
 import android.view.View
 import android.widget.RelativeLayout
@@ -49,8 +50,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     )
 
     lateinit var callback: MovementCallback
-    private lateinit var mambapoint: CircleView
-    private var dots  = mutableListOf<CircleView>()
+    private lateinit var mambapoint: MambaView
+    private val mambaConfigRatio = 0.9f
+    private val mambaLengthRatio = 0.7f
+    private val mambaSizeRatio = 0.85f
     var initialized: Boolean = false
     private val minDistance: Int = 60
 //    private var width:Int = 0
@@ -96,12 +99,13 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 //        mambapoint.reDraw()
 //        mambapoint.elevation = Masterdata.elevation_mamba
 
-        mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
+        mambapoint.reset(
+            PointF(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat()),
+            PointF(1f, 0f)
+        )
         mambapoint.reDraw()
         startMamba()
 
-//        dots = mutableListOf<CircleView>()
-//        dots.add(mambapoint)
 //        if(false){
 //            for (j in 1 .. dotsize){
 //                for (i in 1..6){
@@ -157,10 +161,17 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             minyMamba = Masterdata.minimalY
             maxyMamba = Masterdata.maximalY
 
-            mambapoint = CircleView(activity, null)
+            mambapoint = MambaView(activity, null)
             mambapoint.setLimits(minxMamba.toFloat(), maxxMamba.toFloat(),minyMamba.toFloat(),maxyMamba.toFloat())
-            mambapoint.setColor(activity, R.color.purple_700)
-            mambapoint.setSize((Masterdata.totalWidth*dotratio).toFloat())
+            val bodyWidth = (Masterdata.totalWidth * dotratio).toFloat() * mambaSizeRatio
+            val config = MambaView.Config(
+                headLength = bodyWidth * 2f * mambaLengthRatio,
+                middleLength = bodyWidth * 1.05f * mambaLengthRatio,
+                middleCount = 10,
+                tailLength = bodyWidth * 1.4f * mambaLengthRatio,
+                bodyWidth = bodyWidth * mambaConfigRatio
+            )
+            mambapoint.setConfig(config)
             mambapoint.elevation = Masterdata.elevation_mamba
             getLayout()?.addView(mambapoint, layoutParams)
 
