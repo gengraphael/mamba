@@ -138,7 +138,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val headLength = config.headLength
         canvas.save()
         canvas.translate(head.x, head.y)
-        canvas.rotate(Math.toDegrees(angle).toFloat())
+        canvas.rotate(Math.toDegrees(angle.toDouble()).toFloat())
         val headRect = RectF(0f, -headWidth / 2f, headLength, headWidth / 2f)
         canvas.drawOval(headRect, headPaint)
 

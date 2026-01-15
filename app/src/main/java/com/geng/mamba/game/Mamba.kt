@@ -165,7 +165,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             mambapoint.setLimits(minxMamba.toFloat(), maxxMamba.toFloat(),minyMamba.toFloat(),maxyMamba.toFloat())
             val bodyWidth = (Masterdata.totalWidth * dotratio).toFloat() * mambaSizeRatio
             val config = MambaView.Config(
-                headLength = bodyWidth * 1.5f * mambaLengthRatio,
+                headLength = bodyWidth * 2f * mambaLengthRatio,
                 middleLength = bodyWidth * 1.05f * mambaLengthRatio,
                 middleCount = 10,
                 tailLength = bodyWidth * 1.4f * mambaLengthRatio,
