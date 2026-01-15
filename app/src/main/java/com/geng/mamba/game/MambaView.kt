@@ -11,10 +11,8 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.geng.mamba.R
 import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
-import kotlin.math.sin
 
 class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     data class Config(
@@ -47,9 +45,6 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         strokeJoin = Paint.Join.ROUND
     }
     private val headPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-    }
-    private val tailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
     private val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -132,7 +127,6 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
         canvas.drawPath(bodyPath, bodyPaint)
         canvas.drawPath(bodyPath, bodyHighlightPaint)
-        drawTail(canvas)
         drawHead(canvas)
     }
 
@@ -156,23 +150,6 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         canvas.drawCircle(eyeOffsetX, eyeOffsetY, eyeRadius, eyePaint)
         canvas.drawCircle(eyeOffsetX, -eyeOffsetY, pupilRadius, pupilPaint)
         canvas.drawCircle(eyeOffsetX, eyeOffsetY, pupilRadius, pupilPaint)
-        canvas.restore()
-    }
-
-    private fun drawTail(canvas: Canvas) {
-        val tail = points.last()
-        val prev = points.getOrNull(points.size - 2) ?: tail
-        val angle = atan2(tail.y - prev.y, tail.x - prev.x)
-        val tailWidth = config.bodyWidth * 0.5f
-        canvas.save()
-        canvas.translate(tail.x, tail.y)
-        canvas.rotate(Math.toDegrees(angle).toFloat())
-        val tailPath = Path()
-        tailPath.moveTo(0f, 0f)
-        tailPath.lineTo(-config.tailLength, tailWidth / 2f)
-        tailPath.lineTo(-config.tailLength, -tailWidth / 2f)
-        tailPath.close()
-        canvas.drawPath(tailPath, tailPaint)
         canvas.restore()
     }
 
@@ -211,7 +188,6 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         bodyHighlightPaint.strokeWidth = config.bodyWidth * 0.55f
         bodyHighlightPaint.color = ContextCompat.getColor(context, R.color.mamba_highlight)
         headPaint.color = ContextCompat.getColor(context, R.color.mamba_head)
-        tailPaint.color = ContextCompat.getColor(context, R.color.mamba_body)
         eyePaint.color = ContextCompat.getColor(context, R.color.mamba_eye)
         pupilPaint.color = ContextCompat.getColor(context, R.color.mamba_pupil)
     }

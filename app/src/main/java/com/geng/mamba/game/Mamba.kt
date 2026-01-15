@@ -52,6 +52,8 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     lateinit var callback: MovementCallback
     private lateinit var mambapoint: MambaView
     private val mambaConfigRatio = 0.9f
+    private val mambaLengthRatio = 0.7f
+    private val mambaSizeRatio = 0.85f
     var initialized: Boolean = false
     private val minDistance: Int = 60
 //    private var width:Int = 0
@@ -161,12 +163,12 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
             mambapoint = MambaView(activity, null)
             mambapoint.setLimits(minxMamba.toFloat(), maxxMamba.toFloat(),minyMamba.toFloat(),maxyMamba.toFloat())
-            val bodyWidth = (Masterdata.totalWidth * dotratio).toFloat()
+            val bodyWidth = (Masterdata.totalWidth * dotratio).toFloat() * mambaSizeRatio
             val config = MambaView.Config(
-                headLength = bodyWidth * 1.5f,
-                middleLength = bodyWidth * 1.05f,
+                headLength = bodyWidth * 1.5f * mambaLengthRatio,
+                middleLength = bodyWidth * 1.05f * mambaLengthRatio,
                 middleCount = 10,
-                tailLength = bodyWidth * 1.4f,
+                tailLength = bodyWidth * 1.4f * mambaLengthRatio,
                 bodyWidth = bodyWidth * mambaConfigRatio
             )
             mambapoint.setConfig(config)
