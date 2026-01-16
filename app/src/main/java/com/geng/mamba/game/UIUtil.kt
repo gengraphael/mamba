@@ -174,22 +174,36 @@ fun gameover(
             }
             layout.addView(firstSpacer)
 
-            val summaryText = activity.getString(
-                R.string.text_dialog_gameover_summary,
+            val summaryText1 = activity.getString(
+                R.string.text_dialog_gameover_summary1,
                 points,
-                level,
-                highscorePlace
+                level
             )
-            val summaryView = TextView(activity).apply {
-                text = summaryText
+            val summaryView1 = TextView(activity).apply {
+                text = summaryText1
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
                 textSize = bodyTextSizeSp
             }
-            summaryView.setTextColor(bodyTextColor)
-            layout.addView(summaryView)
+            summaryView1.setTextColor(bodyTextColor)
+            layout.addView(summaryView1)
+
+            val summaryText2 = activity.getString(
+                R.string.text_dialog_gameover_summary2,
+                highscorePlace
+            )
+            val summaryView2 = TextView(activity).apply {
+                text = summaryText2
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                textSize = bodyTextSizeSp
+            }
+            summaryView2.setTextColor(bodyTextColor)
+            layout.addView(summaryView2)
 
             val secondSpacer = TextView(activity).apply {
                 layoutParams = ViewGroup.LayoutParams(
