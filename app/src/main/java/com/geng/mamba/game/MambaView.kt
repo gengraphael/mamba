@@ -174,8 +174,8 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val tongueThickness = headWidth * 0.12f
         tonguePaint.strokeWidth = tongueThickness
         val movementFactor = if (lastMovement > 0f) 1f else 0.2f
-        val baseOffset = headWidth * 0.22f
-        val wiggle = sin(tonguePhase) * headWidth * 0.12f * movementFactor
+        val baseOffset = 0f
+        val wiggle = sin(tonguePhase) * headWidth * 0.16f * movementFactor
 
         val path = Path().apply {
             moveTo(headLength * 0.92f, baseOffset)
