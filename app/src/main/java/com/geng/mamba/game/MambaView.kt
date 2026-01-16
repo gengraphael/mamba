@@ -170,7 +170,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
 
     private fun drawTongue(canvas: Canvas, headLength: Float, headWidth: Float) {
-        val tongueLength = headLength * 0.6f
+        val tongueLength = headLength * 0.4f
         val tongueThickness = headWidth * 0.12f
         tonguePaint.strokeWidth = tongueThickness
         val movementFactor = if (lastMovement > 0f) 1f else 0.2f
