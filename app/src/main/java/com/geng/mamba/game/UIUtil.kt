@@ -1,7 +1,6 @@
 package com.geng.mamba.game
 
 import android.app.Activity
-import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -94,7 +93,12 @@ fun wordart(
     }
 }
 
-fun gameover(activity: Activity) {
+fun gameover(
+    activity: Activity,
+    points: Int,
+    level: Int,
+    highscorePlace: Int,
+) {
     if (gameoverShown){
         return
     } else {
@@ -103,33 +107,105 @@ fun gameover(activity: Activity) {
             val builder = AlertDialog.Builder(activity)
             var dialog: AlertDialog? = null
 
+            // Editable setting: dialog padding in dp
+            val dialogPaddingDp = 24
+            // Editable setting: dialog minimum width in dp
+            val dialogMinWidthDp = 260
+            // Editable setting: heading text
+            val headingText = "GAME OVER"
+            // Editable setting: heading text size in sp
+            val headingTextSizeSp = 28f
+            // Editable setting: heading text color
+            val headingTextColor = Color.BLACK
+            // Editable setting: body text size in sp
+            val bodyTextSizeSp = 16f
+            // Editable setting: body text color
+            val bodyTextColor = Color.BLACK
+            // Editable setting: vertical gap height in dp (roughly one row of text)
+            val gapHeightDp = 18
+            // Editable setting: exit button icon resource
+            val exitIconResId = R.drawable.ic_exit_door
+            // Editable setting: exit button icon tint
+            val exitIconTint = Color.WHITE
+            // Editable setting: exit button size in dp
+            val exitButtonSizeDp = 52
+            // Editable setting: exit button corner radius in dp
+            val exitButtonCornerRadiusDp = 16f
+            // Editable setting: exit button background color
+            val exitButtonColor = ContextCompat.getColor(activity, R.color.game_green_dark)
+
+            val density = activity.resources.displayMetrics.density
+            val paddingPx = (dialogPaddingDp * density).toInt()
+            val minWidthPx = (dialogMinWidthDp * density).toInt()
+            val gapHeightPx = (gapHeightDp * density).toInt()
+            val exitButtonSizePx = (exitButtonSizeDp * density).toInt()
+            val exitButtonCornerRadiusPx = exitButtonCornerRadiusDp * density
+
             val layout = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                layoutParams = ViewGroup.LayoutParams(200, 100)
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
                 gravity = Gravity.CENTER
+                minimumWidth = minWidthPx
+                setPadding(paddingPx, paddingPx, paddingPx, paddingPx)
             }
             val background: Drawable? =
                 ContextCompat.getDrawable(activity, R.drawable.finish_dialog_background)
             layout.background = background
 
-            val textView = TextView(activity).apply {
-                text = activity.getString(R.string.text_dialog_gameover)
+            val headingView = TextView(activity).apply {
+                text = headingText
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
+                textSize = headingTextSizeSp
             }
-            textView.setTextColor(Color.BLACK)
-            layout.addView(textView)
+            headingView.setTextColor(headingTextColor)
+            layout.addView(headingView)
 
-            val okButton = Button(activity).apply {
-                text = activity.getString(R.string.text_btn_finish)
+            val firstSpacer = TextView(activity).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    gapHeightPx
+                )
+            }
+            layout.addView(firstSpacer)
+
+            val summaryText =
+                "You finished the game with $points points in the $level. level and this is the " +
+                    "$highscorePlace. place in your personal highscore list!"
+            val summaryView = TextView(activity).apply {
+                text = summaryText
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
+                textSize = bodyTextSizeSp
             }
-            okButton.setOnClickListener {
+            summaryView.setTextColor(bodyTextColor)
+            layout.addView(summaryView)
+
+            val secondSpacer = TextView(activity).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    gapHeightPx
+                )
+            }
+            layout.addView(secondSpacer)
+
+            val exitButton = ImageButton(activity).apply {
+                setImageDrawable(ContextCompat.getDrawable(activity, exitIconResId))
+                setColorFilter(exitIconTint)
+                contentDescription = activity.getString(R.string.text_btn_finish)
+                layoutParams = ViewGroup.LayoutParams(
+                    exitButtonSizePx,
+                    exitButtonSizePx
+                )
+            }
+            exitButton.setOnClickListener {
                 val backButton: ImageButton = activity.findViewById(R.id.btn_back)
                 gameoverShown = false
                 dialog?.dismiss()
@@ -151,14 +227,14 @@ fun gameover(activity: Activity) {
                     backButton.performClick()
                 }
             }
-            val okButtonLayout = GradientDrawable().apply {
+            val exitButtonLayout = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                setColor(ContextCompat.getColor(activity, R.color.game_green_dark))
+                setColor(exitButtonColor)
                 setStroke(0, Color.BLACK)
-                cornerRadius = 16f // Corner radius
+                cornerRadius = exitButtonCornerRadiusPx
             }
-            okButton.background = okButtonLayout
-            layout.addView(okButton)
+            exitButton.background = exitButtonLayout
+            layout.addView(exitButton)
 
             builder.setView(layout)
             dialog = builder.create()

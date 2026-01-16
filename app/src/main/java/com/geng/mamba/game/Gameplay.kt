@@ -3,6 +3,7 @@ package com.geng.mamba.game
 import android.app.Activity
 import com.geng.mamba.R
 import com.geng.mamba.helper.ConfigMainHelper
+import com.geng.mamba.helper.HighscoreEntry
 import com.geng.mamba.helper.Masterdata
 import kotlin.math.abs
 
@@ -31,6 +32,7 @@ class Gameplay(
     var alllevels = levels
     var currentlevel: Int = 0
     private var isHighscoreRecorded: Boolean = false
+    private var lastHighscoreTimestamp: Long? = null
     private var isAmountGamesPlayedRecorded: Boolean = false
     private var isCutCheckInProgress: Boolean = false
     private var isOccupiedCheckInProgress: Boolean = false
@@ -55,7 +57,11 @@ class Gameplay(
                             if (checkCatched()) {
                                 recordHighscore()
                                 recordAmountGamesPlayed()
-                                gameover(activity)
+                                val points = Masterdata.totalPoints
+                                val level = currentlevel + 1
+                                val highscorePlace = getHighscorePlace(points, lastHighscoreTimestamp)
+                                    .coerceAtLeast(1)
+                                gameover(activity, points, level, highscorePlace)
                                 mamba.stopMamba()
                                 spider.stopSpider()
                             }
@@ -284,6 +290,7 @@ class Gameplay(
         }
         isHighscoreRecorded = true
         val timestamp = System.currentTimeMillis()
+        lastHighscoreTimestamp = timestamp
         ConfigMainHelper().addHighscore(activity, Masterdata.totalPoints, timestamp)
     }
 
@@ -306,6 +313,21 @@ class Gameplay(
             return true
         }
         return false
+    }
+
+    private fun getHighscorePlace(points: Int, timestamp: Long?): Int {
+        val highscores = ConfigMainHelper().readHighscores(activity).sortedWith(
+            compareByDescending<HighscoreEntry> { it.points }.thenByDescending { it.timestamp }
+        )
+        if (highscores.isEmpty()) {
+            return 1
+        }
+        if (timestamp == null) {
+            val fallbackIndex = highscores.indexOfFirst { it.points == points }
+            return if (fallbackIndex >= 0) fallbackIndex + 1 else highscores.size
+        }
+        val index = highscores.indexOfFirst { it.points == points && it.timestamp == timestamp }
+        return if (index >= 0) index + 1 else highscores.size
     }
 
     fun stop() {
