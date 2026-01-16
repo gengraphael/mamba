@@ -13,6 +13,7 @@ import com.geng.mamba.R
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.sin
 
 class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     data class Config(
@@ -47,12 +48,20 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val headPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val tonguePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        color = 0xFFFF6FB5.toInt()
+    }
     private val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
     private val pupilPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private var tonguePhase = 0f
+    private var lastMovement = 0f
 
     init {
         setLayerType(LAYER_TYPE_HARDWARE, null)
@@ -105,6 +114,12 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             return
         }
         points.add(0, clamped)
+        val previous = points.getOrNull(1)
+        lastMovement = if (previous != null) {
+            hypot(clamped.x - previous.x, clamped.y - previous.y)
+        } else {
+            0f
+        }
         trimToLength()
         invalidate()
     }
@@ -141,6 +156,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         canvas.rotate(Math.toDegrees(angle.toDouble()).toFloat())
         val headRect = RectF(0f, -headWidth / 2f, headLength, headWidth / 2f)
         canvas.drawOval(headRect, headPaint)
+        drawTongue(canvas, headLength, headWidth)
 
         val eyeOffsetX = headLength * 0.65f
         val eyeOffsetY = headWidth * 0.22f
@@ -151,6 +167,31 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         canvas.drawCircle(eyeOffsetX, -eyeOffsetY, pupilRadius, pupilPaint)
         canvas.drawCircle(eyeOffsetX, eyeOffsetY, pupilRadius, pupilPaint)
         canvas.restore()
+    }
+
+    private fun drawTongue(canvas: Canvas, headLength: Float, headWidth: Float) {
+        val tongueLength = headLength * 0.6f
+        val tongueThickness = headWidth * 0.12f
+        tonguePaint.strokeWidth = tongueThickness
+        val movementFactor = if (lastMovement > 0f) 1f else 0.2f
+        val baseOffset = 0f
+        val wiggle = sin(tonguePhase) * headWidth * 0.16f * movementFactor
+
+        val path = Path().apply {
+            moveTo(headLength * 0.92f, baseOffset)
+            quadTo(
+                headLength + tongueLength * 0.35f,
+                baseOffset + wiggle,
+                headLength + tongueLength,
+                baseOffset
+            )
+        }
+        canvas.drawPath(path, tonguePaint)
+
+        if (lastMovement > 0f) {
+            tonguePhase = (tonguePhase + 0.08f + (lastMovement * 0.0025f)) % (2f * Math.PI.toFloat())
+            postInvalidateOnAnimation()
+        }
     }
 
     private fun trimToLength() {
