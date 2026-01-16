@@ -111,8 +111,8 @@ fun gameover(
             val dialogPaddingDp = 24
             // Editable setting: dialog minimum width in dp
             val dialogMinWidthDp = 260
-            // Editable setting: heading text
-            val headingText = "GAME OVER"
+            // Editable setting: heading text resource
+            val headingTextResId = R.string.text_dialog_gameover_heading
             // Editable setting: heading text size in sp
             val headingTextSizeSp = 28f
             // Editable setting: heading text color
@@ -156,7 +156,7 @@ fun gameover(
             layout.background = background
 
             val headingView = TextView(activity).apply {
-                text = headingText
+                text = activity.getString(headingTextResId)
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -174,9 +174,12 @@ fun gameover(
             }
             layout.addView(firstSpacer)
 
-            val summaryText =
-                "You finished the game with $points points in the $level. level and this is the " +
-                    "$highscorePlace. place in your personal highscore list!"
+            val summaryText = activity.getString(
+                R.string.text_dialog_gameover_summary,
+                points,
+                level,
+                highscorePlace
+            )
             val summaryView = TextView(activity).apply {
                 text = summaryText
                 layoutParams = ViewGroup.LayoutParams(
