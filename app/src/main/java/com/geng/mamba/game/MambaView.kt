@@ -170,15 +170,21 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
 
     private fun drawTongue(canvas: Canvas, headLength: Float, headWidth: Float) {
-        val tongueLength = headLength * 0.55f
+        val tongueLength = headLength * 0.6f
         val tongueThickness = headWidth * 0.12f
         tonguePaint.strokeWidth = tongueThickness
         val movementFactor = if (lastMovement > 0f) 1f else 0.2f
-        val wiggle = sin(tonguePhase) * headWidth * 0.18f * movementFactor
+        val baseOffset = headWidth * 0.22f
+        val wiggle = sin(tonguePhase) * headWidth * 0.12f * movementFactor
 
         val path = Path().apply {
-            moveTo(headLength * 0.92f, 0f)
-            quadTo(headLength + tongueLength * 0.35f, wiggle, headLength + tongueLength, 0f)
+            moveTo(headLength * 0.92f, baseOffset)
+            quadTo(
+                headLength + tongueLength * 0.35f,
+                baseOffset + wiggle,
+                headLength + tongueLength,
+                baseOffset
+            )
         }
         canvas.drawPath(path, tonguePaint)
 
