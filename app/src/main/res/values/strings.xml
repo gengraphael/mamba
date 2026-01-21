@@ -34,6 +34,12 @@
     <string name="text_dialog_gameover_summary2">This is the %1$d. place in your personal highscore list!</string>
     <string name="text_dialog_nohelp">The help function is not activated! \n\nIt can be switched on under "Settings" -> "Help".\n\nThen you can use this button to automatically fill in fields and errors will be marked in red.\n\n</string>
     <string name="text_btn_finish">OK</string>
+    <string name="text_howto_title">How-to</string>
+    <string name="text_howto_close">Close</string>
+    <string name="text_howto_section1_heading">Get Started</string>
+    <string name="text_howto_section1_body">Follow the steps on screen to set up your first puzzle. The layout adapts to your screen size, and each section keeps content readable even on small displays.</string>
+    <string name="text_howto_section2_heading">Explore More</string>
+    <string name="text_howto_section2_body">Scroll through additional tips, images, and explanations. New sections can be added later to expand this guide without changing the layout.</string>
 
     <string name="text_meta_level">Level</string>
     <string name="text_meta_mistakes">Mistakes</string>
