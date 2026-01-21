@@ -30,12 +30,22 @@ class MainActivity : AppCompatActivity() {
 
 
         manager.mainPage()
+        showHowtoOnFirstLaunch()
 
         // https://archive.org/details/mamba_spiel
     }
 
     private fun hideStatusBar(){
         supportActionBar?.hide()
+    }
+
+    private fun showHowtoOnFirstLaunch() {
+        val preferences = getSharedPreferences("mamba_prefs", MODE_PRIVATE)
+        val hasShownHowto = preferences.getBoolean("has_shown_howto", false)
+        if (!hasShownHowto) {
+            preferences.edit().putBoolean("has_shown_howto", true).apply()
+            manager.howtoPage()
+        }
     }
 
 }
