@@ -237,7 +237,7 @@ object Masterdata {
     }
 
     fun updateOccupiedAreaText(activity: Activity) {
-        val progressValue = ((occupiedAreaPercentage.coerceIn(0.0, 100.0) / 100.0) * 50).roundToInt()
+        val progressValue = (occupiedAreaPercentage.coerceIn(0.0, 100.0)).roundToInt()
 
         activity.runOnUiThread {
             val percentageView = activity.findViewById<ProgressBar>(R.id.text_occupied_area_percentage)

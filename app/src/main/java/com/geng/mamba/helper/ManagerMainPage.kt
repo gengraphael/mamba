@@ -23,7 +23,7 @@ class ManagerMainPage(private val activity: Activity){
         }
 
         // listener highscore button
-        val btnHighscore: Button = activity.findViewById(R.id.btn_noadds)
+        val btnHighscore: Button = activity.findViewById(R.id.btn_highscore)
         btnHighscore.setOnClickListener {
             manager.highscorePage()
         }

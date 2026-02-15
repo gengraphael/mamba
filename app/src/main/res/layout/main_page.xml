@@ -72,7 +72,7 @@
                 android:layout_height="10dp" />
 
             <Button
-                android:id="@+id/btn_noadds"
+                android:id="@+id/btn_highscore"
                 style="@style/MainButton"
                 android:background="@color/game_brown_dark"
                 android:text="@string/btn_main_page_highscore"
