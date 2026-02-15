@@ -46,18 +46,21 @@
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="?android:attr/actionModeCloseDrawable" />
 
-    <TextView
+    <ProgressBar
         android:id="@+id/text_occupied_area_percentage"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="0dp"
+        android:layout_height="8dp"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="40dp"
         android:layout_marginEnd="16dp"
-        android:background="@android:color/transparent"
-        android:textSize="18sp"
-        android:padding="4dp"
-        android:text="@string/text_occupied_area_percentage_initial"
-        android:textColor="@android:color/black"
-        android:textStyle="bold"
+        android:max="50"
+        android:progress="0"
+        android:progressBackgroundTint="#33000000"
+        android:progressTint="#FF43A047"
+        android:minHeight="8dp"
+        android:maxHeight="8dp"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
