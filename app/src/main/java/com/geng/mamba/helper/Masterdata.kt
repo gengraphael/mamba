@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Region
 import android.graphics.RegionIterator
+import android.widget.ProgressBar
 import android.widget.RelativeLayout
 import android.widget.TextView
 import com.geng.mamba.R
@@ -13,7 +14,7 @@ import com.geng.mamba.game.Point
 import com.geng.mamba.game.GameLine
 import com.geng.mamba.game.GameNet
 import com.geng.mamba.game.boarderratio
-import java.util.Locale
+import kotlin.math.roundToInt
 
 
 object Masterdata {
@@ -236,12 +237,11 @@ object Masterdata {
     }
 
     fun updateOccupiedAreaText(activity: Activity) {
-        val percentageString = String.format(Locale.getDefault(), "%.1f", occupiedAreaPercentage)
-        val displayText = activity.getString(R.string.text_occupied_area_percentage, percentageString)
+        val progressValue = ((occupiedAreaPercentage.coerceIn(0.0, 100.0) / 100.0) * 50).roundToInt()
 
         activity.runOnUiThread {
-            val percentageView = activity.findViewById<TextView>(R.id.text_occupied_area_percentage)
-            percentageView?.text = displayText
+            val percentageView = activity.findViewById<ProgressBar>(R.id.text_occupied_area_percentage)
+            percentageView?.progress = progressValue
         }
     }
 
