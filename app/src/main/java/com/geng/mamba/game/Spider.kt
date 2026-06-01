@@ -27,11 +27,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var minimalYSpider:Int = 0
     private var maximalYSpider:Int = 0
 
+    @Volatile
     private var moving:Boolean = true
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
     private var spiderNetsView: SpiderNetsView? = null
 
     var isSpiderInitialized: Boolean = false
+    @Volatile
     var isTouchInitialized: Boolean = false
     lateinit var callback: MovementCallback
 
@@ -148,8 +150,14 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     fun setPosition(position: Point) {
+        if (!this::spiderView.isInitialized) {
+            return
+        }
         Masterdata.spiderPosition = position.deepCopy()
         activity.runOnUiThread {
+            if (!moving || !this::spiderView.isInitialized) {
+                return@runOnUiThread
+            }
             spiderView.setMovementVector(0f, 0f)
             spiderView.updatePosition(
                 Masterdata.spiderPosition.x.toFloat(),
@@ -171,7 +179,10 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     private fun moveSpider() {
-        val (speed:Long, distance:Int) = speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.spiderspeed)
+        if (!moving || !this::spiderView.isInitialized) {
+            return
+        }
+        val (speed:Long, distance:Int) = MoveUtil.speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.spiderspeed)
 
         var isBoarder = false
         var isBoarderPrevious = false
@@ -221,8 +232,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
 
             if (movex!=0 || movey!=0){
+                if (!moving || !this::spiderView.isInitialized) {
+                    return
+                }
 
-                isBoarderPrevious = spiderView.isAtBorder()
+                isBoarderPrevious = isAtBorder(Masterdata.spiderPosition)
                 // new position
                 Masterdata.spiderPosition.x += movex
                 Masterdata.spiderPosition.y += movey
@@ -243,26 +257,35 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
                 val moveX = movex.toFloat()
                 val moveY = movey.toFloat()
-                spiderView.setMovementVector(moveX, moveY)
-                spiderView.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
-                isBoarder = spiderView.isAtBorder()
+                isBoarder = isAtBorder(Masterdata.spiderPosition)
 
                 var redraw_done = false
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    // redraw spider
-                    spiderView.reDraw()
+                    if (moving && this::spiderView.isInitialized) {
+                        // redraw spider
+                        spiderView.setMovementVector(moveX, moveY)
+                        spiderView.updatePosition(
+                            Masterdata.spiderPosition.x.toFloat(),
+                            Masterdata.spiderPosition.y.toFloat()
+                        )
+                        spiderView.reDraw()
+                    }
                     redraw_done=true
                 })
 
                 var line_done = false
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    //draw the line the spider is going
-                    drawSpiderWayLine()
+                    if (moving) {
+                        //draw the line the spider is going
+                        drawSpiderWayLine()
+                    }
                     line_done=true
                 })
 
                 // callback e.g. check clash of spider and mamba
-                callback.movement(CallbackCaller.Spider)
+                if (moving && this::callback.isInitialized) {
+                    callback.movement(CallbackCaller.Spider)
+                }
                 // save the current point for the polygone filling
                 addPoint2SpiderWay(Masterdata.spiderPosition)
 
@@ -312,6 +335,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
         Masterdata.totalPoints += earnedPoints.roundToInt()
         Masterdata.occupiedAreaPercentageLast = currentOccupiedAreaPercentage
         Masterdata.updatePointsText(activity, Masterdata.totalPoints)
+    }
+
+    private fun isAtBorder(position: Point): Boolean {
+        return position.x <= minimalXSpider ||
+            position.x >= maximalXSpider ||
+            position.y <= minimalYSpider ||
+            position.y >= maximalYSpider
     }
 
 
@@ -467,15 +497,18 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     // draws the line behind the spider
     private fun drawSpiderWayLine(){
-        if(Masterdata.spiderWayLine == null){
-            Masterdata.spiderWayLine = GameLine(activity)
-            Masterdata.spiderWayLine!!.elevation = Masterdata.elevation_spider_line
-            getLayout()?.addView(Masterdata.spiderWayLine, layoutParams)
+        if (!moving) {
+            return
         }
-        Masterdata.spiderWayLine!!.setPoints(Masterdata.spiderWayPoints)
-        Masterdata.spiderWayLine!!.bringToFront()
-        Masterdata.spiderWayLine!!.invalidate()
-        Masterdata.spiderWayLine!!.requestLayout()
+        val line = Masterdata.spiderWayLine ?: GameLine(activity).also {
+            it.elevation = Masterdata.elevation_spider_line
+            Masterdata.spiderWayLine = it
+            getLayout()?.addView(it, layoutParams)
+        }
+        line.setPoints(Masterdata.spiderWayPoints)
+        line.bringToFront()
+        line.invalidate()
+        line.requestLayout()
 
     }
 
@@ -492,7 +525,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
     @SuppressLint("ClickableViewAccessibility")
     fun touchMovementGeastureListener() {
         // Set an OnTouchListener on the RelativeLayout
-        if (!isTouchInitialized) {
+        if (isTouchInitialized) {
+            return
+        }
+        activity.runOnUiThread {
+            if (isTouchInitialized) {
+                return@runOnUiThread
+            }
             getLayout()?.setOnTouchListener { v, event ->
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
@@ -536,15 +575,23 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     fun stopSpider() {
         moving = false
-        activity.runOnUiThread {
-            spiderView.setMoving(false)
+        if (this::spiderView.isInitialized) {
+            activity.runOnUiThread {
+                if (this::spiderView.isInitialized) {
+                    spiderView.setMoving(false)
+                }
+            }
         }
     }
 
     fun startSpider() {
         moving = true
-        activity.runOnUiThread {
-            spiderView.setMoving(true)
+        if (this::spiderView.isInitialized) {
+            activity.runOnUiThread {
+                if (this::spiderView.isInitialized) {
+                    spiderView.setMoving(true)
+                }
+            }
         }
     }
 }

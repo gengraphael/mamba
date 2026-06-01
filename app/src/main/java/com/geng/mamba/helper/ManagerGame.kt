@@ -4,7 +4,6 @@ import android.app.Activity
 import android.widget.ImageButton
 import com.geng.mamba.R
 import com.geng.mamba.game.Gameplay
-import com.geng.mamba.game.Gametype
 import com.geng.mamba.game.Levelconfig
 import com.geng.mamba.game.Mamba
 import com.geng.mamba.game.Spider
@@ -21,6 +20,7 @@ class ManagerGame(private val activity: Activity) {
     private var adJob: Job? = null
     private val adInterval: Long = 60000
     private var isActiveAdd: Boolean = true
+    private var startupThread: Thread? = null
 
     private lateinit var mamba: Mamba
     private lateinit var spider: Spider
@@ -41,6 +41,8 @@ class ManagerGame(private val activity: Activity) {
         // listener back button
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
         btn_back.setOnClickListener {
+            cancelStartupThread()
+            stopAds()
             if (this::gp.isInitialized) {
                 gp.stop()
                 Continue().onBackPressed(activity, gp)
@@ -81,13 +83,14 @@ class ManagerGame(private val activity: Activity) {
         }
     }
 
-    fun gamePageCreated(gametype: Gametype){
-        val levels = Levelconfig().getLevel(gametype)
+    fun gamePageCreated(){
+        cancelStartupThread()
+        val levels = Levelconfig().getLevels()
 
         Masterdata.reset(activity)
         mamba = Mamba(activity, levels[0])
         spider = Spider(activity, levels[0])
-        gp = Gameplay(activity, mamba, spider, levels, gametype)
+        gp = Gameplay(activity, mamba, spider, levels)
         Continue().allowSavingOnBack()
 
         // setup Game
@@ -106,7 +109,7 @@ class ManagerGame(private val activity: Activity) {
 
         waitBothReady()
 
-        Thread {
+        startupThread = Thread {
             wordart(
                 activity,
                 arrayOf(
@@ -116,25 +119,32 @@ class ManagerGame(private val activity: Activity) {
                 600,
                 200,
                 R.color.purple_700,
-            )
-            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.purple_700)
-            Thread {mamba.walk()}.start()
-            Thread {spider.walk()}.start()
-        }.start()
+            ) { gp.active }
+            if (!gp.active || Thread.currentThread().isInterrupted) {
+                return@Thread
+            }
+            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.purple_700) { gp.active }
+            if (!gp.active || Thread.currentThread().isInterrupted) {
+                return@Thread
+            }
+            Thread { if (gp.active) mamba.walk() }.start()
+            Thread { if (gp.active) spider.walk() }.start()
+        }.also { it.start() }
 
 
     }
 
-    fun gamePage(manager: Manager, gametype: Gametype){
+    fun gamePage(manager: Manager){
         general(manager)
 
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
         btn_back.post {
-            gamePageCreated(gametype)
+            gamePageCreated()
         }
     }
 
     fun gamePageContinue(manager: Manager){
+        cancelStartupThread()
         general(manager)
 
         // continue Game
@@ -143,21 +153,25 @@ class ManagerGame(private val activity: Activity) {
             val state = Continue().readState(activity)
             if (state == null) {
                 Continue().clear(activity)
+                stopAds()
                 manager.mainPage()
                 return@post
             }
-            val levels = Levelconfig().getLevel(Gametype.TRAP)
-            val validatedState = Continue().readStateForLevels(activity, levels)
+            val levelconfig = Levelconfig()
+            val levels = levelconfig.getLevels()
+            val validatedState = Continue().readValidState(activity)
             if (validatedState == null) {
                 Continue().clear(activity)
+                stopAds()
                 manager.mainPage()
                 return@post
             }
+            val currentLevel = levelconfig.ensureLevel(levels, validatedState.levelIndex)
 
             Masterdata.reset(activity)
-            mamba = Mamba(activity, levels[validatedState.levelIndex])
-            spider = Spider(activity, levels[validatedState.levelIndex])
-            gp = Gameplay(activity, mamba, spider, levels, Gametype.TRAP)
+            mamba = Mamba(activity, currentLevel)
+            spider = Spider(activity, currentLevel)
+            gp = Gameplay(activity, mamba, spider, levels)
             gp.currentlevel = validatedState.levelIndex
             Continue().allowSavingOnBack()
 
@@ -174,27 +188,47 @@ class ManagerGame(private val activity: Activity) {
 
             waitBothReady()
 
-            Continue().applyState(activity, spider, validatedState, levels)
+            Continue().applyState(activity, spider, validatedState)
             mamba.setPosition(Masterdata.mambaPosition)
             spider.setPosition(Masterdata.spiderPosition)
 
-            Thread {
+            startupThread = Thread {
                 wordart(
                     activity,
                     arrayOf(stringCONTINUE,stringIN,),
                     600,
                     200,
                     R.color.purple_700,
-                )
-                wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.purple_700)
-                Thread { mamba.walk() }.start()
-                Thread { spider.walk() }.start()
-            }.start()
+                ) { gp.active }
+                if (!gp.active || Thread.currentThread().isInterrupted) {
+                    return@Thread
+                }
+                wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.purple_700) { gp.active }
+                if (!gp.active || Thread.currentThread().isInterrupted) {
+                    return@Thread
+                }
+                Thread { if (gp.active) mamba.walk() }.start()
+                Thread { if (gp.active) spider.walk() }.start()
+            }.also { it.start() }
         }
     }
 
     fun loadAd() {
+        if (!isActiveAdd || !this::adView.isInitialized) {
+            return
+        }
         val adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)
+    }
+
+    private fun cancelStartupThread() {
+        startupThread?.interrupt()
+        startupThread = null
+    }
+
+    private fun stopAds() {
+        isActiveAdd = false
+        adJob?.cancel()
+        adJob = null
     }
 }

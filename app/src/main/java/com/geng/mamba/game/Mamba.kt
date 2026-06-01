@@ -68,6 +68,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     private var maxyMamba:Int = 0
 
 //    private var dotsize: Int = 0
+    @Volatile
     private var moving:Boolean = true
     private var boarderdistance: Double = Double.POSITIVE_INFINITY
 
@@ -81,6 +82,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     }
 
     fun resetMamba(){
+        if (!this::mambapoint.isInitialized) {
+            return
+        }
         val xRange = maxxMamba - minxMamba
         val yRange = maxyMamba - minyMamba
         val minX = minxMamba + (xRange * 0.25).toInt()
@@ -144,6 +148,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
     fun initMamba() {
         activity.runOnUiThread(Runnable {
+            if (!moving) {
+                return@Runnable
+            }
 //            val layout = getLayout()
 //            if (layout != null) {
 //                width = (layout.width )
@@ -181,9 +188,15 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     }
 
     fun setPosition(position: Point) {
+        if (!this::mambapoint.isInitialized) {
+            return
+        }
         Masterdata.mambaPositionPrevious = Masterdata.mambaPosition.deepCopy()
         Masterdata.mambaPosition = position.deepCopy()
         activity.runOnUiThread {
+            if (!moving || !this::mambapoint.isInitialized) {
+                return@runOnUiThread
+            }
             mambapoint.updatePosition(
                 Masterdata.mambaPosition.x.toFloat(),
                 Masterdata.mambaPosition.y.toFloat()
@@ -216,7 +229,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     }
 
     private fun move(newDirection: Masterdata.MoveDirection, togoDistance: Int) {
-        val (speed:Long, distance:Int) = speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.mambaspeed)
+        if (!moving || !this::mambapoint.isInitialized) {
+            return
+        }
+        val (speed:Long, distance:Int) = MoveUtil.speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.mambaspeed)
         var finished = false
         var distanceWalked = 0
 
@@ -250,6 +266,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             //    Log.d("Mamba", "gp - Mamba: move1 ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
             //}
             if (movex!=0 || movey!=0){
+                if (!moving) {
+                    return
+                }
                 val targetPosition = Point(
                     Masterdata.mambaPosition.x + movex,
                     Masterdata.mambaPosition.y + movey
@@ -262,18 +281,22 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
                 Masterdata.mambaPosition.x = targetPosition.x
                 Masterdata.mambaPosition.y = targetPosition.y
-                mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
 
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                    if (!moving || !this::mambapoint.isInitialized) {
+                        return@Runnable
+                    }
                     //movedots(mambapoint.circleX-distance, mambapoint.circleY)
-                    //mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
+                    mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
                     mambapoint.reDraw()
                     mambapoint.bringToFront()
                     mambapoint.requestLayout()
                 })
 
-                Thread { callback.movement(CallbackCaller.Mamba) }.start()
+                if (moving && this::callback.isInitialized) {
+                    Thread { callback.movement(CallbackCaller.Mamba) }.start()
+                }
 
                 distanceWalked += distance
             }

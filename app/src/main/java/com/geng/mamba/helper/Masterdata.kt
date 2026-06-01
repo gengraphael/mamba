@@ -271,6 +271,7 @@ object Masterdata {
                 RelativeLayout.LayoutParams.MATCH_PARENT
             )
             val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
+                ?: return@runOnUiThread
 
             // äußere begrenzungslinie des spielfeldes
             var innerGamefieldPoints = mutableListOf<Point>()
@@ -279,7 +280,7 @@ object Masterdata {
             innerGamefieldPoints.add(edgeRightLower)
             innerGamefieldPoints.add(edgeLeftLower)
             innerGamefield = GameNet(activity, innerGamefieldPoints, R.color.game_blue_bright)
-            outerGameLine!!.elevation = elevation_background
+            innerGamefield?.elevation = elevation_background
             layout.addView(innerGamefield, layoutParams)
         }
     }
@@ -293,10 +294,14 @@ object Masterdata {
             val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
 
             // äußere begrenzungslinie des spielfeldes
+            if (layout == null) {
+                return@runOnUiThread
+            }
             outerGameLine = GameLine(activity)
-            outerGameLine!!.setColor(R.color.black)
-            outerGameLine!!.setStrokeWidth(6f)
-            outerGameLine!!.elevation = elevation_border
+            val line = outerGameLine ?: return@runOnUiThread
+            line.setColor(R.color.black)
+            line.setStrokeWidth(6f)
+            line.elevation = elevation_border
             var outerGameLinePoints = mutableListOf<Point>()
             outerGameLinePoints.add(edgeLeftUpper)
             outerGameLinePoints.add(edgeRightUpper)
@@ -304,12 +309,15 @@ object Masterdata {
             outerGameLinePoints.add(edgeLeftLower)
             outerGameLinePoints.add(edgeLeftUpper)
             outerGameLinePoints.add(edgeRightUpper)
-            outerGameLine!!.setPoints(outerGameLinePoints)
-            layout.addView(outerGameLine, layoutParams)
+            line.setPoints(outerGameLinePoints)
+            layout.addView(line, layoutParams)
         }
     }
     fun setGameArea(activity: Activity){
-        val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
+        val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view) ?: run {
+            gamerAreaInitialized = true
+            return
+        }
         totalWidth = (layout.width ).toInt()
         totalHeight = (layout.height ).toInt()
         minimalX = (totalWidth* boarderratio).toInt()

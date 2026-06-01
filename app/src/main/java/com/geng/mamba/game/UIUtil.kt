@@ -14,7 +14,6 @@ import androidx.core.content.ContextCompat
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
-import android.util.DisplayMetrics
 import android.view.animation.DecelerateInterpolator
 import com.geng.mamba.R
 import com.geng.mamba.helper.Continue
@@ -33,17 +32,28 @@ fun wordart(
     millsIncrease: Long,
     millsVisible: Long,
     textColorRes: Int,
+    shouldContinue: () -> Boolean = { true },
 ){
     val waitBuffer:Long=50
     var finished=false
     val showWordart = {
-        val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
-        val metrics = DisplayMetrics()
-        activity.windowManager.defaultDisplay.getMetrics(metrics)
+        val metrics = activity.resources.displayMetrics
 
         for(text in texts){
+            if (!shouldContinue() || Thread.currentThread().isInterrupted) {
+                break
+            }
             var finished = false
             activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                if (!shouldContinue()) {
+                    finished = true
+                    return@Runnable
+                }
+                val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
+                    ?: run {
+                        finished = true
+                        return@Runnable
+                    }
                 val textView = TextView(activity).apply {
                     this.text = text
                     gravity = Gravity.CENTER
@@ -66,19 +76,34 @@ fun wordart(
                     .setInterpolator(DecelerateInterpolator())
                     .setDuration(millsIncrease)
                     .withEndAction {
-                        Handler(Looper.getMainLooper()).postDelayed({
-                            textView.animate()
-                                .alpha(0f)
-                                .setDuration(200L)
-                                .withEndAction {
+                        if (!shouldContinue()) {
+                            rootView.removeView(textView)
+                            finished=true
+                        } else {
+                            Handler(Looper.getMainLooper()).postDelayed({
+                                if (!shouldContinue()) {
                                     rootView.removeView(textView)
                                     finished=true
+                                } else {
+                                    textView.animate()
+                                        .alpha(0f)
+                                        .setDuration(200L)
+                                        .withEndAction {
+                                            rootView.removeView(textView)
+                                            finished=true
+                                        }
                                 }
-                        }, millsVisible)
+                            }, millsVisible)
+                        }
                     }
             })
-            while(!finished){
-                Thread.sleep(25)
+            while(!finished && shouldContinue() && !Thread.currentThread().isInterrupted){
+                try {
+                    Thread.sleep(25)
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    break
+                }
             }
             //Thread.sleep(waitBuffer)
             //Thread.sleep(millsIncrease+millsVisible+waitBuffer)
@@ -88,8 +113,13 @@ fun wordart(
 
 
     Thread {showWordart()}.start()
-    while (!finished){
-        Thread.sleep(10)
+    while (!finished && shouldContinue() && !Thread.currentThread().isInterrupted){
+        try {
+            Thread.sleep(10)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            break
+        }
     }
 }
 

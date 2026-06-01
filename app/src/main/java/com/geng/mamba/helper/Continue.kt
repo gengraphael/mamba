@@ -1,9 +1,7 @@
 package com.geng.mamba.helper
 
 import android.app.Activity
-import com.geng.mamba.game.Gametype
 import com.geng.mamba.game.Gameplay
-import com.geng.mamba.game.Level
 import com.geng.mamba.game.Point
 import com.geng.mamba.game.Spider
 import org.json.JSONArray
@@ -44,10 +42,6 @@ class Continue {
         if (!allowSaveOnBack) {
             return
         }
-        if (gameplay.gametype != Gametype.TRAP) {
-            clear(activity)
-            return
-        }
         val state = ContinueState(
             levelIndex = gameplay.currentlevel,
             totalPoints = Masterdata.totalPoints,
@@ -80,9 +74,9 @@ class Continue {
         return parseState(raw)
     }
 
-    fun readStateForLevels(activity: Activity, levels: List<Level>): ContinueState? {
+    fun readValidState(activity: Activity): ContinueState? {
         val state = readState(activity) ?: return null
-        if (state.levelIndex < 0 || state.levelIndex >= levels.size) {
+        if (state.levelIndex < 0) {
             return null
         }
         return state
@@ -91,10 +85,9 @@ class Continue {
     fun applyState(
         activity: Activity,
         spider: Spider,
-        state: ContinueState,
-        levels: List<Level>
+        state: ContinueState
     ): ContinueState {
-        if (state.levelIndex < 0 || state.levelIndex >= levels.size) {
+        if (state.levelIndex < 0) {
             throw IllegalArgumentException("Invalid continue level index.")
         }
 

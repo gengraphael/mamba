@@ -3,7 +3,6 @@ package com.geng.mamba.helper
 import android.app.Activity
 import android.util.Log
 import com.geng.mamba.R
-import com.geng.mamba.game.Gametype
 import com.geng.mamba.isAdfree
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
@@ -113,7 +112,7 @@ class Manager(private val activity: Activity) {
     }
 
     fun gamePage() {
-        ManagerGame(activity).gamePage(this, Gametype.TRAP)
+        ManagerGame(activity).gamePage(this)
         isActiveAdd = false
     }
 
