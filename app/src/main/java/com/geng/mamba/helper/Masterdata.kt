@@ -28,10 +28,12 @@ object Masterdata {
 
     // spider
     var spiderPosition: Point= Point(0,0)
-    var spiderWayPoints = mutableListOf<Point>()
+    private val spiderStateLock = Any()
+    private val spiderWayPoints = mutableListOf<Point>()
     var spiderWayLine: GameLine? = null
-    var spiderWayLineUnbiten: Boolean = true
-    var spiderNetsList = mutableListOf<MutableList<Point>>()
+    @Volatile
+    private var spiderWayLineUnbiten: Boolean = true
+    private val spiderNetsList = mutableListOf<MutableList<Point>>()
     var occupiedAreaPercentage: Double = 0.0
     var occupiedAreaPercentageLast: Double = 0.0
     var occupiedAreaGoal: Double = 0.0
@@ -97,23 +99,159 @@ object Masterdata {
      * Setzt alle laufenden Netz- und Flaechenwerte fuer ein neues Level zurueck.
      */
     fun defaults(activity: Activity){
-        spiderWayPoints.clear()
-        spiderWayLineUnbiten = true
-        spiderNetsList.clear()
+        synchronized(spiderStateLock) {
+            spiderWayPoints.clear()
+            spiderWayLineUnbiten = true
+            spiderNetsList.clear()
+            spiderOccupiedRegion = null
+        }
         occupiedAreaPercentage = 0.0
-        spiderOccupiedRegion = null
+    }
+
+    /**
+     * Entfernt alle Wegpunkte der aktuellen Spinnenlinie.
+     */
+    fun clearSpiderWayPoints() {
+        synchronized(spiderStateLock) {
+            spiderWayPoints.clear()
+        }
+    }
+
+    /**
+     * Liefert den aktuellen Status der Spinnenlinie.
+     */
+    fun isSpiderWayLineUnbiten(): Boolean {
+        return synchronized(spiderStateLock) {
+            spiderWayLineUnbiten
+        }
+    }
+
+    /**
+     * Setzt den Status der Spinnenlinie thread-sicher.
+     */
+    fun setSpiderWayLineUnbiten(isUnbiten: Boolean) {
+        synchronized(spiderStateLock) {
+            spiderWayLineUnbiten = isUnbiten
+        }
+    }
+
+    /**
+     * Fuegt eine Kopie eines Wegpunktes thread-sicher zur aktuellen Spinnenlinie hinzu.
+     */
+    fun addSpiderWayPoint(position: Point) {
+        synchronized(spiderStateLock) {
+            spiderWayPoints.add(position.deepCopy())
+        }
+    }
+
+    /**
+     * Ersetzt die aktuelle Spinnenlinie durch eine Kopie der uebergebenen Punkte.
+     */
+    fun replaceSpiderWayPoints(points: List<Point>) {
+        synchronized(spiderStateLock) {
+            spiderWayPoints.clear()
+            spiderWayPoints.addAll(points.map { it.deepCopy() })
+        }
+    }
+
+    /**
+     * Liefert eine schnelle Momentaufnahme der aktuellen Spinnenlinie.
+     */
+    fun spiderWayPointsSnapshot(): List<Point> {
+        return synchronized(spiderStateLock) {
+            spiderWayPoints.toList()
+        }
+    }
+
+    /**
+     * Liefert eine schnelle Momentaufnahme der sichtbaren Spinnenlinie, wenn sie ungebissen ist.
+     */
+    fun drawableSpiderWayPointsSnapshot(): List<Point> {
+        return synchronized(spiderStateLock) {
+            if (!spiderWayLineUnbiten) {
+                emptyList()
+            } else {
+                spiderWayPoints.toList()
+            }
+        }
+    }
+
+    /**
+     * Prueft thread-sicher, ob Spinnen-Wegpunkte vorhanden sind.
+     */
+    fun hasSpiderWayPoints(): Boolean {
+        return synchronized(spiderStateLock) {
+            spiderWayPoints.isNotEmpty()
+        }
+    }
+
+    /**
+     * Liefert die Anzahl aktueller Spinnen-Wegpunkte.
+     */
+    fun spiderWayPointCount(): Int {
+        return synchronized(spiderStateLock) {
+            spiderWayPoints.size
+        }
+    }
+
+    /**
+     * Konsumiert die aktuelle Spinnenlinie fuer ein Netzpolygon und behaelt den letzten Punkt.
+     */
+    fun consumeSpiderWayPointsForNet(): List<Point>? {
+        return synchronized(spiderStateLock) {
+            if (spiderWayPoints.size < 2) {
+                null
+            } else {
+                val snapshot = spiderWayPoints.toList()
+                val lastSpiderPoint = snapshot.last().deepCopy()
+                spiderWayPoints.clear()
+                spiderWayPoints.add(lastSpiderPoint)
+                snapshot
+            }
+        }
+    }
+
+    /**
+     * Markiert die aktuelle Spinnenlinie als geschnitten und leert ihre Punkte.
+     */
+    fun cutSpiderWayLine() {
+        synchronized(spiderStateLock) {
+            spiderWayLineUnbiten = false
+            spiderWayPoints.clear()
+        }
+    }
+
+    /**
+     * Prueft thread-sicher, ob gespeicherte Netzpolygone existieren.
+     */
+    fun hasSpiderNets(): Boolean {
+        return synchronized(spiderStateLock) {
+            spiderNetsList.isNotEmpty()
+        }
+    }
+
+    /**
+     * Liefert eine schnelle Momentaufnahme aller gespeicherten Netzpolygone.
+     */
+    fun spiderNetsSnapshot(): List<List<Point>> {
+        return synchronized(spiderStateLock) {
+            spiderNetsList.map { polygon -> polygon.toList() }
+        }
     }
 
     /**
      * Fuegt ein neues Netzpolygon hinzu und aktualisiert die besetzte Flaeche.
      */
     fun addSpiderNetPolygon(polygon: MutableList<Point>, activity: Activity? = null) {
-        spiderNetsList.add(polygon)
-        createRegionFromPolygon(polygon)?.let { region ->
-            if (spiderOccupiedRegion == null) {
-                spiderOccupiedRegion = Region(region)
-            } else {
-                spiderOccupiedRegion?.op(region, Region.Op.UNION)
+        val polygonCopy = polygon.map { it.deepCopy() }.toMutableList()
+        synchronized(spiderStateLock) {
+            spiderNetsList.add(polygonCopy)
+            createRegionFromPolygon(polygonCopy)?.let { region ->
+                if (spiderOccupiedRegion == null) {
+                    spiderOccupiedRegion = Region(region)
+                } else {
+                    spiderOccupiedRegion?.op(region, Region.Op.UNION)
+                }
             }
         }
         updateOccupiedAreaPercentage(activity)
@@ -178,31 +316,32 @@ object Masterdata {
         }
 
 
-        if (spiderNetsList.isEmpty()) {
-            occupiedAreaPercentage = 0.0
-            activity?.let { updateOccupiedAreaText(it) }
-            return
-        }
-
-        val unionRegion = spiderOccupiedRegion ?: run {
-            val newRegion = Region()
-            var hasRegion = false
-            spiderNetsList.forEach { polygon ->
-                val region = createRegionFromPolygon(polygon)
-                if (region != null) {
-                    if (!hasRegion) {
-                        newRegion.set(region)
-                        hasRegion = true
+        val unionRegion = synchronized(spiderStateLock) {
+            if (spiderNetsList.isEmpty()) {
+                null
+            } else {
+                val union = spiderOccupiedRegion ?: run {
+                    val newRegion = Region()
+                    var hasRegion = false
+                    spiderNetsList.forEach { polygon ->
+                        val region = createRegionFromPolygon(polygon)
+                        if (region != null) {
+                            if (!hasRegion) {
+                                newRegion.set(region)
+                                hasRegion = true
+                            } else {
+                                newRegion.op(region, Region.Op.UNION)
+                            }
+                        }
+                    }
+                    if (hasRegion) {
+                        spiderOccupiedRegion = Region(newRegion)
+                        newRegion
                     } else {
-                        newRegion.op(region, Region.Op.UNION)
+                        null
                     }
                 }
-            }
-            if (hasRegion) {
-                spiderOccupiedRegion = Region(newRegion)
-                newRegion
-            } else {
-                null
+                union?.let { Region(it) }
             }
         }
 

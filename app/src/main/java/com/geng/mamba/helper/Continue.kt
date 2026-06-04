@@ -59,9 +59,9 @@ class Continue {
             totalPoints = Masterdata.totalPoints,
             mambaPosition = Masterdata.mambaPosition.deepCopy(),
             spiderPosition = Masterdata.spiderPosition.deepCopy(),
-            spiderWayLineUnbiten = Masterdata.spiderWayLineUnbiten,
-            spiderWayPoints = Masterdata.spiderWayPoints.map { it.deepCopy() },
-            spiderNets = Masterdata.spiderNetsList.map { polygon -> polygon.map { it.deepCopy() } },
+            spiderWayLineUnbiten = Masterdata.isSpiderWayLineUnbiten(),
+            spiderWayPoints = Masterdata.spiderWayPointsSnapshot().map { it.deepCopy() },
+            spiderNets = Masterdata.spiderNetsSnapshot().map { polygon -> polygon.map { it.deepCopy() } },
             occupiedAreaPercentageLast = Masterdata.occupiedAreaPercentageLast
         )
         saveState(activity, state)
@@ -116,13 +116,11 @@ class Continue {
         }
 
         Masterdata.defaults(activity)
-        Masterdata.spiderWayLineUnbiten = state.spiderWayLineUnbiten
+        Masterdata.setSpiderWayLineUnbiten(state.spiderWayLineUnbiten)
         Masterdata.totalPoints = state.totalPoints
         Masterdata.occupiedAreaPercentageLast = state.occupiedAreaPercentageLast
-        Masterdata.spiderWayPoints.clear()
-        Masterdata.spiderWayPoints.addAll(state.spiderWayPoints.map { it.deepCopy() })
+        Masterdata.replaceSpiderWayPoints(state.spiderWayPoints)
 
-        Masterdata.spiderNetsList.clear()
         state.spiderNets.forEach { polygon ->
             Masterdata.addSpiderNetPolygon(polygon.map { it.deepCopy() }.toMutableList(), activity)
         }

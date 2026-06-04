@@ -7,7 +7,6 @@ import android.graphics.Path
 import android.view.View
 import androidx.core.content.ContextCompat
 import com.geng.mamba.R
-import com.geng.mamba.helper.Masterdata
 
 
 class GameLine(context: Context) : View(context) {
@@ -63,13 +62,11 @@ class GameLine(context: Context) : View(context) {
 
 
     /**
-     * Ersetzt die Linienpunkte und zeichnet nur, solange die Spinnenlinie ungebissen ist.
+     * Ersetzt die Linienpunkte durch eine unabhaengige Kopie der uebergebenen Punkte.
      */
     fun setPoints(newPoints: List<Point>) {
         points.clear()
-        if(Masterdata.spiderWayLineUnbiten){
-            points.addAll(newPoints)
-        }
+        points.addAll(newPoints.map { it.deepCopy() })
         invalidate()
     }
 }

@@ -43,7 +43,7 @@ class Point(x:Int, y:Int) {
 /**
  * Prueft per Ray-Casting, ob ein Punkt innerhalb eines Polygons liegt.
  */
-fun isPointInsidePolygon(point: Point, polygon: MutableList<Point>): Boolean {
+fun isPointInsidePolygon(point: Point, polygon: List<Point>): Boolean {
     var intersectCount = 0
     for (i in polygon.indices) {
         val j = (i + 1) % polygon.size

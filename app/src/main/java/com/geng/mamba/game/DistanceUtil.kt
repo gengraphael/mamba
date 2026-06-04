@@ -32,7 +32,7 @@ fun simplifyPoints(points: MutableList<Point>): MutableList<Point> {
 /**
  * Berechnet die kleinste Distanz eines Punktes zu allen Polygonkanten.
  */
-fun distanceToPolygonEdges(point: Point, polygon: MutableList<Point>): Double {
+fun distanceToPolygonEdges(point: Point, polygon: List<Point>): Double {
     if (polygon.size < 2) return Double.NaN
 
     var minDistance = Double.POSITIVE_INFINITY
@@ -54,7 +54,7 @@ fun distanceToPolygonEdges(point: Point, polygon: MutableList<Point>): Double {
  * Berechnet die Distanz der Mamba zum naechsten Spinnennetz oder unendlich ohne Netz.
  */
 fun calcMambaDistance(point: Point = Masterdata.mambaPosition): Double {
-    val allNetPolygons = Masterdata.spiderNetsList
+    val allNetPolygons = Masterdata.spiderNetsSnapshot()
 
     var smallesDistance = Double.POSITIVE_INFINITY
     for (polygon in allNetPolygons) {

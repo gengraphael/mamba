@@ -111,7 +111,8 @@ class Gameplay(
         val line = Masterdata.spiderWayLine ?: run {
             return
         }
-        if (Masterdata.spiderWayPoints.isEmpty()) {
+        val spiderWayPoints = Masterdata.spiderWayPointsSnapshot()
+        if (spiderWayPoints.isEmpty()) {
             return
         }
 
@@ -121,11 +122,11 @@ class Gameplay(
         val by = mambaPosition.y.toDouble()
         val mambaRadius = (Masterdata.totalWidth * dotratio) / 2.0 + 2.0
         val radiusSquared = mambaRadius * mambaRadius
-        val pointCount = Masterdata.spiderWayPoints.size
+        val pointCount = spiderWayPoints.size
 
         val hit = (0 until pointCount - 1).any { index ->
-                val start = Masterdata.spiderWayPoints[index]
-                val end = Masterdata.spiderWayPoints[index + 1]
+                val start = spiderWayPoints[index]
+                val end = spiderWayPoints[index + 1]
                 val cx = start.x.toDouble()
                 val cy = start.y.toDouble()
                 val dx = end.x.toDouble()
@@ -148,13 +149,12 @@ class Gameplay(
 
         if (hit) {
             //# clear everything
-            Masterdata.spiderWayLineUnbiten = false
-            Masterdata.spiderWayPoints.clear()
+            Masterdata.cutSpiderWayLine()
             activity.runOnUiThread {
                 if (!active) {
                     return@runOnUiThread
                 }
-                line.setPoints(Masterdata.spiderWayPoints)
+                line.setPoints(emptyList())
             }
         }
     }

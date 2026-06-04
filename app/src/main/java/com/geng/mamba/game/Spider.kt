@@ -68,7 +68,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
             BorderSide.NONE -> Masterdata.MoveDirection.WEST
         }
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
-        Masterdata.spiderWayPoints.clear()
+        Masterdata.clearSpiderWayPoints()
         addPoint2SpiderWay(Masterdata.spiderPosition)
         spiderView.setMovementVector(0f, 0f)
         spiderView.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
@@ -93,13 +93,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
      * Stellt sicher, dass die View fuer gefuellte Spinnennetze existiert und neu zeichnet.
      */
     fun ensureSpiderNetsView() {
-        if (Masterdata.spiderNetsList.isEmpty()) {
+        if (!Masterdata.hasSpiderNets()) {
             return
         }
         activity.runOnUiThread {
             if (spiderNetsView == null) {
                 val layoutParams = createMatchParentLayoutParams()
-                spiderNetsView = SpiderNetsView(activity, { Masterdata.spiderNetsList }, R.color.gray).apply {
+                spiderNetsView = SpiderNetsView(activity, { Masterdata.spiderNetsSnapshot() }, R.color.gray).apply {
                     elevation = Masterdata.elevation_spider_net
                 }
                 getLayout()?.addView(spiderNetsView, layoutParams)
@@ -112,7 +112,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
      * Stellt sicher, dass die aktuelle Spinnen-Weglinie im Layout sichtbar ist.
      */
     fun ensureSpiderWayLine() {
-        if (!Masterdata.spiderWayLineUnbiten || Masterdata.spiderWayPoints.isEmpty()) {
+        val wayPoints = Masterdata.drawableSpiderWayPointsSnapshot()
+        if (wayPoints.isEmpty()) {
             return
         }
         activity.runOnUiThread {
@@ -122,7 +123,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
                 getLayout()?.addView(Masterdata.spiderWayLine, createMatchParentLayoutParams())
             }
-            Masterdata.spiderWayLine?.setPoints(Masterdata.spiderWayPoints)
+            Masterdata.spiderWayLine?.setPoints(wayPoints)
             Masterdata.spiderWayLine?.bringToFront()
             Masterdata.spiderWayLine?.invalidate()
         }
@@ -228,7 +229,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         movey = -distance
                     }
                     if (Masterdata.spiderPosition.x==maximalXSpider || Masterdata.spiderPosition.x==minimalXSpider){
-                        Masterdata.spiderWayPoints.clear()
+                        Masterdata.clearSpiderWayPoints()
                     }
                 }
                 Masterdata.MoveDirection.SOUTH -> {
@@ -237,7 +238,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         movey = distance
                     }
                     if (Masterdata.spiderPosition.x==maximalXSpider || Masterdata.spiderPosition.x==minimalXSpider){
-                        Masterdata.spiderWayPoints.clear()
+                        Masterdata.clearSpiderWayPoints()
                     }
                 }
                 Masterdata.MoveDirection.EAST -> {
@@ -246,7 +247,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         movey = 0
                     }
                     if (Masterdata.spiderPosition.y==minimalYSpider || Masterdata.spiderPosition.y==maximalYSpider){
-                        Masterdata.spiderWayPoints.clear()
+                        Masterdata.clearSpiderWayPoints()
                     }
                 }
                 Masterdata.MoveDirection.WEST -> {
@@ -255,7 +256,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         movey = 0
                     }
                     if (Masterdata.spiderPosition.y==minimalYSpider || Masterdata.spiderPosition.y==maximalYSpider){
-                        Masterdata.spiderWayPoints.clear()
+                        Masterdata.clearSpiderWayPoints()
                     }
                 }
             }
@@ -321,11 +322,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
 
                 // check if spider is again at the border and then fill the polygone
-                if (Masterdata.spiderWayPoints.size > 1 && isBoarder && !isBoarderPrevious) {
+                if (Masterdata.spiderWayPointCount() > 1 && isBoarder && !isBoarderPrevious) {
                     addPoint2SpiderWay(Masterdata.spiderPosition)
                     fillSpiderNet()
                     updatePoints()
-                    Masterdata.spiderWayLineUnbiten = true
+                    Masterdata.setSpiderWayLineUnbiten(true)
                     Masterdata.drawBoarder(activity)
                 }
 
@@ -398,8 +399,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
      * Schliesst den gelaufenen Spinnenpfad zu einem Netzpolygon und speichert es.
      */
     private fun fillSpiderNet() {
-        var spiderNetsPolygon = Masterdata.spiderWayPoints.map { it.deepCopy() }.toMutableList()
-        val spiderNetsPolygonAlternative = Masterdata.spiderWayPoints.map { it.deepCopy() }.toMutableList()
+        val spiderWayPoints = Masterdata.consumeSpiderWayPointsForNet() ?: return
+        var spiderNetsPolygon = spiderWayPoints.map { it.deepCopy() }.toMutableList()
+        val spiderNetsPolygonAlternative = spiderWayPoints.map { it.deepCopy() }.toMutableList()
 
         val firstSide = getBorderSideOfPoint(spiderNetsPolygon.first())
         val lastSide = getBorderSideOfPoint(spiderNetsPolygon.last())
@@ -518,15 +520,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
             }
         }
 
-        val lastSpiderPoint = Masterdata.spiderWayPoints.last().deepCopy()
-        Masterdata.spiderWayPoints.clear()
-        Masterdata.spiderWayPoints.add(lastSpiderPoint)
-
         Masterdata.addSpiderNetPolygon(simplifyPoints(spiderNetsPolygon), activity)
-        if(Masterdata.spiderWayLineUnbiten){
+        if(Masterdata.isSpiderWayLineUnbiten()){
             activity.runOnUiThread {
                 if (spiderNetsView == null) {
-                    spiderNetsView = SpiderNetsView(activity, { Masterdata.spiderNetsList }, R.color.gray).apply {
+                    spiderNetsView = SpiderNetsView(activity, { Masterdata.spiderNetsSnapshot() }, R.color.gray).apply {
                         elevation = Masterdata.elevation_spider_net
                     }
                     getLayout()?.addView(spiderNetsView, layoutParams)
@@ -550,7 +548,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
             Masterdata.spiderWayLine = it
             getLayout()?.addView(it, layoutParams)
         }
-        line.setPoints(Masterdata.spiderWayPoints)
+        line.setPoints(Masterdata.drawableSpiderWayPointsSnapshot())
         line.bringToFront()
         line.invalidate()
         line.requestLayout()
@@ -562,9 +560,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
      * Fuegt die aktuelle Position als Wegpunkt fuer Linie und spaeteres Netzpolygon hinzu.
      */
     private fun addPoint2SpiderWay(position: Point) {
-        //if(Masterdata.spiderWayLineUnbiten){
-        Masterdata.spiderWayPoints.add(Point(x=position.x, y=position.y))
-        //}
+        Masterdata.addSpiderWayPoint(position)
     }
 
 
