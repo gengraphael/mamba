@@ -289,36 +289,28 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 val moveX = movex.toFloat()
                 val moveY = movey.toFloat()
                 isBoarder = isAtBorder(Masterdata.spiderPosition)
-
-                var redraw_done = false
-                activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    if (moving && this::spiderView.isInitialized) {
-                        // redraw spider
-                        spiderView.setMovementVector(moveX, moveY)
-                        spiderView.updatePosition(
-                            Masterdata.spiderPosition.x.toFloat(),
-                            Masterdata.spiderPosition.y.toFloat()
-                        )
-                        spiderView.reDraw()
-                    }
-                    redraw_done=true
-                })
-
-                var line_done = false
-                activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    if (moving) {
-                        //draw the line the spider is going
-                        drawSpiderWayLine()
-                    }
-                    line_done=true
-                })
+                val currentSpiderPosition = Masterdata.spiderPosition.deepCopy()
 
                 // callback e.g. check clash of spider and mamba
                 if (moving && this::callback.isInitialized) {
                     callback.movement(CallbackCaller.Spider)
                 }
                 // save the current point for the polygone filling
-                addPoint2SpiderWay(Masterdata.spiderPosition)
+                addPoint2SpiderWay(currentSpiderPosition)
+
+                activity.runOnUiThread(kotlinx.coroutines.Runnable {
+                    if (!moving || !this::spiderView.isInitialized) {
+                        return@Runnable
+                    }
+                    // redraw spider and its current trail in the same UI turn
+                    spiderView.setMovementVector(moveX, moveY)
+                    spiderView.updatePosition(
+                        currentSpiderPosition.x.toFloat(),
+                        currentSpiderPosition.y.toFloat()
+                    )
+                    spiderView.reDraw()
+                    drawSpiderWayLine()
+                })
 
 
                 // check if spider is again at the border and then fill the polygone
@@ -328,11 +320,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     updatePoints()
                     Masterdata.setSpiderWayLineUnbiten(true)
                     Masterdata.drawBoarder(activity)
-                }
-
-
-                while(!line_done && !redraw_done){
-                    Thread.sleep(5)
                 }
             }
 

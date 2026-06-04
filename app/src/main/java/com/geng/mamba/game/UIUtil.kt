@@ -23,6 +23,9 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 var gameoverShown = false
 
@@ -37,90 +40,107 @@ fun wordart(
     textColorRes: Int,
     shouldContinue: () -> Boolean = { true },
 ){
-    val waitBuffer:Long=50
-    var finished=false
-    val showWordart = {
-        val metrics = activity.resources.displayMetrics
-
-        for(text in texts){
-            if (!shouldContinue() || Thread.currentThread().isInterrupted) {
-                break
-            }
-            var finished = false
-            activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                if (!shouldContinue()) {
-                    finished = true
-                    return@Runnable
-                }
-                val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
-                    ?: run {
-                        finished = true
-                        return@Runnable
-                    }
-                val textView = TextView(activity).apply {
-                    this.text = text
-                    gravity = Gravity.CENTER
-                    setTextColor(ContextCompat.getColor(activity, textColorRes))
-                    textSize = 40f
-                }
-
-                val width = (metrics.widthPixels * 0.7f).toInt()
-                val height = (metrics.heightPixels * 0.7f).toInt()
-                val params = FrameLayout.LayoutParams(width, height).apply {
-                    gravity = Gravity.CENTER
-                }
-                rootView.addView(textView, params)
-
-                textView.scaleX = 1f
-                textView.scaleY = 1f
-                textView.animate()
-                    .scaleX(1.5f)
-                    .scaleY(1.5f)
-                    .setInterpolator(DecelerateInterpolator())
-                    .setDuration(millsIncrease)
-                    .withEndAction {
-                        if (!shouldContinue()) {
-                            rootView.removeView(textView)
-                            finished=true
-                        } else {
-                            Handler(Looper.getMainLooper()).postDelayed({
-                                if (!shouldContinue()) {
-                                    rootView.removeView(textView)
-                                    finished=true
-                                } else {
-                                    textView.animate()
-                                        .alpha(0f)
-                                        .setDuration(200L)
-                                        .withEndAction {
-                                            rootView.removeView(textView)
-                                            finished=true
-                                        }
-                                }
-                            }, millsVisible)
-                        }
-                    }
-            })
-            while(!finished && shouldContinue() && !Thread.currentThread().isInterrupted){
-                try {
-                    Thread.sleep(25)
-                } catch (e: InterruptedException) {
-                    Thread.currentThread().interrupt()
-                    break
-                }
-            }
-            //Thread.sleep(waitBuffer)
-            //Thread.sleep(millsIncrease+millsVisible+waitBuffer)
-        }
-        finished=true
+    if (Looper.myLooper() == Looper.getMainLooper()) {
+        Thread {
+            wordart(activity, texts, millsIncrease, millsVisible, textColorRes, shouldContinue)
+        }.start()
+        return
     }
 
+    val metrics = activity.resources.displayMetrics
+    val handler = Handler(Looper.getMainLooper())
 
-    Thread {showWordart()}.start()
-    while (!finished && shouldContinue() && !Thread.currentThread().isInterrupted){
+    for(text in texts){
+        if (!shouldContinue() || Thread.currentThread().isInterrupted) {
+            break
+        }
+
+        val latch = CountDownLatch(1)
+        val rootRef = AtomicReference<ViewGroup?>()
+        val textRef = AtomicReference<TextView?>()
+
+        val finishOnUiThread = {
+            val rootView = rootRef.get()
+            val textView = textRef.get()
+            if (rootView != null && textView != null && textView.parent != null) {
+                rootView.removeView(textView)
+            }
+            latch.countDown()
+        }
+
+        handler.post {
+            if (!shouldContinue()) {
+                latch.countDown()
+                return@post
+            }
+            val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
+                ?: run {
+                    latch.countDown()
+                    return@post
+                }
+            val textView = TextView(activity).apply {
+                this.text = text
+                gravity = Gravity.CENTER
+                setTextColor(ContextCompat.getColor(activity, textColorRes))
+                textSize = 40f
+            }
+            rootRef.set(rootView)
+            textRef.set(textView)
+
+            val width = (metrics.widthPixels * 0.7f).toInt()
+            val height = (metrics.heightPixels * 0.7f).toInt()
+            val params = FrameLayout.LayoutParams(width, height).apply {
+                gravity = Gravity.CENTER
+            }
+            rootView.addView(textView, params)
+
+            textView.scaleX = 1f
+            textView.scaleY = 1f
+            textView.animate()
+                .scaleX(1.5f)
+                .scaleY(1.5f)
+                .setInterpolator(DecelerateInterpolator())
+                .setDuration(millsIncrease)
+                .withEndAction {
+                    if (!shouldContinue()) {
+                        finishOnUiThread()
+                    } else {
+                        handler.postDelayed({
+                            if (!shouldContinue()) {
+                                finishOnUiThread()
+                            } else {
+                                textView.animate()
+                                    .alpha(0f)
+                                    .setDuration(200L)
+                                    .withEndAction {
+                                        finishOnUiThread()
+                                    }
+                            }
+                        }, millsVisible)
+                    }
+                }
+        }
+
+        val waitDeadline = System.currentTimeMillis() + millsIncrease + millsVisible + 1_000L
+        var timedOut = false
         try {
-            Thread.sleep(10)
+            while (
+                latch.count > 0 &&
+                shouldContinue() &&
+                !Thread.currentThread().isInterrupted &&
+                System.currentTimeMillis() < waitDeadline
+            ) {
+                latch.await(100L, TimeUnit.MILLISECONDS)
+            }
+            timedOut = latch.count > 0 && System.currentTimeMillis() >= waitDeadline
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
+        }
+
+        if (latch.count > 0) {
+            handler.post { finishOnUiThread() }
+        }
+        if (timedOut || !shouldContinue() || Thread.currentThread().isInterrupted) {
             break
         }
     }
