@@ -14,6 +14,9 @@ class MainActivity : AppCompatActivity() {
 
     val manager: Manager = Manager(this)
 
+    /**
+     * Initialisiert App-Kontext, Sprache, Schwierigkeit und die Hauptseite.
+     */
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +37,9 @@ class MainActivity : AppCompatActivity() {
         // https://archive.org/details/mamba_spiel
     }
 
+    /**
+     * Verbirgt die ActionBar fuer eine vollflaechigere Spieloberflaeche.
+     */
     private fun hideStatusBar(){
         supportActionBar?.hide()
     }

@@ -9,6 +9,9 @@ import com.geng.mamba.SystemApplication
 
 class ManagerMainPage(private val activity: Activity){
 
+    /**
+     * Baut die Hauptseite auf und verdrahtet Navigation, Continue-Button und Textgroessen.
+     */
     fun mainPage(manager: Manager){
         // inti Language
         ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }

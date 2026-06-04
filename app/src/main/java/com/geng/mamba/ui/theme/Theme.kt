@@ -32,6 +32,9 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+/**
+ * Wendet das Material-Theme mit optional dynamischen Android-Farben auf den Inhalt an.
+ */
 @Composable
 fun SudokuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

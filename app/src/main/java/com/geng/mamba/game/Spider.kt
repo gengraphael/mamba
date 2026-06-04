@@ -46,6 +46,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
     }
 
+    /**
+     * Setzt Spinne, Netzlinie und Startbewegung fuer ein neues Level zurueck.
+     */
     fun resetSpider(){
         resetSpiderNets()
         resetSpiderWayLine()
@@ -74,6 +77,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         startSpider()
     }
 
+    /**
+     * Entfernt die gefuellte Netz-View aus dem Layout und leert die Referenz.
+     */
     private fun resetSpiderNets() {
         activity.runOnUiThread {
             spiderNetsView?.let { netView ->
@@ -83,6 +89,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Stellt sicher, dass die View fuer gefuellte Spinnennetze existiert und neu zeichnet.
+     */
     fun ensureSpiderNetsView() {
         if (Masterdata.spiderNetsList.isEmpty()) {
             return
@@ -99,6 +108,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Stellt sicher, dass die aktuelle Spinnen-Weglinie im Layout sichtbar ist.
+     */
     fun ensureSpiderWayLine() {
         if (!Masterdata.spiderWayLineUnbiten || Masterdata.spiderWayPoints.isEmpty()) {
             return
@@ -116,6 +128,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Erstellt Layout-Parameter fuer Vollflaechen-Overlays im Spielfeld.
+     */
     private fun createMatchParentLayoutParams(): RelativeLayout.LayoutParams {
         return RelativeLayout.LayoutParams(
             RelativeLayout.LayoutParams.MATCH_PARENT,
@@ -123,6 +138,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         )
     }
 
+    /**
+     * Entfernt die aktuelle Spinnen-Weglinie aus dem Spielfeld.
+     */
     fun resetSpiderWayLine(){
         activity.runOnUiThread {
             getLayout()?.removeView(Masterdata.spiderWayLine)
@@ -130,6 +148,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Erstellt die Spinnen-View und initialisiert Grenzen, Groesse und Startposition.
+     */
     fun initSpider() {
         updatePoints()
         activity.runOnUiThread(Runnable {
@@ -149,6 +170,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         })
     }
 
+    /**
+     * Uebernimmt eine gespeicherte Spinnenposition und aktualisiert die View.
+     */
     fun setPosition(position: Point) {
         if (!this::spiderView.isInitialized) {
             return
@@ -168,6 +192,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Startet die Bewegungssteuerung und bewegt die Spinne fortlaufend.
+     */
     @SuppressLint("ClickableViewAccessibility")
     fun walk() {
         touchMovementGeastureListener()
@@ -178,6 +205,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Fuehrt die naechsten Spinnen-Schritte aus und aktualisiert Netzlinie, Punkte und Kollisionen.
+     */
     private fun moveSpider() {
         if (!moving || !this::spiderView.isInitialized) {
             return
@@ -319,6 +349,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Berechnet neue Punkte aus dem zuletzt gewonnenen Flaechenfortschritt.
+     */
     private fun updatePoints() {
         val currentOccupiedAreaPercentage = Masterdata.occupiedAreaPercentage
         val deltaOccupiedArea = (currentOccupiedAreaPercentage - Masterdata.occupiedAreaPercentageLast).coerceAtLeast(0.0)
@@ -337,6 +370,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         Masterdata.updatePointsText(activity, Masterdata.totalPoints)
     }
 
+    /**
+     * Prueft, ob ein Punkt auf einem Spielfeldrand liegt.
+     */
     private fun isAtBorder(position: Point): Boolean {
         return position.x <= minimalXSpider ||
             position.x >= maximalXSpider ||
@@ -345,6 +381,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
 
+    /**
+     * Ordnet einen Punkt der passenden Spielfeldseite zu.
+     */
     private fun getBorderSideOfPoint(point: Point): BorderSide {
         return when {
             point.x <= Masterdata.minimalX -> BorderSide.LEFT
@@ -355,6 +394,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Schliesst den gelaufenen Spinnenpfad zu einem Netzpolygon und speichert es.
+     */
     private fun fillSpiderNet() {
         var spiderNetsPolygon = Masterdata.spiderWayPoints.map { it.deepCopy() }.toMutableList()
         val spiderNetsPolygonAlternative = Masterdata.spiderWayPoints.map { it.deepCopy() }.toMutableList()
@@ -496,6 +538,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
 
     // draws the line behind the spider
+    /**
+     * Zeichnet die aktuelle Linie hinter der Spinne anhand der gespeicherten Wegpunkte.
+     */
     private fun drawSpiderWayLine(){
         if (!moving) {
             return
@@ -513,6 +558,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
 
+    /**
+     * Fuegt die aktuelle Position als Wegpunkt fuer Linie und spaeteres Netzpolygon hinzu.
+     */
     private fun addPoint2SpiderWay(position: Point) {
         //if(Masterdata.spiderWayLineUnbiten){
         Masterdata.spiderWayPoints.add(Point(x=position.x, y=position.y))
@@ -522,6 +570,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private var downX: Float = 0f
     private var downY: Float = 0f
+    /**
+     * Registriert die Swipe-Steuerung fuer die Spinnenbewegung genau einmal.
+     */
     @SuppressLint("ClickableViewAccessibility")
     fun touchMovementGeastureListener() {
         // Set an OnTouchListener on the RelativeLayout
@@ -573,6 +624,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Stoppt die Spinnenbewegung und deaktiviert die Bewegungsanimation.
+     */
     fun stopSpider() {
         moving = false
         if (this::spiderView.isInitialized) {
@@ -584,6 +638,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Gibt die Spinnenbewegung frei und aktiviert die Bewegungsanimation.
+     */
     fun startSpider() {
         moving = true
         if (this::spiderView.isInitialized) {

@@ -13,6 +13,9 @@ import com.geng.mamba.isAdfree
 
 class ManagerSettings(private val activity: Activity){
 
+    /**
+     * Baut die Einstellungsseite mit Sprache, Schwierigkeit und Werbefrei-Schalter auf.
+     */
     fun settingsPage(manager: Manager){
         // init Language
         ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
@@ -42,6 +45,9 @@ class ManagerSettings(private val activity: Activity){
             language_spinner.adapter = adapter
         }
         language_spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            /**
+             * Speichert eine neue Sprache und aktualisiert die App-Konfiguration.
+             */
             override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
                 val selectedlanguageBySpinner = parent.getItemAtPosition(position).toString()
                 ConfigMainHelper().writeLanguage(activity, selectedlanguageBySpinner)
@@ -49,6 +55,9 @@ class ManagerSettings(private val activity: Activity){
                 ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
             }
 
+            /**
+             * Protokolliert, wenn keine Sprache ausgewaehlt ist.
+             */
             override fun onNothingSelected(parent: AdapterView<*>) {
                 println("Nichts ausgewählt")
             }
@@ -72,12 +81,18 @@ class ManagerSettings(private val activity: Activity){
             difficultySpinner.adapter = adapter
         }
         difficultySpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            /**
+             * Speichert eine neue Schwierigkeit und aktualisiert das Flaechenziel.
+             */
             override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
                 val selectedDifficulty = parent.getItemAtPosition(position).toString()
                 ConfigMainHelper().writeDifficulty(activity, selectedDifficulty)
                 Masterdata.occupiedAreaGoal = ConfigMainHelper().occupiedAreaGoalForDifficulty(selectedDifficulty)
             }
 
+            /**
+             * Protokolliert, wenn keine Schwierigkeit ausgewaehlt ist.
+             */
             override fun onNothingSelected(parent: AdapterView<*>) {
                 println("Nichts ausgewählt")
             }

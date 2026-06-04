@@ -12,6 +12,9 @@ import java.util.Locale
 
 class ManagerHighscore(private val activity: Activity) {
 
+    /**
+     * Baut die Highscore-Seite auf und rendert gespeicherte Eintraege sortiert nach Punkten.
+     */
     fun highscorePage(manager: Manager) {
         ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
 

@@ -52,6 +52,9 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         setLayerType(LAYER_TYPE_HARDWARE, null)
     }
 
+    /**
+     * Zeichnet Spinnenkoerper, Beine und Augen.
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val bodyRadius = radius
@@ -77,6 +80,9 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         drawEyes(canvas, bodyRadius)
     }
 
+    /**
+     * Zeichnet die Beine mit leichter Bewegung anhand der aktuellen Laufrichtung.
+     */
     private fun drawLegs(canvas: Canvas, bodyRadius: Float) {
         val legLength = bodyRadius * 1.25f
         val legWidth = maxOf(4f, bodyRadius * 0.15f)
@@ -111,6 +117,9 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         }
     }
 
+    /**
+     * Zeichnet Augen und Pupillen mit Blickrichtung zur aktuellen Bewegung.
+     */
     private fun drawEyes(canvas: Canvas, bodyRadius: Float) {
         val eyeRadius = bodyRadius * 0.28f
         val pupilRadius = eyeRadius * 0.45f
@@ -147,6 +156,9 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         moving = isMoving
     }
 
+    /**
+     * Aktualisiert den Bewegungsvektor fuer Animation von Augen und Beinen.
+     */
     fun setMovementVector(dx: Float, dy: Float) {
         if (dx == 0f && dy == 0f) {
             movementStrength = 0f
@@ -156,6 +168,9 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         movementStrength = min(1f, kotlin.math.sqrt(dx * dx + dy * dy) / 10f)
     }
 
+    /**
+     * Aktualisiert die Spinnenposition und begrenzt sie optional auf das Spielfeld.
+     */
     fun updatePosition(x: Float, y: Float) {
         centerX = x
         centerY = y
@@ -178,10 +193,16 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         }
     }
 
+    /**
+     * Fordert ein Neuzeichnen der Spinnen-View an.
+     */
     fun reDraw() {
         invalidate()
     }
 
+    /**
+     * Prueft, ob die aktuelle Spinnenposition an einem konfigurierten Rand liegt.
+     */
     fun isAtBorder(): Boolean {
         if (!limits) {
             return false
@@ -192,6 +213,9 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
             floatEquals(centerY, limitymax)
     }
 
+    /**
+     * Vergleicht zwei Float-Werte mit einer kleinen Toleranz.
+     */
     private fun floatEquals(a: Float, b: Float, epsilon: Float = 1e-6f): Boolean {
         return kotlin.math.abs(a - b) < epsilon
     }

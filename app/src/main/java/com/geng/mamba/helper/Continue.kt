@@ -24,20 +24,32 @@ class Continue {
         private var allowSaveOnBack = true
     }
 
+    /**
+     * Erlaubt das Speichern eines Continue-Spielstands beim Zuruecknavigieren.
+     */
     fun allowSavingOnBack() {
         allowSaveOnBack = true
     }
 
+    /**
+     * Beendet Continue-Speicherung nach Gameover und loescht alte Spielstaende.
+     */
     fun onGameOver(activity: Activity) {
         allowSaveOnBack = false
         clear(activity)
     }
 
+    /**
+     * Bereitet einen neuen Spielstart vor und entfernt vorhandene Continue-Daten.
+     */
     fun onNewGameStart(activity: Activity) {
         allowSaveOnBack = true
         clear(activity)
     }
 
+    /**
+     * Speichert den aktuellen Spielzustand, wenn der Spieler die Spielseite verlaesst.
+     */
     fun onBackPressed(activity: Activity, gameplay: Gameplay) {
         if (!allowSaveOnBack) {
             return
@@ -55,6 +67,9 @@ class Continue {
         saveState(activity, state)
     }
 
+    /**
+     * Prueft, ob ein lesbarer Continue-Spielstand vorhanden ist.
+     */
     fun hasValidContinue(activity: Activity): Boolean {
         val state = readState(activity)
         if (state == null) {
@@ -63,6 +78,9 @@ class Continue {
         return state != null
     }
 
+    /**
+     * Liest den gespeicherten Continue-Spielstand aus den Preferences.
+     */
     fun readState(activity: Activity): ContinueState? {
         if (!ConfigMainHelper().readContinue(activity)) {
             return null
@@ -74,6 +92,9 @@ class Continue {
         return parseState(raw)
     }
 
+    /**
+     * Liest einen Continue-Spielstand und verwirft ungueltige Levelindizes.
+     */
     fun readValidState(activity: Activity): ContinueState? {
         val state = readState(activity) ?: return null
         if (state.levelIndex < 0) {
@@ -82,6 +103,9 @@ class Continue {
         return state
     }
 
+    /**
+     * Uebertraegt einen gespeicherten Continue-Spielstand in Masterdata und sichtbare Views.
+     */
     fun applyState(
         activity: Activity,
         spider: Spider,
@@ -115,6 +139,9 @@ class Continue {
         return state
     }
 
+    /**
+     * Serialisiert und speichert einen Continue-Spielstand in SharedPreferences.
+     */
     private fun saveState(activity: Activity, state: ContinueState) {
         val json = JSONObject().apply {
             put("version", continueVersion)
@@ -131,6 +158,9 @@ class Continue {
         ConfigMainHelper().writeContinue(activity, true)
     }
 
+    /**
+     * Dekodiert einen gespeicherten JSON-Spielstand oder gibt null bei Fehlern zurueck.
+     */
     private fun parseState(raw: String): ContinueState? {
         return try {
             val json = JSONObject(raw)
@@ -161,6 +191,9 @@ class Continue {
         }
     }
 
+    /**
+     * Kodiert einen Punkt als JSON-Objekt.
+     */
     private fun encodePoint(point: Point): JSONObject {
         return JSONObject().apply {
             put("x", point.x)
@@ -168,6 +201,9 @@ class Continue {
         }
     }
 
+    /**
+     * Dekodiert einen Punkt aus einem JSON-Objekt.
+     */
     private fun decodePoint(json: JSONObject): Point? {
         return if (json.has("x") && json.has("y")) {
             Point(json.getInt("x"), json.getInt("y"))
@@ -176,6 +212,9 @@ class Continue {
         }
     }
 
+    /**
+     * Kodiert eine Punktliste als JSON-Array.
+     */
     private fun encodePoints(points: List<Point>): JSONArray {
         val array = JSONArray()
         points.forEach { point ->
@@ -184,6 +223,9 @@ class Continue {
         return array
     }
 
+    /**
+     * Dekodiert eine Punktliste aus einem JSON-Array.
+     */
     private fun decodePoints(array: JSONArray): List<Point> {
         val points = mutableListOf<Point>()
         for (index in 0 until array.length()) {
@@ -193,6 +235,9 @@ class Continue {
         return points
     }
 
+    /**
+     * Kodiert mehrere Polygone als verschachteltes JSON-Array.
+     */
     private fun encodePolygons(polygons: List<List<Point>>): JSONArray {
         val array = JSONArray()
         polygons.forEach { polygon ->
@@ -201,6 +246,9 @@ class Continue {
         return array
     }
 
+    /**
+     * Dekodiert mehrere Polygone aus einem verschachtelten JSON-Array.
+     */
     private fun decodePolygons(array: JSONArray): List<List<Point>> {
         val polygons = mutableListOf<List<Point>>()
         for (index in 0 until array.length()) {
@@ -210,6 +258,9 @@ class Continue {
         return polygons
     }
 
+    /**
+     * Loescht gespeicherte Continue-Daten und deaktiviert den Continue-Status.
+     */
     fun clear(activity: Activity) {
         ConfigMainHelper().writeContinueValues(activity, "")
         ConfigMainHelper().writeContinue(activity, false)

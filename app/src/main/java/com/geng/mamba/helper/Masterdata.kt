@@ -93,6 +93,9 @@ object Masterdata {
     //}
     // --- time
 
+    /**
+     * Setzt alle laufenden Netz- und Flaechenwerte fuer ein neues Level zurueck.
+     */
     fun defaults(activity: Activity){
         spiderWayPoints.clear()
         spiderWayLineUnbiten = true
@@ -101,6 +104,9 @@ object Masterdata {
         spiderOccupiedRegion = null
     }
 
+    /**
+     * Fuegt ein neues Netzpolygon hinzu und aktualisiert die besetzte Flaeche.
+     */
     fun addSpiderNetPolygon(polygon: MutableList<Point>, activity: Activity? = null) {
         spiderNetsList.add(polygon)
         createRegionFromPolygon(polygon)?.let { region ->
@@ -112,6 +118,9 @@ object Masterdata {
         }
         updateOccupiedAreaPercentage(activity)
     }
+    /**
+     * Setzt den gesamten Spielzustand inklusive Punkte, Positionen und Spielfeldgrenzen zurueck.
+     */
     fun reset(activity: Activity) {
         defaults(activity)
         occupiedAreaPercentageLast = 0.0
@@ -135,6 +144,9 @@ object Masterdata {
         middleY = 0
     }
 
+    /**
+     * Berechnet die Flaeche eines Polygons mit der Shoelace-Formel.
+     */
     private fun polygonArea(points: List<Point>): Double {
         if (points.size < 3) return 0.0
         var area = 0.0
@@ -145,10 +157,16 @@ object Masterdata {
         return kotlin.math.abs(area) / 2.0
     }
 
+    /**
+     * Berechnet die Flaeche des aktuell spielbaren Bereichs.
+     */
     private fun playableAreaSize(): Double {
         return polygonArea(playableArea)
     }
 
+    /**
+     * Aktualisiert den prozentual besetzten Flaechenanteil aus allen Netzpolygonen.
+     */
     fun updateOccupiedAreaPercentage(activity: Activity? = null) {
         if(totalArea==0.0){
             totalArea = playableAreaSize()
@@ -199,6 +217,9 @@ object Masterdata {
         activity?.let { updateOccupiedAreaText(it) }
     }
 
+    /**
+     * Summiert die Pixel-Flaeche einer Android-Region ueber ihre Rechteck-Segmente.
+     */
     private fun calculateRegionArea(region: Region): Int {
         var area = 0
         val iterator = RegionIterator(region)
@@ -209,6 +230,9 @@ object Masterdata {
         return area
     }
 
+    /**
+     * Wandelt ein Polygon in eine Android-Region fuer Flaechenoperationen um.
+     */
     private fun createRegionFromPolygon(points: List<Point>): Region? {
         if (points.size < 3) return null
 
@@ -236,6 +260,9 @@ object Masterdata {
         return region
     }
 
+    /**
+     * Aktualisiert die Fortschrittsanzeige fuer besetzte Flaeche.
+     */
     fun updateOccupiedAreaText(activity: Activity) {
         val progressValue = (occupiedAreaPercentage.coerceIn(0.0, 100.0)).roundToInt()
 
@@ -245,6 +272,9 @@ object Masterdata {
         }
     }
 
+    /**
+     * Aktualisiert die Levelanzeige im Spielkopf.
+     */
     fun updateLevelAreaText(activity: Activity, newLevel: String) {
         val displayText = activity.getString(R.string.text_level)
 
@@ -254,6 +284,9 @@ object Masterdata {
         }
     }
 
+    /**
+     * Aktualisiert die Punkteanzeige im Spielkopf.
+     */
     fun updatePointsText(activity: Activity, points: Int) {
         val pointsString = points.toString()
         val pointsText = activity.getString(R.string.text_points)
@@ -264,6 +297,9 @@ object Masterdata {
         }
     }
 
+    /**
+     * Zeichnet den inneren Spielfeldhintergrund als gefuelltes Polygon.
+     */
     fun drawInnerBackground(activity: Activity){
         activity.runOnUiThread {
             var layoutParams = RelativeLayout.LayoutParams(
@@ -285,6 +321,9 @@ object Masterdata {
         }
     }
 
+    /**
+     * Zeichnet die aeussere Begrenzungslinie des Spielfeldes.
+     */
     fun drawBoarder(activity: Activity){
         activity.runOnUiThread {
             var layoutParams = RelativeLayout.LayoutParams(
@@ -313,6 +352,9 @@ object Masterdata {
             layout.addView(line, layoutParams)
         }
     }
+    /**
+     * Ermittelt Spielfeldgroesse und Randpunkte aus dem Layout und baut die Spielflaeche auf.
+     */
     fun setGameArea(activity: Activity){
         val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view) ?: run {
             gamerAreaInitialized = true

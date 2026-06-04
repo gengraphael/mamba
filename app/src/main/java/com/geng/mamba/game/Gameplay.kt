@@ -16,6 +16,9 @@ enum class CallbackCaller{
 }
 
 interface MovementCallback{
+    /**
+     * Wird von bewegten Spielfiguren aufgerufen, nachdem sich ihre Position geaendert hat.
+     */
     fun movement(caller: CallbackCaller)
 }
 
@@ -39,6 +42,9 @@ class Gameplay(
     private val isCatchedCheckInProgress = AtomicBoolean(false)
 
     val movementCallback = object : MovementCallback {
+        /**
+         * Prueft nach einer Bewegung Kollisionen, Netzschnitte und Levelabschluss.
+         */
         override fun movement(caller: CallbackCaller) {
             if (!active) {
                 return
@@ -95,6 +101,9 @@ class Gameplay(
         }
     }
 
+    /**
+     * Schneidet die aktuelle Spinnenlinie, wenn der letzte Mamba-Schritt sie beruehrt.
+     */
     private fun cutSpiderLineByMamba() {
         val mambaPosition = Masterdata.mambaPosition
         val previousMambaPosition = Masterdata.mambaPositionPrevious
@@ -150,6 +159,9 @@ class Gameplay(
         }
     }
 
+    /**
+     * Berechnet die quadrierte Distanz eines Punktes zur naechsten Stelle auf einer Strecke.
+     */
     private fun distanceSquaredPointToSegment(
         px: Double,
         py: Double,
@@ -177,6 +189,9 @@ class Gameplay(
         return dx * dx + dy * dy
     }
 
+    /**
+     * Prueft mit Padding, ob zwei Strecken-Bounding-Boxes ueberhaupt kollidieren koennen.
+     */
     private fun segmentsBoundsOverlap(
         ax: Double,
         ay: Double,
@@ -200,6 +215,9 @@ class Gameplay(
         return !(maxAx < minCx || maxCx < minAx || maxAy < minCy || maxCy < minAy)
     }
 
+    /**
+     * Erkennt, ob sich zwei Strecken schneiden oder kollinear ueberlappen.
+     */
     private fun segmentsIntersect(
         ax: Double,
         ay: Double,
@@ -224,6 +242,9 @@ class Gameplay(
         return (o1 > 0) != (o2 > 0) && (o3 > 0) != (o4 > 0)
     }
 
+    /**
+     * Liefert die Orientierung von drei Punkten als Kreuzprodukt.
+     */
     private fun orientation(
         ax: Double,
         ay: Double,
@@ -235,6 +256,9 @@ class Gameplay(
         return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
     }
 
+    /**
+     * Prueft, ob ein Punkt innerhalb der Bounding-Box einer Strecke liegt.
+     */
     private fun onSegment(
         ax: Double,
         ay: Double,
@@ -246,6 +270,9 @@ class Gameplay(
         return px in minOf(ax, bx)..maxOf(ax, bx) && py in minOf(ay, by)..maxOf(ay, by)
     }
 
+    /**
+     * Stoppt das aktuelle Level, laedt das naechste Level und startet den Countdown.
+     */
     private fun handleOccupied() {
         if (!active) {
             return
@@ -304,6 +331,9 @@ class Gameplay(
         }.start()
     }
 
+    /**
+     * Wartet kurz, bricht aber ab, wenn das Gameplay waehrenddessen gestoppt wird.
+     */
     private fun sleepWhileActive(millis: Long): Boolean {
         if (!active) {
             return false
@@ -317,10 +347,16 @@ class Gameplay(
         }
     }
 
+    /**
+     * Prueft, ob der besetzte Flaechenanteil das Levelziel erreicht hat.
+     */
     private fun checkOccupied(): Boolean {
         return Masterdata.occupiedAreaPercentage > Masterdata.occupiedAreaGoal
     }
 
+    /**
+     * Speichert den Highscore genau einmal fuer eine beendete Runde.
+     */
     private fun recordHighscore() {
         if (isHighscoreRecorded) {
             return
@@ -334,6 +370,9 @@ class Gameplay(
         ConfigMainHelper().addHighscore(activity, Masterdata.totalPoints, timestamp)
     }
 
+    /**
+     * Erhoeht den Zaehler gespielter Runden genau einmal pro Gameover.
+     */
     private fun recordAmountGamesPlayed() {
         if (isAmountGamesPlayedRecorded) {
             return
@@ -342,10 +381,17 @@ class Gameplay(
         ConfigMainHelper().incrementGamesPlayed(activity)
     }
 
+    /**
+     * Prueft, ob Mamba und Spinne nah genug fuer ein Gameover sind.
+     */
     private fun checkCatched(): Boolean {
         val size = 50
         val positionMamba = Masterdata.mambaPosition
         val positionSpider = Masterdata.spiderPosition
+
+        if (isSpiderAtSideBorder(positionSpider)) {
+            return false
+        }
 
         val dx = positionSpider.x - positionMamba.x
         val dy = positionSpider.y - positionMamba.y
@@ -355,6 +401,17 @@ class Gameplay(
         return false
     }
 
+    /**
+     * Erkennt, ob die Spinne gerade auf einem seitlichen Rand steht.
+     */
+    private fun isSpiderAtSideBorder(position: Point): Boolean {
+        return position.x <= Masterdata.minimalX ||
+            position.x >= Masterdata.maximalX
+    }
+
+    /**
+     * Ermittelt die Highscore-Position anhand von Punkten und optionalem Speicherzeitpunkt.
+     */
     private fun getHighscorePlace(points: Int, timestamp: Long?): Int {
         val highscores = ConfigMainHelper().readHighscores(activity).sortedWith(
             compareByDescending<HighscoreEntry> { it.points }.thenByDescending { it.timestamp }
@@ -370,6 +427,9 @@ class Gameplay(
         return if (index >= 0) index + 1 else highscores.size
     }
 
+    /**
+     * Beendet das Gameplay und stoppt beide Spielfiguren.
+     */
     fun stop() {
         active = false
         mamba.stopMamba()

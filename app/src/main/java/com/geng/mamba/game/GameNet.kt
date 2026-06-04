@@ -19,6 +19,9 @@ class GameNet(
         style = Paint.Style.FILL
     }
 
+    /**
+     * Zeichnet ein gefuelltes Polygon aus den uebergebenen Punkten.
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (points.isEmpty()) return

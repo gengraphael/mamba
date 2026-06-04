@@ -5,8 +5,14 @@ class Point(x:Int, y:Int) {
     var x: Int = x
     var y: Int = y
 
+    /**
+     * Erstellt eine unabhaengige Kopie dieses Punktes.
+     */
     fun deepCopy(): Point = Point(x, y)
 
+    /**
+     * Berechnet die kuerzeste Distanz dieses Punktes zu einer Strecke.
+     */
     fun distanceToSegment(p1: Point, p2: Point): Double {
         val dx = p2.x - p1.x
         val dy = p2.y - p1.y
@@ -25,12 +31,18 @@ class Point(x:Int, y:Int) {
         return Math.hypot(x - closestX, y - closestY)
     }
 
+    /**
+     * Berechnet die euklidische Distanz zu einem anderen Punkt.
+     */
     fun distanceTo(other: Point): Double {
         return Math.hypot((x - other.x).toDouble(), (y - other.y).toDouble())
     }
 }
 
 
+/**
+ * Prueft per Ray-Casting, ob ein Punkt innerhalb eines Polygons liegt.
+ */
 fun isPointInsidePolygon(point: Point, polygon: MutableList<Point>): Boolean {
     var intersectCount = 0
     for (i in polygon.indices) {
@@ -45,6 +57,9 @@ fun isPointInsidePolygon(point: Point, polygon: MutableList<Point>): Boolean {
     return (intersectCount % 2 == 1)
 }
 
+/**
+ * Prueft, ob ein horizontaler Strahl von einem Punkt ein Segment schneidet.
+ */
 private fun rayIntersectsSegment(p: Point, a: Point, b: Point): Boolean {
     val px = p.x.toDouble()
     val py = p.y.toDouble()

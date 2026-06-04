@@ -17,6 +17,9 @@ class SpiderNetsView(
         style = Paint.Style.FILL
     }
 
+    /**
+     * Zeichnet alle aktuell gelieferten Spinnennetz-Polygone.
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val polygons = polygonsProvider()

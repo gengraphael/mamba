@@ -12,6 +12,9 @@ import kotlin.properties.Delegates
 import kotlin.random.Random
 
 
+/**
+ * Waehlt eine zufaellige Richtung und vermeidet direkte Umkehrbewegungen.
+ */
 fun getRandomDirection(oldDirection: Masterdata.MoveDirection?): Masterdata.MoveDirection {
     //if (Masterdata.writelog){
     //    Log.d("Mamba", "gp - Mamba: getRandomDirection ${java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
@@ -38,6 +41,9 @@ fun getRandomDirection(oldDirection: Masterdata.MoveDirection?): Masterdata.Move
     }
 }
 
+/**
+ * Liefert einen zufaelligen ganzzahligen Wert innerhalb der angegebenen Grenzen.
+ */
 fun getRandomValue(min: Int, max: Int): Int {
     return Random.nextInt(min, max + 1)
 }
@@ -81,6 +87,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
     }
 
+    /**
+     * Setzt die Mamba auf eine zufaellige Startposition und startet ihre Bewegung wieder.
+     */
     fun resetMamba(){
         if (!this::mambapoint.isInitialized) {
             return
@@ -146,6 +155,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 //        dots[0].requestLayout()
 //    }
 
+    /**
+     * Erstellt die Mamba-View im Spielfeld und initialisiert ihre Groessen- und Randwerte.
+     */
     fun initMamba() {
         activity.runOnUiThread(Runnable {
             if (!moving) {
@@ -187,6 +199,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         })
     }
 
+    /**
+     * Uebernimmt eine gespeicherte Position und aktualisiert die Mamba-View auf dem UI-Thread.
+     */
     fun setPosition(position: Point) {
         if (!this::mambapoint.isInitialized) {
             return
@@ -209,6 +224,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
 
 
+    /**
+     * Bewegt die Mamba fortlaufend in zufaelligen, gueltigen Abschnitten.
+     */
     @SuppressLint("ClickableViewAccessibility")
     fun walk() {
         var newDirection = getRandomDirection(null)
@@ -228,6 +246,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Fuehrt eine einzelne Bewegungsstrecke aus und meldet Positionsaenderungen an das Gameplay.
+     */
     private fun move(newDirection: Masterdata.MoveDirection, togoDistance: Int) {
         if (!moving || !this::mambapoint.isInitialized) {
             return
@@ -335,6 +356,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Berechnet die maximal moegliche Wegstrecke bis zum Spielfeldrand in einer Richtung.
+     */
     fun getDistance(newDirection: Masterdata.MoveDirection): Int {
         //if (Masterdata.writelog){
         //    Log.d("Mamba", "gp - Mamba: getDistance ${java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
@@ -356,6 +380,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         return getRandomValue(minDistance, maxDistance)
     }
 
+    /**
+     * Registriert eine einfache Touch-Reaktion fuer ein uebergebenes View-Element.
+     */
     @SuppressLint("ClickableViewAccessibility")
     fun reactGestures(dot: View) {
         // Set an OnTouchListener on the RelativeLayout
@@ -381,10 +408,16 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         }
     }
 
+    /**
+     * Stoppt die laufende Mamba-Bewegungsschleife.
+     */
     fun stopMamba() {
         moving = false
     }
 
+    /**
+     * Gibt die Mamba-Bewegungsschleife wieder frei.
+     */
     fun startMamba () {
         moving = true
     }

@@ -24,11 +24,17 @@ class Line(context: Context, val linecolor:Int) : View(context) {
         style = Paint.Style.STROKE
     }
 
+    /**
+     * Zeichnet die Linie zwischen den gespeicherten Endpunkten.
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.drawLine(x1, y1, x2, y2, paint)
     }
 
+    /**
+     * Aktualisiert beide Endpunkte der Linie.
+     */
     fun updatePosition(_x1: Float, _y1: Float, _x2: Float, _y2: Float) {
         x1 = _x1
         y1 = _y1

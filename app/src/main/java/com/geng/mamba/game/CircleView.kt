@@ -24,6 +24,9 @@ class CircleView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         style = Paint.Style.FILL
     }
 
+    /**
+     * Zeichnet den Kreis an seiner aktuellen Position.
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         // Draw a circle at position (100, 100) with radius 50
@@ -46,6 +49,9 @@ class CircleView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         radius = size/2
     }
 
+    /**
+     * Aktualisiert die Kreisposition und begrenzt sie optional auf gesetzte Limits.
+     */
     fun updatePosition(x: Float, y: Float) {
         circleX = x
         circleY = y
@@ -65,10 +71,16 @@ class CircleView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         }
     }
 
+    /**
+     * Fordert ein Neuzeichnen des Kreises an.
+     */
     fun reDraw(){
         invalidate() // Redraw the view
     }
 
+    /**
+     * Prueft, ob der Kreis auf einem der gesetzten Limits liegt.
+     */
     fun isAtBorder():Boolean{
         if (!limits) {
             return false
@@ -80,6 +92,9 @@ class CircleView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
     }
 
 
+    /**
+     * Vergleicht zwei Float-Werte mit einer kleinen Toleranz.
+     */
     fun floatEquals(a: Float, b: Float, epsilon: Float = 1e-6f): Boolean {
         return kotlin.math.abs(a - b) < epsilon
     }

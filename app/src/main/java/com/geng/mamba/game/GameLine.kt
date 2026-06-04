@@ -25,6 +25,9 @@ class GameLine(context: Context) : View(context) {
 
     private  var points = mutableListOf<Point>()
 
+    /**
+     * Zeichnet die gespeicherten Punkte als zusammenhaengenden Pfad.
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val path = Path()
@@ -59,6 +62,9 @@ class GameLine(context: Context) : View(context) {
     }
 
 
+    /**
+     * Ersetzt die Linienpunkte und zeichnet nur, solange die Spinnenlinie ungebissen ist.
+     */
     fun setPoints(newPoints: List<Point>) {
         points.clear()
         if(Masterdata.spiderWayLineUnbiten){

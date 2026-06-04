@@ -23,6 +23,9 @@ class SystemApplication : Application() {
     )
 
 
+    /**
+     * Speichert die Application-Instanz fuer globale App-Helfer.
+     */
     override fun onCreate() {
         super.onCreate()
         instance = this

@@ -9,10 +9,16 @@ class Levelconfig {
     private val incrementsSpider = listOf(7,12,17,22,27,29,31,33,36,40,45,51,58,60,62,64,66,68,70,72,74,76,77,78,79)
     private val incrementsMamba =  listOf(5,11,17,23,29,31,34,37,41,46,52,58,65,67,69,71,73,75,77,79,81,83,84,85,86)
 
+    /**
+     * Erstellt die initiale Level-Liste mit dem Startlevel.
+     */
     fun getLevels(): MutableList<Level> {
         return mutableListOf(createLevel(0))
     }
 
+    /**
+     * Stellt sicher, dass ein Level fuer den gewuenschten Index existiert.
+     */
     fun ensureLevel(levels: MutableList<Level>, levelIndex: Int): Level {
         require(levelIndex >= 0) { "Level index must not be negative." }
         while (levels.size <= levelIndex) {
@@ -21,6 +27,9 @@ class Levelconfig {
         return levels[levelIndex]
     }
 
+    /**
+     * Baut die Geschwindigkeitskonfiguration fuer ein einzelnes Level.
+     */
     private fun createLevel(levelIndex: Int): Level {
         if (levelIndex == 0) {
             return Level(mambaspeed = baseSpeed, mambaamount = 1, spiderspeed = baseSpeed + 300)
@@ -33,6 +42,9 @@ class Levelconfig {
         )
     }
 
+    /**
+     * Berechnet aus einem prozentualen Fortschritt die Bewegungszeit pro Level.
+     */
     private fun speedFromIncrement(levelIndex: Int, increments: List<Int>, minimumSpeed: Int): Int {
         val increment = if (levelIndex <= increments.size) {
             increments[levelIndex - 1].toDouble()

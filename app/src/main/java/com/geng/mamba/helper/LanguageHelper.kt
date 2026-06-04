@@ -10,6 +10,9 @@ private val availableLanguages = listOf("en", "de", "fr", "es")
 private val default_locale = Locale.getDefault().toString() //e.g. en_US
 private val default_locale_parts = default_locale.split("_")
 
+/**
+ * Ermittelt den Anzeigenamen der Standardsprache aus der Geraete-Locale.
+ */
 fun getDefaultLanguage(): String {
     var default_language = "English"
     if (default_locale_parts[0] in availableLanguages){
@@ -27,6 +30,9 @@ fun getDefaultLanguage(): String {
     return default_language
 }
 
+/**
+ * Uebersetzt den gespeicherten Sprachnamen in einen Locale-Code.
+ */
 fun languageToLocale(language: String): String{
     var new_local = "en"
     if (language == "undefined"){
@@ -46,6 +52,9 @@ fun languageToLocale(language: String): String{
 }
 
 class LanguageHelper {
+    /**
+     * Aktualisiert die App-Konfiguration auf die gewaehlte Sprache.
+     */
     fun changeLanguage(selectedLanguage: String): Context? {
         val context: Context? = (SystemApplication.instance as SystemApplication).context
         if (context != null) {

@@ -26,6 +26,9 @@ import com.google.android.gms.ads.MobileAds
 
 var gameoverShown = false
 
+/**
+ * Zeigt nacheinander animierte Text-Overlays und blockiert bis die Sequenz beendet ist.
+ */
 fun wordart(
     activity: Activity,
     texts: Array<String>,
@@ -123,6 +126,9 @@ fun wordart(
     }
 }
 
+/**
+ * Zeigt den Gameover-Dialog mit Punkten, Level und Highscore-Platzierung.
+ */
 fun gameover(
     activity: Activity,
     points: Int,

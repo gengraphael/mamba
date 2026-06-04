@@ -2,6 +2,9 @@ package com.geng.mamba.game
 
 import com.geng.mamba.helper.Masterdata
 
+/**
+ * Entfernt kollineare Zwischenpunkte aus einem Polygonzug.
+ */
 fun simplifyPoints(points: MutableList<Point>): MutableList<Point> {
     if (points.size <= 2) return points
 
@@ -26,6 +29,9 @@ fun simplifyPoints(points: MutableList<Point>): MutableList<Point> {
     return simplified
 }
 
+/**
+ * Berechnet die kleinste Distanz eines Punktes zu allen Polygonkanten.
+ */
 fun distanceToPolygonEdges(point: Point, polygon: MutableList<Point>): Double {
     if (polygon.size < 2) return Double.NaN
 
@@ -44,6 +50,9 @@ fun distanceToPolygonEdges(point: Point, polygon: MutableList<Point>): Double {
 }
 
 
+/**
+ * Berechnet die Distanz der Mamba zum naechsten Spinnennetz oder unendlich ohne Netz.
+ */
 fun calcMambaDistance(point: Point = Masterdata.mambaPosition): Double {
     val allNetPolygons = Masterdata.spiderNetsList
 

@@ -31,6 +31,9 @@ class ManagerGame(private val activity: Activity) {
     private var stringCONTINUE:String = activity.getString(R.string.wordart_continue)
 
 
+    /**
+     * Initialisiert die Spielseite, Back-Handling und optionale Bannerwerbung.
+     */
     fun general(manager: Manager) {
         // init Language
         ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
@@ -68,12 +71,18 @@ class ManagerGame(private val activity: Activity) {
 
     }
 
+    /**
+     * Wartet, bis Masterdata die Spielfeldmasse aus dem Layout ermittelt hat.
+     */
     fun waitGameAreaInitialized() {
         while(Masterdata.gamerAreaInitialized==false){
             Thread.sleep(25)
         }
     }
 
+    /**
+     * Wartet, bis Mamba und Spinne ihre Views vollstaendig initialisiert haben.
+     */
     fun waitBothReady() {
         while(mamba.initialized==false){
             Thread.sleep(25)
@@ -83,6 +92,9 @@ class ManagerGame(private val activity: Activity) {
         }
     }
 
+    /**
+     * Erstellt einen neuen Spielzustand, initialisiert Figuren und startet den Countdown.
+     */
     fun gamePageCreated(){
         cancelStartupThread()
         val levels = Levelconfig().getLevels()
@@ -134,6 +146,9 @@ class ManagerGame(private val activity: Activity) {
 
     }
 
+    /**
+     * Oeffnet die Spielseite fuer ein neues Spiel.
+     */
     fun gamePage(manager: Manager){
         general(manager)
 
@@ -143,6 +158,9 @@ class ManagerGame(private val activity: Activity) {
         }
     }
 
+    /**
+     * Oeffnet die Spielseite und stellt einen gespeicherten Continue-Spielstand wieder her.
+     */
     fun gamePageContinue(manager: Manager){
         cancelStartupThread()
         general(manager)
@@ -213,6 +231,9 @@ class ManagerGame(private val activity: Activity) {
         }
     }
 
+    /**
+     * Laedt die Bannerwerbung der Spielseite erneut, falls sie aktiv ist.
+     */
     fun loadAd() {
         if (!isActiveAdd || !this::adView.isInitialized) {
             return
@@ -221,11 +242,17 @@ class ManagerGame(private val activity: Activity) {
         adView.loadAd(adRequest)
     }
 
+    /**
+     * Unterbricht einen laufenden Start-Countdown-Thread.
+     */
     private fun cancelStartupThread() {
         startupThread?.interrupt()
         startupThread = null
     }
 
+    /**
+     * Stoppt Banner-Aktualisierungen und gibt den Coroutine-Job frei.
+     */
     private fun stopAds() {
         isActiveAdd = false
         adJob?.cancel()

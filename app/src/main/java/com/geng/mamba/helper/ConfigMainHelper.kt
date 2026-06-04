@@ -24,6 +24,9 @@ data class GameStats(val gamesPlayed: Int, val metadata: Map<String, String> = e
 class ConfigMainHelper{
     private val defaultDifficulty = "medium"
 
+    /**
+     * Prueft, ob die Application bereits einen Context haelt.
+     */
     fun hasContext(): Boolean {
         if ((SystemApplication.instance as SystemApplication).context != null){
             return true
@@ -32,6 +35,9 @@ class ConfigMainHelper{
         }
     }
 
+    /**
+     * Speichert, ob ein Continue-Spielstand verfuegbar ist.
+     */
     fun writeContinue(activity: Activity, continueState: Boolean) {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val editor = sharedPreferences.edit()
@@ -39,11 +45,17 @@ class ConfigMainHelper{
         editor.apply()
     }
 
+    /**
+     * Liest, ob ein Continue-Spielstand verfuegbar ist.
+     */
     fun readContinue(activity: Activity): Boolean {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         return sharedPreferences.getBoolean(preferenceKeyContinueState, false)
     }
 
+    /**
+     * Speichert den serialisierten Continue-Spielstand.
+     */
     fun writeContinueValues(activity: Activity, encodeToString: String) {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val editor = sharedPreferences.edit()
@@ -51,11 +63,17 @@ class ConfigMainHelper{
         editor.apply()
     }
 
+    /**
+     * Liest den serialisierten Continue-Spielstand.
+     */
     fun readContinueValues(activity: Activity): String? {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         return sharedPreferences.getString(preferenceKeyContinue, "")
     }
 
+    /**
+     * Speichert die Highscore-Liste als kompakten Preference-String.
+     */
     fun writeHighscores(activity: Activity, highscores: List<HighscoreEntry>) {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val editor = sharedPreferences.edit()
@@ -64,6 +82,9 @@ class ConfigMainHelper{
         editor.apply()
     }
 
+    /**
+     * Liest und dekodiert die gespeicherte Highscore-Liste.
+     */
     fun readHighscores(activity: Activity): List<HighscoreEntry> {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val raw = sharedPreferences.getString(preferenceKeyHighscores, "") ?: ""
@@ -83,6 +104,9 @@ class ConfigMainHelper{
             }
     }
 
+    /**
+     * Fuegt einen Highscore hinzu und begrenzt die Liste auf die letzten 100 Eintraege.
+     */
     fun addHighscore(activity: Activity, points: Int, timestamp: Long) {
         val highscores = readHighscores(activity).toMutableList()
         highscores.add(HighscoreEntry(points, timestamp))
@@ -90,6 +114,9 @@ class ConfigMainHelper{
         writeHighscores(activity, trimmed)
     }
 
+    /**
+     * Speichert Spielstatistiken inklusive optionaler Metadaten als JSON.
+     */
     fun writeGameStats(context: Context, stats: GameStats) {
         val sharedPreferences = context.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val editor = sharedPreferences.edit()
@@ -104,6 +131,9 @@ class ConfigMainHelper{
         editor.apply()
     }
 
+    /**
+     * Liest Spielstatistiken und faellt bei ungueltigem JSON auf leere Stats zurueck.
+     */
     fun readGameStats(context: Context): GameStats {
         val sharedPreferences = context.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val raw = sharedPreferences.getString(preferenceKeyGameStats, "") ?: ""
@@ -126,11 +156,17 @@ class ConfigMainHelper{
         }
     }
 
+    /**
+     * Erhoeht den Zaehler der gespielten Runden um eins.
+     */
     fun incrementGamesPlayed(context: Context) {
         val stats = readGameStats(context)
         writeGameStats(context, stats.copy(gamesPlayed = stats.gamesPlayed + 1))
     }
 
+    /**
+     * Speichert, ob die Hilfe aktiv ist.
+     */
     @SuppressLint("CommitPrefEdits")
     fun writeHelp(activity: Activity, active: Boolean) {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
@@ -139,11 +175,17 @@ class ConfigMainHelper{
         editor.apply()
     }
 
+    /**
+     * Liest, ob die Hilfe aktiv ist.
+     */
     fun readHelp(activity: Activity): Boolean {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         return sharedPreferences.getBoolean(preferenceKeyHelp, false)
     }
 
+    /**
+     * Speichert die ausgewaehlte Sprache.
+     */
     @SuppressLint("CommitPrefEdits")
     fun writeLanguage(activity: Activity, language: String) {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
@@ -152,6 +194,9 @@ class ConfigMainHelper{
         editor.apply()
     }
 
+    /**
+     * Liest die ausgewaehlte Sprache fuer eine Activity.
+     */
     fun readLanguage(activity: Activity): String? {
         //val sharedPreferences2 = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         //val editor = sharedPreferences2.edit()
@@ -162,11 +207,17 @@ class ConfigMainHelper{
         return sharedPreferences.getString(preferenceKeyLanguage, getDefaultLanguage())
     }
 
+    /**
+     * Liest die ausgewaehlte Sprache fuer einen beliebigen Context.
+     */
     fun readLanguage(context: Context): String? {
         val sharedPreferences = context.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         return sharedPreferences.getString(preferenceKeyLanguage, getDefaultLanguage())
     }
 
+    /**
+     * Speichert die ausgewaehlte Schwierigkeit.
+     */
     fun writeDifficulty(activity: Activity, difficulty: String) {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val editor = sharedPreferences.edit()
@@ -174,6 +225,9 @@ class ConfigMainHelper{
         editor.apply()
     }
 
+    /**
+     * Liest die Schwierigkeit und initialisiert bei fehlendem Wert den Standard.
+     */
     fun readDifficulty(activity: Activity): String {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val storedDifficulty = sharedPreferences.getString(preferenceKeyDifficulty, null)
@@ -184,6 +238,9 @@ class ConfigMainHelper{
         return storedDifficulty
     }
 
+    /**
+     * Uebersetzt eine Schwierigkeit in das Ziel fuer besetzte Spielflaeche.
+     */
     fun occupiedAreaGoalForDifficulty(difficulty: String): Double {
         return when (difficulty.lowercase()) {
             "easy" -> 50.0 //TODO

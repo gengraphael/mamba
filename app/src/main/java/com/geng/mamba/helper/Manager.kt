@@ -28,6 +28,9 @@ class Manager(private val activity: Activity) {
     private var tagGameoverAd: String = "ca-app-pub-5813141346456864/8923026687" //fake
     private var interstitialGameoverAd: InterstitialAd? = null
 
+    /**
+     * Oeffnet die Hauptseite, startet Bannerwerbung und zeigt optional eine Gameover-Werbung.
+     */
     fun mainPage(){
         ManagerMainPage(activity).mainPage(this)
 
@@ -54,24 +57,42 @@ class Manager(private val activity: Activity) {
         }
     }
 
+    /**
+     * Zeigt eine geladene Gameover-Interstitial-Werbung oder laedt sie neu.
+     */
     private fun showGameoverAd() {
         if (interstitialGameoverAd != null) {
             interstitialGameoverAd?.fullScreenContentCallback =
                 object : FullScreenContentCallback() {
+                    /**
+                     * Raeumt die Interstitial-Referenz nach dem Schliessen auf.
+                     */
                     override fun onAdDismissedFullScreenContent() {
                         Log.d(tagGameoverAd, "Ad was dismissed.")
                         interstitialGameoverAd = null
                     }
+                    /**
+                     * Raeumt die Interstitial-Referenz auf, wenn die Anzeige fehlschlaegt.
+                     */
                     override fun onAdFailedToShowFullScreenContent(adError: AdError) {
                         Log.d(tagGameoverAd, "Ad failed to show.")
                         interstitialGameoverAd = null
                     }
+                    /**
+                     * Protokolliert, dass die Interstitial-Werbung angezeigt wurde.
+                     */
                     override fun onAdShowedFullScreenContent() {
                         Log.d(tagGameoverAd, "Ad showed fullscreen content.")
                     }
+                    /**
+                     * Protokolliert eine Anzeigen-Impression.
+                     */
                     override fun onAdImpression() {
                         Log.d(tagGameoverAd, "Ad recorded an impression.")
                     }
+                    /**
+                     * Protokolliert einen Anzeigen-Klick.
+                     */
                     override fun onAdClicked() {
                         Log.d(tagGameoverAd, "Ad was clicked.")
                     }
@@ -82,6 +103,9 @@ class Manager(private val activity: Activity) {
         }
     }
 
+    /**
+     * Laedt eine Interstitial-Werbung fuer den naechsten Gameover-Uebergang.
+     */
     private fun loadGameoverAd() {
         if (interstitialGameoverAd != null) {
             return
@@ -92,11 +116,17 @@ class Manager(private val activity: Activity) {
             tagGameoverAd,
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
+                /**
+                 * Speichert die geladene Interstitial-Werbung.
+                 */
                 override fun onAdLoaded(ad: InterstitialAd) {
                     println("gameover ad loaded")
                     interstitialGameoverAd = ad
                 }
 
+                /**
+                 * Verwirft die Interstitial-Referenz bei Ladefehlern.
+                 */
                 override fun onAdFailedToLoad(adError: LoadAdError) {
                     println(tagGameoverAd + adError.message)
                     interstitialGameoverAd = null
@@ -106,31 +136,49 @@ class Manager(private val activity: Activity) {
     }
 
 
+    /**
+     * Navigiert zur Einstellungsseite und stoppt Banner-Aktualisierungen.
+     */
     fun settingsPage(){
         ManagerSettings(activity).settingsPage(this)
         isActiveAdd = false
     }
 
+    /**
+     * Navigiert zu einem neuen Spiel und stoppt Banner-Aktualisierungen.
+     */
     fun gamePage() {
         ManagerGame(activity).gamePage(this)
         isActiveAdd = false
     }
 
+    /**
+     * Navigiert zu einem fortgesetzten Spiel und stoppt Banner-Aktualisierungen.
+     */
     fun gamePageContinue() {
         ManagerGame(activity).gamePageContinue(this)
         isActiveAdd = false
     }
 
+    /**
+     * Navigiert zur Anleitung und stoppt Banner-Aktualisierungen.
+     */
     fun howtoPage() {
         ManagerHowto(activity).howtoPage(this)
         isActiveAdd = false
     }
 
+    /**
+     * Navigiert zur Highscore-Seite und stoppt Banner-Aktualisierungen.
+     */
     fun highscorePage() {
         ManagerHighscore(activity).highscorePage(this)
         isActiveAdd = false
     }
 
+    /**
+     * Laedt die Bannerwerbung der Hauptseite erneut.
+     */
     private fun loadAd() {
         val adRequest = AdRequest.Builder().build()
         adView.loadAd(adRequest)

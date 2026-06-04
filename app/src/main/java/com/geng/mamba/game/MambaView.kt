@@ -82,6 +82,9 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         invalidate()
     }
 
+    /**
+     * Initialisiert den Mamba-Koerper an einer Position in Blickrichtung.
+     */
     fun reset(position: PointF, direction: PointF) {
         points.clear()
         val dirLength = hypot(direction.x, direction.y)
@@ -103,6 +106,9 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         invalidate()
     }
 
+    /**
+     * Fuegt einen neuen Kopfpunkt hinzu und kuerzt den Koerper auf die konfigurierte Laenge.
+     */
     fun updatePosition(x: Float, y: Float) {
         val clamped = clamp(PointF(x, y))
         if (points.isEmpty()) {
@@ -124,10 +130,16 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         invalidate()
     }
 
+    /**
+     * Fordert ein Neuzeichnen der Mamba-View an.
+     */
     fun reDraw() {
         invalidate()
     }
 
+    /**
+     * Zeichnet Koerperpfad, Highlights und Kopf der Mamba.
+     */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (points.size < 2) {
@@ -145,6 +157,9 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         drawHead(canvas)
     }
 
+    /**
+     * Zeichnet den Kopf in Bewegungsrichtung inklusive Augen und Zunge.
+     */
     private fun drawHead(canvas: Canvas) {
         val head = points[0]
         val next = points.getOrNull(1) ?: head
@@ -169,6 +184,9 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         canvas.restore()
     }
 
+    /**
+     * Zeichnet und animiert die Zunge anhand der letzten Bewegung.
+     */
     private fun drawTongue(canvas: Canvas, headLength: Float, headWidth: Float) {
         val tongueLength = headLength * 0.4f
         val tongueThickness = headWidth * 0.12f
@@ -194,6 +212,9 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         }
     }
 
+    /**
+     * Entfernt zu lange Schwanzsegmente, damit die Mamba-Laenge konstant bleibt.
+     */
     private fun trimToLength() {
         var remaining = config.totalLength
         var index = 0
@@ -223,6 +244,9 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         }
     }
 
+    /**
+     * Aktualisiert alle Paint-Objekte anhand der aktuellen View-Konfiguration.
+     */
     private fun updatePaints() {
         bodyPaint.strokeWidth = config.bodyWidth
         bodyPaint.color = ContextCompat.getColor(context, R.color.mamba_body)
@@ -233,6 +257,9 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         pupilPaint.color = ContextCompat.getColor(context, R.color.mamba_pupil)
     }
 
+    /**
+     * Begrenz einen Punkt auf das Spielfeld, wenn Limits gesetzt sind.
+     */
     private fun clamp(point: PointF): PointF {
         if (!limits) {
             return point
