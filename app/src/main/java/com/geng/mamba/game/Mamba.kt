@@ -77,6 +77,8 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 //    private var dotsize: Int = 0
     @Volatile
     private var moving:Boolean = true
+    @Volatile
+    private var pausedByGame: Boolean = false
     private var boarderdistance: Double = Double.POSITIVE_INFINITY
 
 
@@ -232,6 +234,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     fun walk() {
         var newDirection = getRandomDirection(null)
         while (moving){
+            if (waitWhilePaused()) {
+                continue
+            }
             // decide direction
             newDirection = getRandomDirection(newDirection)
 
@@ -259,6 +264,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         var distanceWalked = 0
 
         while (!finished){
+            if (waitWhilePaused()) {
+                continue
+            }
             //if (Masterdata.writelog){
             //    Log.d("Mamba", "gp - Mamba: move ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
             //}
@@ -382,6 +390,18 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     }
 
     /**
+     * Wartet, solange das Spiel pausiert ist, ohne die aktuelle Bewegung zu verlieren.
+     */
+    private fun waitWhilePaused(): Boolean {
+        var wasPaused = false
+        while (moving && pausedByGame) {
+            wasPaused = true
+            Thread.sleep(16)
+        }
+        return wasPaused
+    }
+
+    /**
      * Registriert eine einfache Touch-Reaktion fuer ein uebergebenes View-Element.
      */
     @SuppressLint("ClickableViewAccessibility")
@@ -414,6 +434,8 @@ class Mamba(val activity: Activity, currentLevel: Level) {
      */
     fun stopMamba() {
         moving = false
+        pausedByGame = false
+        setMambaAnimation(false)
     }
 
     /**
@@ -421,5 +443,40 @@ class Mamba(val activity: Activity, currentLevel: Level) {
      */
     fun startMamba () {
         moving = true
+        pausedByGame = false
+        setMambaAnimation(true)
+    }
+
+    /**
+     * Pausiert die Mamba, ohne die laufende Bewegungsschleife zu beenden.
+     */
+    fun pauseForGame() {
+        if (!moving) {
+            return
+        }
+        pausedByGame = true
+        setMambaAnimation(false)
+    }
+
+    /**
+     * Setzt die Mamba nach einer Spielpause fort.
+     */
+    fun resumeAfterGamePause() {
+        if (!moving) {
+            return
+        }
+        pausedByGame = false
+        setMambaAnimation(true)
+    }
+
+    private fun setMambaAnimation(isMoving: Boolean) {
+        if (!this::mambapoint.isInitialized) {
+            return
+        }
+        activity.runOnUiThread {
+            if (this::mambapoint.isInitialized) {
+                mambapoint.setMoving(isMoving)
+            }
+        }
     }
 }

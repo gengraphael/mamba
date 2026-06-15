@@ -62,6 +62,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
     private var tonguePhase = 0f
     private var lastMovement = 0f
+    private var moving = true
 
     init {
         setLayerType(LAYER_TYPE_HARDWARE, null)
@@ -137,6 +138,14 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         invalidate()
     }
 
+    fun setMoving(isMoving: Boolean) {
+        moving = isMoving
+        if (!isMoving) {
+            lastMovement = 0f
+        }
+        invalidate()
+    }
+
     /**
      * Zeichnet Koerperpfad, Highlights und Kopf der Mamba.
      */
@@ -191,7 +200,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val tongueLength = headLength * 0.4f
         val tongueThickness = headWidth * 0.12f
         tonguePaint.strokeWidth = tongueThickness
-        val movementFactor = if (lastMovement > 0f) 1f else 0.2f
+        val movementFactor = if (moving && lastMovement > 0f) 1f else 0.2f
         val baseOffset = 0f
         val wiggle = sin(tonguePhase) * headWidth * 0.16f * movementFactor
 
@@ -206,7 +215,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         }
         canvas.drawPath(path, tonguePaint)
 
-        if (lastMovement > 0f) {
+        if (moving && lastMovement > 0f) {
             tonguePhase = (tonguePhase + 0.08f + (lastMovement * 0.0025f)) % (2f * Math.PI.toFloat())
             postInvalidateOnAnimation()
         }

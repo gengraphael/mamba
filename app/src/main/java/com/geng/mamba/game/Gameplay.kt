@@ -1,6 +1,8 @@
 package com.geng.mamba.game
 
 import android.app.Activity
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.ConfigMainHelper
 import com.geng.mamba.helper.HighscoreEntry
@@ -33,6 +35,12 @@ class Gameplay(
     @Volatile
     var active: Boolean = true
         private set
+    @Volatile
+    var paused: Boolean = false
+        private set
+    @Volatile
+    private var resumeCountdownRunning: Boolean = false
+    private var pauseOverlayView: PauseOverlayView? = null
     private val levelconfig = Levelconfig()
     private var isHighscoreRecorded: Boolean = false
     private var lastHighscoreTimestamp: Long? = null
@@ -46,12 +54,12 @@ class Gameplay(
          * Prueft nach einer Bewegung Kollisionen, Netzschnitte und Levelabschluss.
          */
         override fun movement(caller: CallbackCaller) {
-            if (!active) {
+            if (!active || paused) {
                 return
             }
             Thread {
                 try {
-                    if (!active) {
+                    if (!active || paused) {
                         return@Thread
                     }
 // cut the spider net if the mamba catches it
@@ -64,7 +72,7 @@ class Gameplay(
                     }
 
                     // check if the mamba catched the spider
-                    if(active && isCatchedCheckInProgress.compareAndSet(false, true)){
+                    if(active && !paused && isCatchedCheckInProgress.compareAndSet(false, true)){
                         try {
                             if (checkCatched()) {
                                 active = false
@@ -84,7 +92,7 @@ class Gameplay(
                     }
 
                     // check if the spider occupied enough of the playfield to get the next level
-                    if (active && isOccupiedCheckInProgress.compareAndSet(false, true)){
+                    if (active && !paused && isOccupiedCheckInProgress.compareAndSet(false, true)){
                         try {
                             if(checkOccupied()){
                                 handleOccupied()
@@ -99,6 +107,78 @@ class Gameplay(
                 }
             }.start()
         }
+    }
+
+    /**
+     * Pausiert das Spiel und zeigt das Pause-Overlay.
+     */
+    fun pauseGame() {
+        if (!active || paused || resumeCountdownRunning) {
+            return
+        }
+        paused = true
+        mamba.pauseForGame()
+        spider.pauseForGame()
+        showPauseOverlay()
+    }
+
+    /**
+     * Zeigt den mittigen Pause-Kreis und nimmt den naechsten Tap zum Fortsetzen an.
+     */
+    private fun showPauseOverlay() {
+        activity.runOnUiThread {
+            if (!active || !paused || pauseOverlayView != null) {
+                return@runOnUiThread
+            }
+            val rootView = activity.findViewById<ViewGroup>(android.R.id.content)
+                ?: return@runOnUiThread
+            val overlay = PauseOverlayView(activity).apply {
+                elevation = Masterdata.elevation_mamba + 100f
+                isClickable = true
+                setOnClickListener {
+                    resumeGameWithCountdown()
+                }
+            }
+            pauseOverlayView = overlay
+            val params = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+            rootView.addView(overlay, params)
+        }
+    }
+
+    /**
+     * Entfernt das Pause-Overlay wieder vom Root-Layout.
+     */
+    private fun hidePauseOverlay() {
+        activity.runOnUiThread {
+            val overlay = pauseOverlayView ?: return@runOnUiThread
+            (overlay.parent as? ViewGroup)?.removeView(overlay)
+            pauseOverlayView = null
+        }
+    }
+
+    /**
+     * Setzt das Spiel nach einem Tap mit dem bekannten Countdown fort.
+     */
+    private fun resumeGameWithCountdown() {
+        if (!active || !paused || resumeCountdownRunning) {
+            return
+        }
+        resumeCountdownRunning = true
+        hidePauseOverlay()
+        Thread {
+            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.purple_700) {
+                active && paused
+            }
+            if (active) {
+                paused = false
+                mamba.resumeAfterGamePause()
+                spider.resumeAfterGamePause()
+            }
+            resumeCountdownRunning = false
+        }.start()
     }
 
     /**
@@ -432,6 +512,9 @@ class Gameplay(
      */
     fun stop() {
         active = false
+        paused = false
+        resumeCountdownRunning = false
+        hidePauseOverlay()
         mamba.stopMamba()
         spider.stopSpider()
     }

@@ -32,6 +32,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var moving:Boolean = true
     @Volatile
     private var pausedByDoubleTap: Boolean = false
+    @Volatile
+    private var pausedByGame: Boolean = false
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
     private var spiderNetsView: SpiderNetsView? = null
 
@@ -40,6 +42,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     @Volatile
     var isTouchInitialized: Boolean = false
     lateinit var callback: MovementCallback
+    var pauseGameCallback: (() -> Unit)? = null
 
     var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
         Masterdata.occupiedAreaPercentageLast=0.0
@@ -226,7 +229,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
             if (!moving) {
                 return
             }
-            if (pausedByDoubleTap) {
+            if (pausedByDoubleTap || pausedByGame) {
                 Thread.sleep(16)
                 continue
             }
@@ -567,6 +570,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var lastTapUpTime: Long = 0L
     private var lastTapX: Float = 0f
     private var lastTapY: Float = 0f
+    private var twoFingerTapStarted: Boolean = false
+    private var twoFingerTapStartTime: Long = 0L
+    private var twoFingerTapStartX: Float = 0f
+    private var twoFingerTapStartY: Float = 0f
+    private var ignoreNextSingleFingerUp: Boolean = false
     /**
      * Registriert die Swipe-Steuerung fuer die Spinnenbewegung genau einmal.
      */
@@ -591,50 +599,87 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     MotionEvent.ACTION_DOWN -> {
                         downX = event.x
                         downY = event.y
+                        twoFingerTapStarted = false
+                        true
+                    }
+
+                    MotionEvent.ACTION_POINTER_DOWN -> {
+                        if (event.pointerCount == 2) {
+                            val center = getPointerCenter(event)
+                            twoFingerTapStarted = true
+                            twoFingerTapStartTime = event.eventTime
+                            twoFingerTapStartX = center.first
+                            twoFingerTapStartY = center.second
+                            ignoreNextSingleFingerUp = true
+                            lastTapUpTime = 0L
+                        }
+                        true
+                    }
+
+                    MotionEvent.ACTION_POINTER_UP -> {
+                        if (twoFingerTapStarted && event.pointerCount == 2) {
+                            val center = getPointerCenter(event)
+                            val deltaX = twoFingerTapStartX - center.first
+                            val deltaY = twoFingerTapStartY - center.second
+                            val tapDuration = event.eventTime - twoFingerTapStartTime
+                            if (
+                                tapDuration in 0L..doubleTapTimeout &&
+                                isTapGesture(deltaX, deltaY, touchSlopSquared)
+                            ) {
+                                pauseGameCallback?.invoke()
+                            }
+                        }
+                        twoFingerTapStarted = false
                         true
                     }
 
                     MotionEvent.ACTION_UP -> {
-                        val upX = event.x
-                        val upY = event.y
-                        val deltaX = downX - upX
-                        val deltaY = downY - upY
-
-                        if (isTapGesture(deltaX, deltaY, touchSlopSquared)) {
-                            if (isDoubleTapGesture(upX, upY, event.eventTime, doubleTapSlopSquared, doubleTapTimeout)) {
-                                lastTapUpTime = 0L
-                                pauseSpiderAtCurrentPoint()
-                            } else {
-                                lastTapUpTime = event.eventTime
-                                lastTapX = upX
-                                lastTapY = upY
-                            }
-                        } else if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                            lastTapUpTime = 0L
-                            if (deltaX > 0) {
-                                // Left swipe detected
-                                spiderMovementDirection = Masterdata.MoveDirection.WEST
-                            } else {
-                                // Right swipe detected
-                                spiderMovementDirection = Masterdata.MoveDirection.EAST
-                            }
-                            resumeSpiderAfterSwipe()
+                        if (ignoreNextSingleFingerUp) {
+                            ignoreNextSingleFingerUp = false
                         } else {
-                            lastTapUpTime = 0L
-                            if (deltaY > 0) {
-                                // Up swipe detected
-                                spiderMovementDirection = Masterdata.MoveDirection.NORTH
+                            val upX = event.x
+                            val upY = event.y
+                            val deltaX = downX - upX
+                            val deltaY = downY - upY
+
+                            if (isTapGesture(deltaX, deltaY, touchSlopSquared)) {
+                                if (isDoubleTapGesture(upX, upY, event.eventTime, doubleTapSlopSquared, doubleTapTimeout)) {
+                                    lastTapUpTime = 0L
+                                    pauseSpiderAtCurrentPoint()
+                                } else {
+                                    lastTapUpTime = event.eventTime
+                                    lastTapX = upX
+                                    lastTapY = upY
+                                }
+                            } else if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                                lastTapUpTime = 0L
+                                if (deltaX > 0) {
+                                    // Left swipe detected
+                                    spiderMovementDirection = Masterdata.MoveDirection.WEST
+                                } else {
+                                    // Right swipe detected
+                                    spiderMovementDirection = Masterdata.MoveDirection.EAST
+                                }
+                                resumeSpiderAfterSwipe()
                             } else {
-                                // Down swipe detected
-                                spiderMovementDirection = Masterdata.MoveDirection.SOUTH
+                                lastTapUpTime = 0L
+                                if (deltaY > 0) {
+                                    // Up swipe detected
+                                    spiderMovementDirection = Masterdata.MoveDirection.NORTH
+                                } else {
+                                    // Down swipe detected
+                                    spiderMovementDirection = Masterdata.MoveDirection.SOUTH
+                                }
+                                resumeSpiderAfterSwipe()
                             }
-                            resumeSpiderAfterSwipe()
                         }
                         true
                     }
 
                     MotionEvent.ACTION_CANCEL -> {
                         lastTapUpTime = 0L
+                        twoFingerTapStarted = false
+                        ignoreNextSingleFingerUp = false
                         true
                     }
 
@@ -675,6 +720,19 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     /**
+     * Liefert den Mittelpunkt der aktuell aktiven Pointer.
+     */
+    private fun getPointerCenter(event: MotionEvent): Pair<Float, Float> {
+        var sumX = 0f
+        var sumY = 0f
+        for (index in 0 until event.pointerCount) {
+            sumX += event.getX(index)
+            sumY += event.getY(index)
+        }
+        return Pair(sumX / event.pointerCount, sumY / event.pointerCount)
+    }
+
+    /**
      * Friert die Spinne ein, ohne den Spielstopp fuer Gameover oder Navigation zu verwenden.
      */
     private fun pauseSpiderAtCurrentPoint() {
@@ -697,7 +755,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
      * Setzt eine per Doppeltipp pausierte Spinne beim naechsten Swipe fort.
      */
     private fun resumeSpiderAfterSwipe() {
-        if (!pausedByDoubleTap || !moving) {
+        if (!pausedByDoubleTap || pausedByGame || !moving) {
             return
         }
         pausedByDoubleTap = false
@@ -717,6 +775,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     fun stopSpider() {
         moving = false
         pausedByDoubleTap = false
+        pausedByGame = false
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
@@ -732,10 +791,48 @@ class Spider(val activity: Activity, currentLevel: Level) {
     fun startSpider() {
         moving = true
         pausedByDoubleTap = false
+        pausedByGame = false
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
                     spiderView.setMoving(true)
+                }
+            }
+        }
+    }
+
+    /**
+     * Pausiert die Spinne fuer die globale Spielpause.
+     */
+    fun pauseForGame() {
+        if (!moving) {
+            return
+        }
+        pausedByGame = true
+        if (this::spiderView.isInitialized) {
+            activity.runOnUiThread {
+                if (this::spiderView.isInitialized) {
+                    spiderView.setMovementVector(0f, 0f)
+                    spiderView.setMoving(false)
+                    spiderView.reDraw()
+                }
+            }
+        }
+    }
+
+    /**
+     * Setzt die Spinne nach der globalen Spielpause fort.
+     */
+    fun resumeAfterGamePause() {
+        if (!moving) {
+            return
+        }
+        pausedByGame = false
+        if (!pausedByDoubleTap && this::spiderView.isInitialized) {
+            activity.runOnUiThread {
+                if (this::spiderView.isInitialized) {
+                    spiderView.setMoving(true)
+                    spiderView.reDraw()
                 }
             }
         }
