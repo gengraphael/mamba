@@ -32,6 +32,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
     private var spiderNetsView: SpiderNetsView? = null
 
+    @Volatile
     var isSpiderInitialized: Boolean = false
     @Volatile
     var isTouchInitialized: Boolean = false

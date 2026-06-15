@@ -60,6 +60,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     private val mambaConfigRatio = 0.9f
     private val mambaLengthRatio = 0.7f
     private val mambaSizeRatio = 0.85f
+    @Volatile
     var initialized: Boolean = false
     private val minDistance: Int = 60
 //    private var width:Int = 0

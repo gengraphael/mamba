@@ -45,6 +45,7 @@ object Masterdata {
 
     // gameArea
     var playableArea = mutableListOf<Point>()
+    @Volatile
     var gamerAreaInitialized: Boolean = false
     var totalWidth: Int = 0
     var totalHeight: Int = 0
@@ -62,6 +63,7 @@ object Masterdata {
 
     var innerGamefield: GameNet? = null
     private var spiderOccupiedRegion: Region? = null
+    private var occupiedAreaPixels: Int = 0
     var outerGameLine: GameLine? = null
     val elevation_spider = 70f
     val elevation_mamba = 80f
@@ -104,6 +106,7 @@ object Masterdata {
             spiderWayLineUnbiten = true
             spiderNetsList.clear()
             spiderOccupiedRegion = null
+            occupiedAreaPixels = 0
         }
         occupiedAreaPercentage = 0.0
     }
@@ -244,14 +247,18 @@ object Masterdata {
      */
     fun addSpiderNetPolygon(polygon: MutableList<Point>, activity: Activity? = null) {
         val polygonCopy = polygon.map { it.deepCopy() }.toMutableList()
+        val region = createRegionFromPolygon(polygonCopy)
         synchronized(spiderStateLock) {
             spiderNetsList.add(polygonCopy)
-            createRegionFromPolygon(polygonCopy)?.let { region ->
-                if (spiderOccupiedRegion == null) {
-                    spiderOccupiedRegion = Region(region)
-                } else {
-                    spiderOccupiedRegion?.op(region, Region.Op.UNION)
-                }
+            if (region != null && spiderOccupiedRegion == null) {
+                spiderOccupiedRegion = Region(region)
+                occupiedAreaPixels = calculateRegionArea(region)
+            } else if (region != null) {
+                val occupiedRegion = spiderOccupiedRegion ?: return@synchronized
+                val addedArea = Region(region)
+                addedArea.op(occupiedRegion, Region.Op.DIFFERENCE)
+                occupiedAreaPixels += calculateRegionArea(addedArea)
+                occupiedRegion.op(region, Region.Op.UNION)
             }
         }
         updateOccupiedAreaPercentage(activity)
@@ -316,43 +323,17 @@ object Masterdata {
         }
 
 
-        val unionRegion = synchronized(spiderStateLock) {
-            if (spiderNetsList.isEmpty()) {
-                null
-            } else {
-                val union = spiderOccupiedRegion ?: run {
-                    val newRegion = Region()
-                    var hasRegion = false
-                    spiderNetsList.forEach { polygon ->
-                        val region = createRegionFromPolygon(polygon)
-                        if (region != null) {
-                            if (!hasRegion) {
-                                newRegion.set(region)
-                                hasRegion = true
-                            } else {
-                                newRegion.op(region, Region.Op.UNION)
-                            }
-                        }
-                    }
-                    if (hasRegion) {
-                        spiderOccupiedRegion = Region(newRegion)
-                        newRegion
-                    } else {
-                        null
-                    }
-                }
-                union?.let { Region(it) }
-            }
+        val occupiedArea = synchronized(spiderStateLock) {
+            if (spiderNetsList.isEmpty()) 0 else occupiedAreaPixels
         }
 
-        if (unionRegion == null) {
+        if (occupiedArea == 0) {
             occupiedAreaPercentage = 0.0
             activity?.let { updateOccupiedAreaText(it) }
             return
         }
 
-        val occupiedArea = calculateRegionArea(unionRegion).toDouble()
-        occupiedAreaPercentage = (occupiedArea / totalArea) * 100
+        occupiedAreaPercentage = (occupiedArea.toDouble() / totalArea) * 100
         activity?.let { updateOccupiedAreaText(it) }
     }
 

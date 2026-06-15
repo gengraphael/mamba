@@ -1,6 +1,7 @@
 package com.geng.mamba.helper
 
 import android.app.Activity
+import android.os.Looper
 import android.widget.ImageButton
 import com.geng.mamba.R
 import com.geng.mamba.game.Gameplay
@@ -21,6 +22,8 @@ class ManagerGame(private val activity: Activity) {
     private val adInterval: Long = 60000
     private var isActiveAdd: Boolean = true
     private var startupThread: Thread? = null
+    private val initializationTimeoutMillis = 2_000L
+    private val initializationPollMillis = 10L
 
     private lateinit var mamba: Mamba
     private lateinit var spider: Spider
@@ -74,22 +77,44 @@ class ManagerGame(private val activity: Activity) {
     /**
      * Wartet, bis Masterdata die Spielfeldmasse aus dem Layout ermittelt hat.
      */
-    fun waitGameAreaInitialized() {
-        while(Masterdata.gamerAreaInitialized==false){
-            Thread.sleep(25)
+    fun waitGameAreaInitialized(): Boolean {
+        return waitUntilInitialized {
+            Masterdata.gamerAreaInitialized
         }
     }
 
     /**
      * Wartet, bis Mamba und Spinne ihre Views vollstaendig initialisiert haben.
      */
-    fun waitBothReady() {
-        while(mamba.initialized==false){
-            Thread.sleep(25)
+    fun waitBothReady(): Boolean {
+        return waitUntilInitialized {
+            this::mamba.isInitialized && mamba.initialized
+        } && waitUntilInitialized {
+            this::spider.isInitialized && spider.isSpiderInitialized
         }
-        while(spider.isSpiderInitialized==false){
-            Thread.sleep(25)
+    }
+
+    /**
+     * Wartet begrenzt auf Initialisierung und blockiert dabei niemals den Main Thread.
+     */
+    private fun waitUntilInitialized(condition: () -> Boolean): Boolean {
+        if (condition()) {
+            return true
         }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            return false
+        }
+
+        val deadline = System.currentTimeMillis() + initializationTimeoutMillis
+        while (!condition() && System.currentTimeMillis() < deadline && !Thread.currentThread().isInterrupted) {
+            try {
+                Thread.sleep(initializationPollMillis)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return false
+            }
+        }
+        return condition()
     }
 
     /**
@@ -109,7 +134,10 @@ class ManagerGame(private val activity: Activity) {
         activity.runOnUiThread(kotlinx.coroutines.Runnable {
             Masterdata.setGameArea(activity)
         })
-        waitGameAreaInitialized()
+        if (!waitGameAreaInitialized()) {
+            gp.stop()
+            return
+        }
 
         // init both mamba and spider
         mamba.initMamba()
@@ -119,7 +147,10 @@ class ManagerGame(private val activity: Activity) {
         mamba.callback = gp.movementCallback
         spider.callback = gp.movementCallback
 
-        waitBothReady()
+        if (!waitBothReady()) {
+            gp.stop()
+            return
+        }
 
         startupThread = Thread {
             wordart(
@@ -196,7 +227,12 @@ class ManagerGame(private val activity: Activity) {
             activity.runOnUiThread(kotlinx.coroutines.Runnable {
                 Masterdata.setGameArea(activity)
             })
-            waitGameAreaInitialized()
+            if (!waitGameAreaInitialized()) {
+                gp.stop()
+                stopAds()
+                manager.mainPage()
+                return@post
+            }
 
             mamba.initMamba()
             spider.initSpider()
@@ -204,7 +240,12 @@ class ManagerGame(private val activity: Activity) {
             mamba.callback = gp.movementCallback
             spider.callback = gp.movementCallback
 
-            waitBothReady()
+            if (!waitBothReady()) {
+                gp.stop()
+                stopAds()
+                manager.mainPage()
+                return@post
+            }
 
             Continue().applyState(activity, spider, validatedState)
             mamba.setPosition(Masterdata.mambaPosition)
