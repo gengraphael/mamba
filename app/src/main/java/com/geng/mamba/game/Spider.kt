@@ -3,6 +3,7 @@ package com.geng.mamba.game
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
@@ -29,6 +30,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     @Volatile
     private var moving:Boolean = true
+    @Volatile
+    private var pausedByDoubleTap: Boolean = false
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
     private var spiderNetsView: SpiderNetsView? = null
 
@@ -220,6 +223,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
         var isBoarderPrevious = false
 
         while (true){
+            if (!moving) {
+                return
+            }
+            if (pausedByDoubleTap) {
+                Thread.sleep(16)
+                continue
+            }
             var startTimestamp = System.currentTimeMillis()
             var movex = 0
             var movey = 0
@@ -554,6 +564,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
     private var downX: Float = 0f
     private var downY: Float = 0f
+    private var lastTapUpTime: Long = 0L
+    private var lastTapX: Float = 0f
+    private var lastTapY: Float = 0f
     /**
      * Registriert die Swipe-Steuerung fuer die Spinnenbewegung genau einmal.
      */
@@ -567,8 +580,14 @@ class Spider(val activity: Activity, currentLevel: Level) {
             if (isTouchInitialized) {
                 return@runOnUiThread
             }
-            getLayout()?.setOnTouchListener { v, event ->
-                when (event.action) {
+            val viewConfiguration = ViewConfiguration.get(activity)
+            val touchSlop = viewConfiguration.scaledTouchSlop.toFloat()
+            val touchSlopSquared = touchSlop * touchSlop
+            val doubleTapSlop = viewConfiguration.scaledDoubleTapSlop.toFloat()
+            val doubleTapSlopSquared = doubleTapSlop * doubleTapSlop
+            val doubleTapTimeout = ViewConfiguration.getDoubleTapTimeout().toLong()
+            getLayout()?.setOnTouchListener { _, event ->
+                when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
                         downX = event.x
                         downY = event.y
@@ -581,7 +600,17 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         val deltaX = downX - upX
                         val deltaY = downY - upY
 
-                        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                        if (isTapGesture(deltaX, deltaY, touchSlopSquared)) {
+                            if (isDoubleTapGesture(upX, upY, event.eventTime, doubleTapSlopSquared, doubleTapTimeout)) {
+                                lastTapUpTime = 0L
+                                pauseSpiderAtCurrentPoint()
+                            } else {
+                                lastTapUpTime = event.eventTime
+                                lastTapX = upX
+                                lastTapY = upY
+                            }
+                        } else if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                            lastTapUpTime = 0L
                             if (deltaX > 0) {
                                 // Left swipe detected
                                 spiderMovementDirection = Masterdata.MoveDirection.WEST
@@ -589,7 +618,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
                                 // Right swipe detected
                                 spiderMovementDirection = Masterdata.MoveDirection.EAST
                             }
+                            resumeSpiderAfterSwipe()
                         } else {
+                            lastTapUpTime = 0L
                             if (deltaY > 0) {
                                 // Up swipe detected
                                 spiderMovementDirection = Masterdata.MoveDirection.NORTH
@@ -597,7 +628,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
                                 // Down swipe detected
                                 spiderMovementDirection = Masterdata.MoveDirection.SOUTH
                             }
+                            resumeSpiderAfterSwipe()
                         }
+                        true
+                    }
+
+                    MotionEvent.ACTION_CANCEL -> {
+                        lastTapUpTime = 0L
                         true
                     }
 
@@ -609,10 +646,77 @@ class Spider(val activity: Activity, currentLevel: Level) {
     }
 
     /**
+     * Unterscheidet einen Tap von einem Swipe, damit kurze Beruehrungen keine Richtung setzen.
+     */
+    private fun isTapGesture(deltaX: Float, deltaY: Float, touchSlopSquared: Float): Boolean {
+        return deltaX * deltaX + deltaY * deltaY <= touchSlopSquared
+    }
+
+    /**
+     * Erkennt einen zweiten Tap in kurzer Zeit und nahe genug am ersten Tap.
+     */
+    private fun isDoubleTapGesture(
+        upX: Float,
+        upY: Float,
+        eventTime: Long,
+        doubleTapSlopSquared: Float,
+        doubleTapTimeout: Long
+    ): Boolean {
+        if (lastTapUpTime <= 0L) {
+            return false
+        }
+        val timeSinceLastTap = eventTime - lastTapUpTime
+        if (timeSinceLastTap !in 0L..doubleTapTimeout) {
+            return false
+        }
+        val tapDistanceX = upX - lastTapX
+        val tapDistanceY = upY - lastTapY
+        return tapDistanceX * tapDistanceX + tapDistanceY * tapDistanceY <= doubleTapSlopSquared
+    }
+
+    /**
+     * Friert die Spinne ein, ohne den Spielstopp fuer Gameover oder Navigation zu verwenden.
+     */
+    private fun pauseSpiderAtCurrentPoint() {
+        if (!moving) {
+            return
+        }
+        pausedByDoubleTap = true
+        if (this::spiderView.isInitialized) {
+            activity.runOnUiThread {
+                if (this::spiderView.isInitialized) {
+                    spiderView.setMovementVector(0f, 0f)
+                    spiderView.setMoving(false)
+                    spiderView.reDraw()
+                }
+            }
+        }
+    }
+
+    /**
+     * Setzt eine per Doppeltipp pausierte Spinne beim naechsten Swipe fort.
+     */
+    private fun resumeSpiderAfterSwipe() {
+        if (!pausedByDoubleTap || !moving) {
+            return
+        }
+        pausedByDoubleTap = false
+        if (this::spiderView.isInitialized) {
+            activity.runOnUiThread {
+                if (this::spiderView.isInitialized) {
+                    spiderView.setMoving(true)
+                    spiderView.reDraw()
+                }
+            }
+        }
+    }
+
+    /**
      * Stoppt die Spinnenbewegung und deaktiviert die Bewegungsanimation.
      */
     fun stopSpider() {
         moving = false
+        pausedByDoubleTap = false
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
@@ -627,6 +731,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
      */
     fun startSpider() {
         moving = true
+        pausedByDoubleTap = false
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
