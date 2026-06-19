@@ -19,6 +19,8 @@ import kotlin.math.roundToInt
 
 
 object Masterdata {
+    private const val OCCUPIED_REGION_CELL_SIZE = 4
+
     // ads
     var isFullScreenAfterGameover = false
 
@@ -474,41 +476,40 @@ object Masterdata {
             return
         }
 
+        val cellSize = OCCUPIED_REGION_CELL_SIZE.coerceAtLeast(1)
         val playMinX = minimalX.coerceAtLeast(0)
         val playMaxX = maximalX.coerceAtMost(totalWidth)
         val playMinY = minimalY.coerceAtLeast(0)
         val playMaxY = maximalY.coerceAtMost(totalHeight)
-        val width = playMaxX - playMinX + 1
-        val height = playMaxY - playMinY + 1
-        if (width <= 0 || height <= 0) {
+        val gridWidth = ((playMaxX - playMinX) / cellSize) + 1
+        val gridHeight = ((playMaxY - playMinY) / cellSize) + 1
+        if (gridWidth <= 0 || gridHeight <= 0) {
             return
         }
 
-        val cellCount = width * height
+        val cellCount = gridWidth * gridHeight
         val blocked = BooleanArray(cellCount)
         val visited = BooleanArray(cellCount)
 
-        fun indexOf(x: Int, y: Int): Int = (y - playMinY) * width + (x - playMinX)
-        fun isInsidePlayable(x: Int, y: Int): Boolean {
-            return x in playMinX..playMaxX && y in playMinY..playMaxY
+        fun indexOf(cellX: Int, cellY: Int): Int = cellY * gridWidth + cellX
+        fun cellXOf(x: Int): Int {
+            return ((x.coerceIn(playMinX, playMaxX) - playMinX) / cellSize)
+                .coerceIn(0, gridWidth - 1)
         }
-        fun markPoint(x: Int, y: Int, radius: Int = 2) {
-            val fromY = (y - radius).coerceAtLeast(playMinY)
-            val toY = (y + radius).coerceAtMost(playMaxY)
-            val fromX = (x - radius).coerceAtLeast(playMinX)
-            val toX = (x + radius).coerceAtMost(playMaxX)
-            for (markY in fromY..toY) {
-                val rowOffset = (markY - playMinY) * width
-                for (markX in fromX..toX) {
-                    blocked[rowOffset + markX - playMinX] = true
-                }
+        fun cellYOf(y: Int): Int {
+            return ((y.coerceIn(playMinY, playMaxY) - playMinY) / cellSize)
+                .coerceIn(0, gridHeight - 1)
+        }
+        fun markCell(cellX: Int, cellY: Int) {
+            if (cellX in 0 until gridWidth && cellY in 0 until gridHeight) {
+                blocked[indexOf(cellX, cellY)] = true
             }
         }
         fun markSegment(start: Point, end: Point) {
-            var x0 = start.x.coerceIn(0, totalWidth)
-            var y0 = start.y.coerceIn(0, totalHeight)
-            val x1 = end.x.coerceIn(0, totalWidth)
-            val y1 = end.y.coerceIn(0, totalHeight)
+            var x0 = cellXOf(start.x)
+            var y0 = cellYOf(start.y)
+            val x1 = cellXOf(end.x)
+            val y1 = cellYOf(end.y)
             val dx = kotlin.math.abs(x1 - x0)
             val dy = kotlin.math.abs(y1 - y0)
             val stepX = if (x0 < x1) 1 else -1
@@ -516,7 +517,7 @@ object Masterdata {
             var error = dx - dy
 
             while (true) {
-                markPoint(x0, y0)
+                markCell(x0, y0)
                 if (x0 == x1 && y0 == y1) {
                     break
                 }
@@ -531,17 +532,24 @@ object Masterdata {
                 }
             }
         }
-        fun findFloodStart(): Point? {
-            val startX = mambaPosition.x.coerceIn(playMinX, playMaxX)
-            val startY = mambaPosition.y.coerceIn(playMinY, playMaxY)
-            if (!blocked[indexOf(startX, startY)]) {
-                return Point(startX, startY)
+        fun findFloodStart(): Int? {
+            val startCellX = cellXOf(mambaPosition.x)
+            val startCellY = cellYOf(mambaPosition.y)
+            val startIndex = indexOf(startCellX, startCellY)
+            if (!blocked[startIndex]) {
+                return startIndex
             }
-            for (radius in 1..60) {
-                for (y in (startY - radius)..(startY + radius)) {
-                    for (x in (startX - radius)..(startX + radius)) {
-                        if (isInsidePlayable(x, y) && !blocked[indexOf(x, y)]) {
-                            return Point(x, y)
+            val maxRadius = (60 / cellSize + 2).coerceAtLeast(2)
+            for (radius in 1..maxRadius) {
+                val fromY = (startCellY - radius).coerceAtLeast(0)
+                val toY = (startCellY + radius).coerceAtMost(gridHeight - 1)
+                val fromX = (startCellX - radius).coerceAtLeast(0)
+                val toX = (startCellX + radius).coerceAtMost(gridWidth - 1)
+                for (cellY in fromY..toY) {
+                    for (cellX in fromX..toX) {
+                        val index = indexOf(cellX, cellY)
+                        if (!blocked[index]) {
+                            return index
                         }
                     }
                 }
@@ -568,48 +576,51 @@ object Masterdata {
                 queueEnd++
             }
 
-            enqueue(indexOf(floodStart.x, floodStart.y))
+            enqueue(floodStart)
 
             while (queueStart < queueEnd) {
                 val current = queue[queueStart]
                 queueStart++
-                val x = current % width
-                val y = current / width
+                val x = current % gridWidth
+                val y = current / gridWidth
 
                 if (x > 0) {
                     enqueue(current - 1)
                 }
-                if (x < width - 1) {
+                if (x < gridWidth - 1) {
                     enqueue(current + 1)
                 }
                 if (y > 0) {
-                    enqueue(current - width)
+                    enqueue(current - gridWidth)
                 }
-                if (y < height - 1) {
-                    enqueue(current + width)
+                if (y < gridHeight - 1) {
+                    enqueue(current + gridWidth)
                 }
             }
         }
 
         val newRegion = Region()
         var newOccupiedPixels = 0
-        for (localY in 0 until height) {
+        for (localY in 0 until gridHeight) {
             var x = 0
-            val rowOffset = localY * width
-            val realY = playMinY + localY
-            while (x < width) {
-                while (x < width && (visited[rowOffset + x] || blocked[rowOffset + x])) {
+            val rowOffset = localY * gridWidth
+            val realTop = playMinY + localY * cellSize
+            val realBottom = minOf(realTop + cellSize, playMaxY + 1)
+            while (x < gridWidth) {
+                while (x < gridWidth && (visited[rowOffset + x] || blocked[rowOffset + x])) {
                     x++
                 }
-                if (x >= width) {
+                if (x >= gridWidth) {
                     break
                 }
                 val startX = x
-                while (x < width && !visited[rowOffset + x] && !blocked[rowOffset + x]) {
+                while (x < gridWidth && !visited[rowOffset + x] && !blocked[rowOffset + x]) {
                     x++
                 }
-                newRegion.op(Rect(playMinX + startX, realY, playMinX + x, realY + 1), Region.Op.UNION)
-                newOccupiedPixels += x - startX
+                val realLeft = playMinX + startX * cellSize
+                val realRight = minOf(playMinX + x * cellSize, playMaxX + 1)
+                newRegion.op(Rect(realLeft, realTop, realRight, realBottom), Region.Op.UNION)
+                newOccupiedPixels += (realRight - realLeft) * (realBottom - realTop)
             }
         }
 
