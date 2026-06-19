@@ -14,13 +14,14 @@ data class ContinueState(
     val spiderPosition: Point,
     val spiderWayLineUnbiten: Boolean,
     val spiderWayPoints: List<Point>,
+    val spiderNetSegments: List<List<Point>>,
     val spiderNets: List<List<Point>>,
     val occupiedAreaPercentageLast: Double
 )
 
 class Continue {
     companion object {
-        private const val continueVersion = 2
+        private const val continueVersion = 3
         private var allowSaveOnBack = true
     }
 
@@ -61,6 +62,7 @@ class Continue {
             spiderPosition = Masterdata.spiderPosition.deepCopy(),
             spiderWayLineUnbiten = Masterdata.isSpiderWayLineUnbiten(),
             spiderWayPoints = Masterdata.spiderWayPointsSnapshot().map { it.deepCopy() },
+            spiderNetSegments = Masterdata.spiderNetSegmentsSnapshot().map { segment -> segment.map { it.deepCopy() } },
             spiderNets = Masterdata.spiderNetsSnapshot().map { polygon -> polygon.map { it.deepCopy() } },
             occupiedAreaPercentageLast = Masterdata.occupiedAreaPercentageLast
         )
@@ -119,14 +121,15 @@ class Continue {
         Masterdata.setSpiderWayLineUnbiten(state.spiderWayLineUnbiten)
         Masterdata.totalPoints = state.totalPoints
         Masterdata.occupiedAreaPercentageLast = state.occupiedAreaPercentageLast
+        Masterdata.mambaPosition = state.mambaPosition.deepCopy()
+        Masterdata.spiderPosition = state.spiderPosition.deepCopy()
         Masterdata.replaceSpiderWayPoints(state.spiderWayPoints)
+        Masterdata.restoreSpiderNetSegments(state.spiderNetSegments, activity)
 
         state.spiderNets.forEach { polygon ->
             Masterdata.addSpiderNetPolygon(polygon.map { it.deepCopy() }.toMutableList(), activity)
         }
 
-        Masterdata.mambaPosition = state.mambaPosition.deepCopy()
-        Masterdata.spiderPosition = state.spiderPosition.deepCopy()
         Masterdata.updatePointsText(activity, Masterdata.totalPoints)
         Masterdata.updateOccupiedAreaText(activity)
         Masterdata.updateLevelAreaText(activity, (state.levelIndex + 1).toString())
@@ -149,6 +152,7 @@ class Continue {
             put("spiderPosition", encodePoint(state.spiderPosition))
             put("spiderWayLineUnbiten", state.spiderWayLineUnbiten)
             put("spiderWayPoints", encodePoints(state.spiderWayPoints))
+            put("spiderNetSegments", encodePolygons(state.spiderNetSegments))
             put("spiderNets", encodePolygons(state.spiderNets))
             put("occupiedAreaPercentageLast", state.occupiedAreaPercentageLast)
         }
@@ -163,7 +167,7 @@ class Continue {
         return try {
             val json = JSONObject(raw)
             val version = json.optInt("version", 0)
-            if (version != continueVersion) {
+            if (version !in 2..continueVersion) {
                 return null
             }
             val levelIndex = json.getInt("levelIndex")
@@ -172,6 +176,11 @@ class Continue {
             val spiderPosition = decodePoint(json.getJSONObject("spiderPosition")) ?: return null
             val spiderWayLineUnbiten = json.optBoolean("spiderWayLineUnbiten", true)
             val spiderWayPoints = decodePoints(json.getJSONArray("spiderWayPoints"))
+            val spiderNetSegments = if (json.has("spiderNetSegments")) {
+                decodePolygons(json.getJSONArray("spiderNetSegments"))
+            } else {
+                emptyList()
+            }
             val spiderNets = decodePolygons(json.getJSONArray("spiderNets"))
             val occupiedAreaPercentageLast = json.optDouble("occupiedAreaPercentageLast", 0.0)
             ContinueState(
@@ -181,6 +190,7 @@ class Continue {
                 spiderPosition = spiderPosition,
                 spiderWayLineUnbiten = spiderWayLineUnbiten,
                 spiderWayPoints = spiderWayPoints,
+                spiderNetSegments = spiderNetSegments,
                 spiderNets = spiderNets,
                 occupiedAreaPercentageLast = occupiedAreaPercentageLast
             )

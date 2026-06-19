@@ -22,21 +22,24 @@ class GameLine(context: Context) : View(context) {
         isAntiAlias = _isAntiAlias
     }
 
-    private  var points = mutableListOf<Point>()
+    private var pointSegments = mutableListOf<List<Point>>()
 
     /**
      * Zeichnet die gespeicherten Punkte als zusammenhaengenden Pfad.
      */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val path = Path()
-        if (points.isNotEmpty()) {
+        pointSegments.forEach { points ->
+            if (points.size < 2) {
+                return@forEach
+            }
+            val path = Path()
             path.moveTo(points[0].x.toFloat(), points[0].y.toFloat())
             for (i in 1 until points.size) {
                 path.lineTo(points[i].x.toFloat(), points[i].y.toFloat())
             }
+            canvas.drawPath(path, paint)
         }
-        canvas.drawPath(path, paint)
     }
 
     fun setColor(newcolor: Int){
@@ -65,8 +68,19 @@ class GameLine(context: Context) : View(context) {
      * Ersetzt die Linienpunkte durch eine unabhaengige Kopie der uebergebenen Punkte.
      */
     fun setPoints(newPoints: List<Point>) {
-        points.clear()
-        points.addAll(newPoints.map { it.deepCopy() })
+        setPointSegments(if (newPoints.isEmpty()) emptyList() else listOf(newPoints))
+    }
+
+    /**
+     * Ersetzt die Linienpunkte durch mehrere getrennte Teilpfade.
+     */
+    fun setPointSegments(newSegments: List<List<Point>>) {
+        pointSegments.clear()
+        pointSegments.addAll(
+            newSegments
+                .map { segment -> segment.map { it.deepCopy() } }
+                .filter { it.size >= 2 }
+        )
         invalidate()
     }
 }

@@ -14,6 +14,8 @@ import com.geng.mamba.game.Point
 import com.geng.mamba.game.GameLine
 import com.geng.mamba.game.GameNet
 import com.geng.mamba.game.boarderratio
+import com.geng.mamba.game.simplifyPoints
+import java.util.ArrayDeque
 import kotlin.math.roundToInt
 
 
@@ -30,6 +32,7 @@ object Masterdata {
     var spiderPosition: Point= Point(0,0)
     private val spiderStateLock = Any()
     private val spiderWayPoints = mutableListOf<Point>()
+    private val spiderNetSegments = mutableListOf<List<Point>>()
     var spiderWayLine: GameLine? = null
     @Volatile
     private var spiderWayLineUnbiten: Boolean = true
@@ -103,6 +106,7 @@ object Masterdata {
     fun defaults(activity: Activity){
         synchronized(spiderStateLock) {
             spiderWayPoints.clear()
+            spiderNetSegments.clear()
             spiderWayLineUnbiten = true
             spiderNetsList.clear()
             spiderOccupiedRegion = null
@@ -167,16 +171,52 @@ object Masterdata {
     }
 
     /**
-     * Liefert eine schnelle Momentaufnahme der sichtbaren Spinnenlinie, wenn sie ungebissen ist.
+     * Liefert alle dauerhaft gezogenen Netzsegmente als Kopien.
+     */
+    fun spiderNetSegmentsSnapshot(): List<List<Point>> {
+        return synchronized(spiderStateLock) {
+            spiderNetSegments.map { segment -> segment.map { it.deepCopy() } }
+        }
+    }
+
+    /**
+     * Stellt gespeicherte dauerhafte Netzsegmente wieder her und berechnet die Flaeche neu.
+     */
+    fun restoreSpiderNetSegments(segments: List<List<Point>>, activity: Activity? = null) {
+        synchronized(spiderStateLock) {
+            spiderNetSegments.clear()
+            spiderNetSegments.addAll(
+                segments
+                    .map { segment -> segment.map { it.deepCopy() } }
+                    .filter { it.size >= 2 }
+            )
+        }
+        recalculateSpiderOccupiedRegionFromWalls(activity)
+    }
+
+    /**
+     * Liefert eine flache Kompatibilitaetsansicht der sichtbaren Spinnenlinie.
      */
     fun drawableSpiderWayPointsSnapshot(): List<Point> {
-        return synchronized(spiderStateLock) {
-            if (!spiderWayLineUnbiten) {
-                emptyList()
+        return drawableSpiderWaySegmentsSnapshot().flatten()
+    }
+
+    /**
+     * Liefert sichtbare Teilstuecke der aktuellen Spinnenlinie ausserhalb besetzter Netzflaeche.
+     */
+    fun drawableSpiderWaySegmentsSnapshot(): List<List<Point>> {
+        val snapshotAndRegion = synchronized(spiderStateLock) {
+            if (!spiderWayLineUnbiten || spiderWayPoints.size < 2) {
+                emptyList<Point>() to null
             } else {
-                spiderWayPoints.toList()
+                spiderWayPoints.map { it.deepCopy() } to spiderOccupiedRegion?.let { Region(it) }
             }
         }
+        val snapshot = snapshotAndRegion.first
+        if (snapshot.size < 2) {
+            return emptyList()
+        }
+        return visibleSegmentPiecesOutsideRegion(snapshot, snapshotAndRegion.second)
     }
 
     /**
@@ -229,7 +269,7 @@ object Masterdata {
      */
     fun hasSpiderNets(): Boolean {
         return synchronized(spiderStateLock) {
-            spiderNetsList.isNotEmpty()
+            spiderNetsList.isNotEmpty() || spiderNetSegments.isNotEmpty() || occupiedAreaPixels > 0
         }
     }
 
@@ -240,6 +280,171 @@ object Masterdata {
         return synchronized(spiderStateLock) {
             spiderNetsList.map { polygon -> polygon.toList() }
         }
+    }
+
+    /**
+     * Liefert eine Kopie der aktuell berechneten besetzten Region.
+     */
+    fun spiderOccupiedRegionSnapshot(): Region? {
+        return synchronized(spiderStateLock) {
+            spiderOccupiedRegion?.let { Region(it) }
+        }
+    }
+
+    /**
+     * Prueft, ob ein Punkt bereits in einer besetzten Netzflaeche liegt.
+     */
+    fun isPointInsideSpiderOccupiedRegion(point: Point): Boolean {
+        return synchronized(spiderStateLock) {
+            spiderOccupiedRegion?.contains(point.x, point.y) == true
+        }
+    }
+
+    /**
+     * Liefert alle Kanten, an die ein neuer Spinnenpfad anschliessen kann.
+     */
+    fun closureBoundarySegmentsSnapshot(): List<Pair<Point, Point>> {
+        val segments = mutableListOf<Pair<Point, Point>>()
+        segments.add(edgeLeftUpper.deepCopy() to edgeRightUpper.deepCopy())
+        segments.add(edgeRightUpper.deepCopy() to edgeRightLower.deepCopy())
+        segments.add(edgeRightLower.deepCopy() to edgeLeftLower.deepCopy())
+        segments.add(edgeLeftLower.deepCopy() to edgeLeftUpper.deepCopy())
+
+        synchronized(spiderStateLock) {
+            spiderNetSegments.forEach { line ->
+                for (index in 0 until line.size - 1) {
+                    segments.add(line[index].deepCopy() to line[index + 1].deepCopy())
+                }
+            }
+            spiderNetsList.forEach { polygon ->
+                for (index in polygon.indices) {
+                    segments.add(polygon[index].deepCopy() to polygon[(index + 1) % polygon.size].deepCopy())
+                }
+            }
+        }
+        return segments
+    }
+
+    /**
+     * Speichert einen geschlossenen Spinnenpfad als dauerhaft sichtbares Netzsegment.
+     */
+    fun addSpiderNetSegment(segment: List<Point>, activity: Activity? = null): Boolean {
+        if (segment.size < 2) {
+            return false
+        }
+        val oldRegion = synchronized(spiderStateLock) {
+            spiderOccupiedRegion?.let { Region(it) }
+        }
+        val oldOccupiedPixels = synchronized(spiderStateLock) {
+            occupiedAreaPixels
+        }
+        val visibleSegments = visibleNewSegmentPieces(segment, oldRegion)
+        if (visibleSegments.isEmpty()) {
+            return false
+        }
+
+        synchronized(spiderStateLock) {
+            spiderNetSegments.addAll(visibleSegments)
+        }
+        recalculateSpiderOccupiedRegionFromWalls(activity)
+
+        val newOccupiedPixels = synchronized(spiderStateLock) {
+            occupiedAreaPixels
+        }
+        if (newOccupiedPixels <= oldOccupiedPixels) {
+            synchronized(spiderStateLock) {
+                repeat(visibleSegments.size) {
+                    if (spiderNetSegments.isNotEmpty()) {
+                        spiderNetSegments.removeAt(spiderNetSegments.lastIndex)
+                    }
+                }
+                spiderOccupiedRegion = oldRegion
+                occupiedAreaPixels = oldOccupiedPixels
+            }
+            updateOccupiedAreaPercentage(activity)
+            return false
+        }
+        return true
+    }
+
+    /**
+     * Entfernt Teile eines neuen Netzpfads, die bereits innerhalb bestehender Netzflaeche liegen.
+     */
+    private fun visibleNewSegmentPieces(segment: List<Point>, oldRegion: Region?): List<List<Point>> {
+        return visibleSegmentPiecesOutsideRegion(segment, oldRegion)
+    }
+
+    /**
+     * Entfernt Teile eines Netzpfads, die innerhalb einer bestehenden Netzflaeche liegen.
+     */
+    private fun visibleSegmentPiecesOutsideRegion(segment: List<Point>, region: Region?): List<List<Point>> {
+        if (segment.size < 2) {
+            return emptyList()
+        }
+        if (region == null) {
+            return listOf(segment.map { it.deepCopy() })
+        }
+
+        val pieces = mutableListOf<List<Point>>()
+        var currentPiece = mutableListOf<Point>()
+
+        fun finishPiece() {
+            if (currentPiece.size >= 2) {
+                pieces.add(simplifyPoints(currentPiece).map { it.deepCopy() })
+            }
+            currentPiece = mutableListOf()
+        }
+
+        for (index in 0 until segment.size - 1) {
+            val points = pointsOnSegment(segment[index], segment[index + 1])
+            points.forEachIndexed { pointIndex, point ->
+                if (index > 0 && pointIndex == 0) {
+                    return@forEachIndexed
+                }
+                if (region.contains(point.x, point.y)) {
+                    finishPiece()
+                } else {
+                    currentPiece.add(point.deepCopy())
+                }
+            }
+        }
+        finishPiece()
+
+        return pieces.filter { it.size >= 2 }
+    }
+
+    /**
+     * Liefert alle ganzzahligen Punkte auf einer Strecke.
+     */
+    private fun pointsOnSegment(start: Point, end: Point): List<Point> {
+        val points = mutableListOf<Point>()
+        var x0 = start.x
+        var y0 = start.y
+        val x1 = end.x
+        val y1 = end.y
+        val dx = kotlin.math.abs(x1 - x0)
+        val dy = kotlin.math.abs(y1 - y0)
+        val stepX = if (x0 < x1) 1 else -1
+        val stepY = if (y0 < y1) 1 else -1
+        var error = dx - dy
+
+        while (true) {
+            points.add(Point(x0, y0))
+            if (x0 == x1 && y0 == y1) {
+                break
+            }
+            val doubleError = error * 2
+            if (doubleError > -dy) {
+                error -= dy
+                x0 += stepX
+            }
+            if (doubleError < dx) {
+                error += dx
+                y0 += stepY
+            }
+        }
+
+        return points
     }
 
     /**
@@ -260,6 +465,142 @@ object Masterdata {
                 occupiedAreaPixels += calculateRegionArea(addedArea)
                 occupiedRegion.op(region, Region.Op.UNION)
             }
+        }
+        updateOccupiedAreaPercentage(activity)
+    }
+
+    /**
+     * Berechnet die besetzte Netzflaeche aus allen dauerhaften Netzlinien neu.
+     */
+    fun recalculateSpiderOccupiedRegionFromWalls(activity: Activity? = null) {
+        if (totalWidth <= 0 || totalHeight <= 0 || minimalX >= maximalX || minimalY >= maximalY) {
+            return
+        }
+
+        val width = totalWidth + 1
+        val height = totalHeight + 1
+        val blocked = BooleanArray(width * height)
+        val visited = BooleanArray(width * height)
+
+        fun indexOf(x: Int, y: Int): Int = y * width + x
+        fun isInsidePlayable(x: Int, y: Int): Boolean {
+            return x in minimalX..maximalX && y in minimalY..maximalY
+        }
+        fun markPoint(x: Int, y: Int, radius: Int = 2) {
+            for (markY in (y - radius)..(y + radius)) {
+                for (markX in (x - radius)..(x + radius)) {
+                    if (markX in 0 until width && markY in 0 until height) {
+                        blocked[indexOf(markX, markY)] = true
+                    }
+                }
+            }
+        }
+        fun markSegment(start: Point, end: Point) {
+            var x0 = start.x.coerceIn(0, totalWidth)
+            var y0 = start.y.coerceIn(0, totalHeight)
+            val x1 = end.x.coerceIn(0, totalWidth)
+            val y1 = end.y.coerceIn(0, totalHeight)
+            val dx = kotlin.math.abs(x1 - x0)
+            val dy = kotlin.math.abs(y1 - y0)
+            val stepX = if (x0 < x1) 1 else -1
+            val stepY = if (y0 < y1) 1 else -1
+            var error = dx - dy
+
+            while (true) {
+                markPoint(x0, y0)
+                if (x0 == x1 && y0 == y1) {
+                    break
+                }
+                val doubleError = error * 2
+                if (doubleError > -dy) {
+                    error -= dy
+                    x0 += stepX
+                }
+                if (doubleError < dx) {
+                    error += dx
+                    y0 += stepY
+                }
+            }
+        }
+        fun findFloodStart(): Point? {
+            val startX = mambaPosition.x.coerceIn(minimalX, maximalX)
+            val startY = mambaPosition.y.coerceIn(minimalY, maximalY)
+            if (!blocked[indexOf(startX, startY)]) {
+                return Point(startX, startY)
+            }
+            for (radius in 1..60) {
+                for (y in (startY - radius)..(startY + radius)) {
+                    for (x in (startX - radius)..(startX + radius)) {
+                        if (isInsidePlayable(x, y) && !blocked[indexOf(x, y)]) {
+                            return Point(x, y)
+                        }
+                    }
+                }
+            }
+            return null
+        }
+
+        closureBoundarySegmentsSnapshot().forEach { (start, end) ->
+            markSegment(start, end)
+        }
+
+        val floodStart = findFloodStart()
+        if (floodStart != null) {
+            val queue = ArrayDeque<Int>()
+            queue.add(indexOf(floodStart.x, floodStart.y))
+            visited[indexOf(floodStart.x, floodStart.y)] = true
+
+            while (!queue.isEmpty()) {
+                val current = queue.removeFirst()
+                val x = current % width
+                val y = current / width
+                val neighbors = intArrayOf(
+                    x + 1, y,
+                    x - 1, y,
+                    x, y + 1,
+                    x, y - 1
+                )
+                var index = 0
+                while (index < neighbors.size) {
+                    val nextX = neighbors[index]
+                    val nextY = neighbors[index + 1]
+                    index += 2
+                    if (!isInsidePlayable(nextX, nextY)) {
+                        continue
+                    }
+                    val nextIndex = indexOf(nextX, nextY)
+                    if (visited[nextIndex] || blocked[nextIndex]) {
+                        continue
+                    }
+                    visited[nextIndex] = true
+                    queue.add(nextIndex)
+                }
+            }
+        }
+
+        val newRegion = Region()
+        var newOccupiedPixels = 0
+        for (y in minimalY..maximalY) {
+            var x = minimalX
+            while (x <= maximalX) {
+                while (x <= maximalX && (visited[indexOf(x, y)] || blocked[indexOf(x, y)])) {
+                    x++
+                }
+                if (x > maximalX) {
+                    break
+                }
+                val startX = x
+                while (x <= maximalX && !visited[indexOf(x, y)] && !blocked[indexOf(x, y)]) {
+                    x++
+                }
+                newRegion.op(Rect(startX, y, x, y + 1), Region.Op.UNION)
+                newOccupiedPixels += x - startX
+            }
+        }
+
+        synchronized(spiderStateLock) {
+            spiderOccupiedRegion = newRegion
+            occupiedAreaPixels = newOccupiedPixels
         }
         updateOccupiedAreaPercentage(activity)
     }
@@ -324,7 +665,7 @@ object Masterdata {
 
 
         val occupiedArea = synchronized(spiderStateLock) {
-            if (spiderNetsList.isEmpty()) 0 else occupiedAreaPixels
+            occupiedAreaPixels
         }
 
         if (occupiedArea == 0) {

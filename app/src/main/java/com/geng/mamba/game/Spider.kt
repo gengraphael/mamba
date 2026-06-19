@@ -8,6 +8,7 @@ import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
 import kotlin.random.Random
+import kotlin.math.abs
 import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.properties.Delegates
@@ -106,7 +107,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
         activity.runOnUiThread {
             if (spiderNetsView == null) {
                 val layoutParams = createMatchParentLayoutParams()
-                spiderNetsView = SpiderNetsView(activity, { Masterdata.spiderNetsSnapshot() }, R.color.gray).apply {
+                spiderNetsView = SpiderNetsView(
+                    activity,
+                    { Masterdata.spiderNetsSnapshot() },
+                    { Masterdata.spiderOccupiedRegionSnapshot() },
+                    { Masterdata.spiderNetSegmentsSnapshot() },
+                    R.color.gray
+                ).apply {
                     elevation = Masterdata.elevation_spider_net
                 }
                 getLayout()?.addView(spiderNetsView, layoutParams)
@@ -119,8 +126,11 @@ class Spider(val activity: Activity, currentLevel: Level) {
      * Stellt sicher, dass die aktuelle Spinnen-Weglinie im Layout sichtbar ist.
      */
     fun ensureSpiderWayLine() {
-        val wayPoints = Masterdata.drawableSpiderWayPointsSnapshot()
-        if (wayPoints.isEmpty()) {
+        val waySegments = Masterdata.drawableSpiderWaySegmentsSnapshot()
+        if (waySegments.isEmpty()) {
+            activity.runOnUiThread {
+                Masterdata.spiderWayLine?.setPointSegments(emptyList())
+            }
             return
         }
         activity.runOnUiThread {
@@ -130,7 +140,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
                 getLayout()?.addView(Masterdata.spiderWayLine, createMatchParentLayoutParams())
             }
-            Masterdata.spiderWayLine?.setPoints(wayPoints)
+            Masterdata.spiderWayLine?.setPointSegments(waySegments)
             Masterdata.spiderWayLine?.bringToFront()
             Masterdata.spiderWayLine?.invalidate()
         }
@@ -222,8 +232,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
         }
         val (speed:Long, distance:Int) = MoveUtil.speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.spiderspeed)
 
-        var isBoarder = false
-        var isBoarderPrevious = false
+        var isBoundary = false
+        var isBoundaryPrevious = false
 
         while (true){
             if (!moving) {
@@ -281,28 +291,43 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     return
                 }
 
-                isBoarderPrevious = isAtBorder(Masterdata.spiderPosition)
-                // new position
-                Masterdata.spiderPosition.x += movex
-                Masterdata.spiderPosition.y += movey
+                val previousSpiderPosition = Masterdata.spiderPosition.deepCopy()
+                isBoundaryPrevious = isClosureBoundaryPoint(previousSpiderPosition)
+                if (isBoundaryPrevious && !Masterdata.hasSpiderWayPoints()) {
+                    addPoint2SpiderWay(previousSpiderPosition)
+                }
+                val targetPosition = Point(
+                    Masterdata.spiderPosition.x + movex,
+                    Masterdata.spiderPosition.y + movey
+                )
 
                 // check if mamba is not outside of limits
-                if(Masterdata.spiderPosition.x>maximalXSpider){
-                    Masterdata.spiderPosition.x=maximalXSpider
+                if(targetPosition.x>maximalXSpider){
+                    targetPosition.x=maximalXSpider
                 }
-                if(Masterdata.spiderPosition.x<minimalXSpider){
-                    Masterdata.spiderPosition.x=minimalXSpider
+                if(targetPosition.x<minimalXSpider){
+                    targetPosition.x=minimalXSpider
                 }
-                if(Masterdata.spiderPosition.y>maximalYSpider){
-                    Masterdata.spiderPosition.y=maximalYSpider
+                if(targetPosition.y>maximalYSpider){
+                    targetPosition.y=maximalYSpider
                 }
-                if(Masterdata.spiderPosition.y<minimalYSpider){
-                    Masterdata.spiderPosition.y=minimalYSpider
+                if(targetPosition.y<minimalYSpider){
+                    targetPosition.y=minimalYSpider
                 }
 
-                val moveX = movex.toFloat()
-                val moveY = movey.toFloat()
-                isBoarder = isAtBorder(Masterdata.spiderPosition)
+                if (!isBoundaryPrevious) {
+                    findFirstClosureIntersection(previousSpiderPosition, targetPosition)?.let { intersection ->
+                        targetPosition.x = intersection.x
+                        targetPosition.y = intersection.y
+                    }
+                }
+
+                Masterdata.spiderPosition.x = targetPosition.x
+                Masterdata.spiderPosition.y = targetPosition.y
+
+                val moveX = (targetPosition.x - previousSpiderPosition.x).toFloat()
+                val moveY = (targetPosition.y - previousSpiderPosition.y).toFloat()
+                isBoundary = isClosureBoundaryPoint(Masterdata.spiderPosition)
                 val currentSpiderPosition = Masterdata.spiderPosition.deepCopy()
 
                 // callback e.g. check clash of spider and mamba
@@ -328,12 +353,12 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
 
                 // check if spider is again at the border and then fill the polygone
-                if (Masterdata.spiderWayPointCount() > 1 && isBoarder && !isBoarderPrevious) {
-                    addPoint2SpiderWay(Masterdata.spiderPosition)
-                    fillSpiderNet()
-                    updatePoints()
-                    Masterdata.setSpiderWayLineUnbiten(true)
-                    Masterdata.drawBoarder(activity)
+                if (Masterdata.spiderWayPointCount() > 1 && isBoundary && !isBoundaryPrevious) {
+                    if (fillSpiderNet()) {
+                        updatePoints()
+                        Masterdata.setSpiderWayLineUnbiten(true)
+                        Masterdata.drawBoarder(activity)
+                    }
                 }
             }
 
@@ -382,6 +407,82 @@ class Spider(val activity: Activity, currentLevel: Level) {
             position.y >= maximalYSpider
     }
 
+    /**
+     * Prueft, ob ein Punkt an Spielfeldrand oder einem bestehenden Netzsegment liegt.
+     */
+    private fun isClosureBoundaryPoint(position: Point): Boolean {
+        if (isAtBorder(position)) {
+            return true
+        }
+        return Masterdata.closureBoundarySegmentsSnapshot().any { (start, end) ->
+            position.distanceToSegment(start, end) <= 3.0
+        }
+    }
+
+    /**
+     * Findet den ersten Schnittpunkt der aktuellen Bewegung mit einem bestehenden Netzsegment.
+     */
+    private fun findFirstClosureIntersection(start: Point, end: Point): Point? {
+        var bestIntersection: Point? = null
+        var bestDistance = Double.POSITIVE_INFINITY
+        Masterdata.closureBoundarySegmentsSnapshot().forEach { (boundaryStart, boundaryEnd) ->
+            val intersection = segmentIntersection(start, end, boundaryStart, boundaryEnd)
+                ?: return@forEach
+            val distance = start.distanceTo(intersection)
+            if (distance <= 3.0 || distance >= bestDistance) {
+                return@forEach
+            }
+            bestDistance = distance
+            bestIntersection = intersection
+        }
+        return bestIntersection
+    }
+
+    /**
+     * Berechnet den Schnittpunkt zweier Strecken, inklusive kollinearer Ueberlappung.
+     */
+    private fun segmentIntersection(a: Point, b: Point, c: Point, d: Point): Point? {
+        val ax = a.x.toDouble()
+        val ay = a.y.toDouble()
+        val bx = b.x.toDouble()
+        val by = b.y.toDouble()
+        val cx = c.x.toDouble()
+        val cy = c.y.toDouble()
+        val dx = d.x.toDouble()
+        val dy = d.y.toDouble()
+        val denominator = (ax - bx) * (cy - dy) - (ay - by) * (cx - dx)
+
+        if (abs(denominator) < 1e-9) {
+            val candidates = listOf(c, d, b).filter { point ->
+                isPointOnSegment(point, a, b) && isPointOnSegment(point, c, d)
+            }
+            return candidates.minByOrNull { a.distanceTo(it) }?.deepCopy()
+        }
+
+        val t = ((ax - cx) * (cy - dy) - (ay - cy) * (cx - dx)) / denominator
+        val u = -((ax - bx) * (ay - cy) - (ay - by) * (ax - cx)) / denominator
+        if (t !in 0.0..1.0 || u !in 0.0..1.0) {
+            return null
+        }
+        return Point(
+            (ax + t * (bx - ax)).roundToInt(),
+            (ay + t * (by - ay)).roundToInt()
+        )
+    }
+
+    /**
+     * Prueft, ob ein Punkt auf einer Strecke liegt.
+     */
+    private fun isPointOnSegment(point: Point, start: Point, end: Point): Boolean {
+        val crossProduct = (point.y - start.y) * (end.x - start.x) -
+            (point.x - start.x) * (end.y - start.y)
+        if (abs(crossProduct) > 0) {
+            return false
+        }
+        return point.x in minOf(start.x, end.x)..maxOf(start.x, end.x) &&
+            point.y in minOf(start.y, end.y)..maxOf(start.y, end.y)
+    }
+
 
     /**
      * Ordnet einen Punkt der passenden Spielfeldseite zu.
@@ -399,133 +500,29 @@ class Spider(val activity: Activity, currentLevel: Level) {
     /**
      * Schliesst den gelaufenen Spinnenpfad zu einem Netzpolygon und speichert es.
      */
-    private fun fillSpiderNet() {
-        val spiderWayPoints = Masterdata.consumeSpiderWayPointsForNet() ?: return
-        var spiderNetsPolygon = spiderWayPoints.map { it.deepCopy() }.toMutableList()
-        val spiderNetsPolygonAlternative = spiderWayPoints.map { it.deepCopy() }.toMutableList()
-
-        val firstSide = getBorderSideOfPoint(spiderNetsPolygon.first())
-        val lastSide = getBorderSideOfPoint(spiderNetsPolygon.last())
-
-        if(firstSide != lastSide){
-            // ---- LEFT -----
-            if(firstSide==BorderSide.LEFT && lastSide==BorderSide.TOP){
-                spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftUpper))
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightUpper, Masterdata.edgeRightLower, Masterdata.edgeLeftLower))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
+    private fun fillSpiderNet(): Boolean {
+        val spiderWayPoints = Masterdata.consumeSpiderWayPointsForNet() ?: return false
+        val addedNewNet = Masterdata.addSpiderNetSegment(
+            simplifyPoints(spiderWayPoints.map { it.deepCopy() }.toMutableList()),
+            activity
+        )
+        if (!addedNewNet) {
+            activity.runOnUiThread {
+                Masterdata.spiderWayLine?.setPointSegments(Masterdata.drawableSpiderWaySegmentsSnapshot())
+                Masterdata.spiderWayLine?.invalidate()
             }
-
-            else if(firstSide==BorderSide.LEFT && lastSide==BorderSide.RIGHT){
-                spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightUpper, Masterdata.edgeLeftUpper))
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightLower,Masterdata.edgeLeftLower))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-
-            else if(firstSide==BorderSide.LEFT && lastSide==BorderSide.BOTTOM){
-                spiderNetsPolygon.add(Masterdata.edgeLeftLower)
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightLower,Masterdata.edgeRightUpper,Masterdata.edgeLeftUpper))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-            // ---- TOP -----
-            else if(firstSide==BorderSide.TOP && lastSide==BorderSide.RIGHT){
-                spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightUpper))
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightLower, Masterdata.edgeLeftLower, Masterdata.edgeLeftUpper))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-
-            else if(firstSide==BorderSide.TOP && lastSide==BorderSide.BOTTOM){
-                spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightLower, Masterdata.edgeRightUpper))
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftLower,Masterdata.edgeLeftUpper))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-
-            else if(firstSide==BorderSide.TOP && lastSide==BorderSide.LEFT){
-                spiderNetsPolygon.add(Masterdata.edgeLeftUpper)
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftLower,Masterdata.edgeRightLower,Masterdata.edgeRightUpper))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-            // ---- RIGHT -----
-            else if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.BOTTOM){
-                spiderNetsPolygon.addAll(listOf(Masterdata.edgeRightLower))
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftLower, Masterdata.edgeLeftUpper, Masterdata.edgeRightUpper))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-
-            else if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.LEFT){
-                spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftLower, Masterdata.edgeRightLower))
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftUpper,Masterdata.edgeRightUpper))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-
-            else if(firstSide==BorderSide.RIGHT && lastSide==BorderSide.TOP){
-                spiderNetsPolygon.add(Masterdata.edgeRightUpper)
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftUpper,Masterdata.edgeLeftLower,Masterdata.edgeRightLower))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-            // ---- BOTTOM; -----
-            else if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.LEFT){
-                spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftLower))
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeLeftUpper, Masterdata.edgeRightUpper, Masterdata.edgeRightLower))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-
-            else if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.TOP){
-                spiderNetsPolygon.addAll(listOf(Masterdata.edgeLeftUpper, Masterdata.edgeLeftLower))
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightUpper,Masterdata.edgeRightLower))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-
-            else if(firstSide==BorderSide.BOTTOM && lastSide==BorderSide.RIGHT){
-                spiderNetsPolygon.add(Masterdata.edgeRightLower)
-                spiderNetsPolygonAlternative.addAll(listOf(Masterdata.edgeRightUpper,Masterdata.edgeLeftUpper,Masterdata.edgeLeftLower))
-
-                if (isPointInsidePolygon(Masterdata.mambaPosition, spiderNetsPolygon)){
-                    spiderNetsPolygon = spiderNetsPolygonAlternative
-                }
-            }
-            else {
-                print("problem")
-            }
+            return false
         }
-
-        Masterdata.addSpiderNetPolygon(simplifyPoints(spiderNetsPolygon), activity)
         if(Masterdata.isSpiderWayLineUnbiten()){
             activity.runOnUiThread {
                 if (spiderNetsView == null) {
-                    spiderNetsView = SpiderNetsView(activity, { Masterdata.spiderNetsSnapshot() }, R.color.gray).apply {
+                    spiderNetsView = SpiderNetsView(
+                        activity,
+                        { Masterdata.spiderNetsSnapshot() },
+                        { Masterdata.spiderOccupiedRegionSnapshot() },
+                        { Masterdata.spiderNetSegmentsSnapshot() },
+                        R.color.gray
+                    ).apply {
                         elevation = Masterdata.elevation_spider_net
                     }
                     getLayout()?.addView(spiderNetsView, layoutParams)
@@ -533,6 +530,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 spiderNetsView?.invalidate()
             }
         }
+        return true
     }
 
 
@@ -544,12 +542,13 @@ class Spider(val activity: Activity, currentLevel: Level) {
         if (!moving) {
             return
         }
+        val waySegments = Masterdata.drawableSpiderWaySegmentsSnapshot()
         val line = Masterdata.spiderWayLine ?: GameLine(activity).also {
             it.elevation = Masterdata.elevation_spider_line
             Masterdata.spiderWayLine = it
             getLayout()?.addView(it, layoutParams)
         }
-        line.setPoints(Masterdata.drawableSpiderWayPointsSnapshot())
+        line.setPointSegments(waySegments)
         line.bringToFront()
         line.invalidate()
         line.requestLayout()

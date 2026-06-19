@@ -191,8 +191,8 @@ class Gameplay(
         val line = Masterdata.spiderWayLine ?: run {
             return
         }
-        val spiderWayPoints = Masterdata.spiderWayPointsSnapshot()
-        if (spiderWayPoints.isEmpty()) {
+        val spiderWaySegments = Masterdata.drawableSpiderWaySegmentsSnapshot()
+        if (spiderWaySegments.isEmpty()) {
             return
         }
 
@@ -202,9 +202,9 @@ class Gameplay(
         val by = mambaPosition.y.toDouble()
         val mambaRadius = (Masterdata.totalWidth * dotratio) / 2.0 + 2.0
         val radiusSquared = mambaRadius * mambaRadius
-        val pointCount = spiderWayPoints.size
-
-        val hit = (0 until pointCount - 1).any { index ->
+        val hit = spiderWaySegments.any { spiderWayPoints ->
+            val pointCount = spiderWayPoints.size
+            (0 until pointCount - 1).any segmentHit@{ index ->
                 val start = spiderWayPoints[index]
                 val end = spiderWayPoints[index + 1]
                 val cx = start.x.toDouble()
@@ -213,11 +213,11 @@ class Gameplay(
                 val dy = end.y.toDouble()
 
                 if (!segmentsBoundsOverlap(ax, ay, bx, by, cx, cy, dx, dy, mambaRadius)) {
-                    return@any false
+                    return@segmentHit false
                 }
 
                 if (segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy)) {
-                    return@any true
+                    return@segmentHit true
                 }
 
                 val d1 = distanceSquaredPointToSegment(ax, ay, cx, cy, dx, dy)
@@ -225,6 +225,7 @@ class Gameplay(
                 val d3 = distanceSquaredPointToSegment(cx, cy, ax, ay, bx, by)
                 val d4 = distanceSquaredPointToSegment(dx, dy, ax, ay, bx, by)
                 minOf(d1, d2, d3, d4) <= radiusSquared
+            }
         }
 
         if (hit) {
