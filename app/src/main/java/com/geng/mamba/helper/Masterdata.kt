@@ -15,7 +15,6 @@ import com.geng.mamba.game.GameLine
 import com.geng.mamba.game.GameNet
 import com.geng.mamba.game.boarderratio
 import com.geng.mamba.game.simplifyPoints
-import java.util.ArrayDeque
 import kotlin.math.roundToInt
 
 
@@ -396,15 +395,16 @@ object Masterdata {
         }
 
         for (index in 0 until segment.size - 1) {
-            val points = pointsOnSegment(segment[index], segment[index + 1])
-            points.forEachIndexed { pointIndex, point ->
-                if (index > 0 && pointIndex == 0) {
-                    return@forEachIndexed
+            var skipFirstPoint = index > 0
+            forEachPointOnSegment(segment[index], segment[index + 1]) { x, y ->
+                if (skipFirstPoint) {
+                    skipFirstPoint = false
+                    return@forEachPointOnSegment
                 }
-                if (region.contains(point.x, point.y)) {
+                if (region.contains(x, y)) {
                     finishPiece()
                 } else {
-                    currentPiece.add(point.deepCopy())
+                    currentPiece.add(Point(x, y))
                 }
             }
         }
@@ -414,10 +414,9 @@ object Masterdata {
     }
 
     /**
-     * Liefert alle ganzzahligen Punkte auf einer Strecke.
+     * Durchlaeuft alle ganzzahligen Punkte auf einer Strecke ohne Zwischenliste.
      */
-    private fun pointsOnSegment(start: Point, end: Point): List<Point> {
-        val points = mutableListOf<Point>()
+    private inline fun forEachPointOnSegment(start: Point, end: Point, visit: (Int, Int) -> Unit) {
         var x0 = start.x
         var y0 = start.y
         val x1 = end.x
@@ -429,7 +428,7 @@ object Masterdata {
         var error = dx - dy
 
         while (true) {
-            points.add(Point(x0, y0))
+            visit(x0, y0)
             if (x0 == x1 && y0 == y1) {
                 break
             }
@@ -443,8 +442,6 @@ object Masterdata {
                 y0 += stepY
             }
         }
-
-        return points
     }
 
     /**
@@ -477,21 +474,33 @@ object Masterdata {
             return
         }
 
-        val width = totalWidth + 1
-        val height = totalHeight + 1
-        val blocked = BooleanArray(width * height)
-        val visited = BooleanArray(width * height)
+        val playMinX = minimalX.coerceAtLeast(0)
+        val playMaxX = maximalX.coerceAtMost(totalWidth)
+        val playMinY = minimalY.coerceAtLeast(0)
+        val playMaxY = maximalY.coerceAtMost(totalHeight)
+        val width = playMaxX - playMinX + 1
+        val height = playMaxY - playMinY + 1
+        if (width <= 0 || height <= 0) {
+            return
+        }
 
-        fun indexOf(x: Int, y: Int): Int = y * width + x
+        val cellCount = width * height
+        val blocked = BooleanArray(cellCount)
+        val visited = BooleanArray(cellCount)
+
+        fun indexOf(x: Int, y: Int): Int = (y - playMinY) * width + (x - playMinX)
         fun isInsidePlayable(x: Int, y: Int): Boolean {
-            return x in minimalX..maximalX && y in minimalY..maximalY
+            return x in playMinX..playMaxX && y in playMinY..playMaxY
         }
         fun markPoint(x: Int, y: Int, radius: Int = 2) {
-            for (markY in (y - radius)..(y + radius)) {
-                for (markX in (x - radius)..(x + radius)) {
-                    if (markX in 0 until width && markY in 0 until height) {
-                        blocked[indexOf(markX, markY)] = true
-                    }
+            val fromY = (y - radius).coerceAtLeast(playMinY)
+            val toY = (y + radius).coerceAtMost(playMaxY)
+            val fromX = (x - radius).coerceAtLeast(playMinX)
+            val toX = (x + radius).coerceAtMost(playMaxX)
+            for (markY in fromY..toY) {
+                val rowOffset = (markY - playMinY) * width
+                for (markX in fromX..toX) {
+                    blocked[rowOffset + markX - playMinX] = true
                 }
             }
         }
@@ -523,8 +532,8 @@ object Masterdata {
             }
         }
         fun findFloodStart(): Point? {
-            val startX = mambaPosition.x.coerceIn(minimalX, maximalX)
-            val startY = mambaPosition.y.coerceIn(minimalY, maximalY)
+            val startX = mambaPosition.x.coerceIn(playMinX, playMaxX)
+            val startY = mambaPosition.y.coerceIn(playMinY, playMaxY)
             if (!blocked[indexOf(startX, startY)]) {
                 return Point(startX, startY)
             }
@@ -546,54 +555,60 @@ object Masterdata {
 
         val floodStart = findFloodStart()
         if (floodStart != null) {
-            val queue = ArrayDeque<Int>()
-            queue.add(indexOf(floodStart.x, floodStart.y))
-            visited[indexOf(floodStart.x, floodStart.y)] = true
+            val queue = IntArray(cellCount)
+            var queueStart = 0
+            var queueEnd = 0
 
-            while (!queue.isEmpty()) {
-                val current = queue.removeFirst()
+            fun enqueue(index: Int) {
+                if (visited[index] || blocked[index]) {
+                    return
+                }
+                visited[index] = true
+                queue[queueEnd] = index
+                queueEnd++
+            }
+
+            enqueue(indexOf(floodStart.x, floodStart.y))
+
+            while (queueStart < queueEnd) {
+                val current = queue[queueStart]
+                queueStart++
                 val x = current % width
                 val y = current / width
-                val neighbors = intArrayOf(
-                    x + 1, y,
-                    x - 1, y,
-                    x, y + 1,
-                    x, y - 1
-                )
-                var index = 0
-                while (index < neighbors.size) {
-                    val nextX = neighbors[index]
-                    val nextY = neighbors[index + 1]
-                    index += 2
-                    if (!isInsidePlayable(nextX, nextY)) {
-                        continue
-                    }
-                    val nextIndex = indexOf(nextX, nextY)
-                    if (visited[nextIndex] || blocked[nextIndex]) {
-                        continue
-                    }
-                    visited[nextIndex] = true
-                    queue.add(nextIndex)
+
+                if (x > 0) {
+                    enqueue(current - 1)
+                }
+                if (x < width - 1) {
+                    enqueue(current + 1)
+                }
+                if (y > 0) {
+                    enqueue(current - width)
+                }
+                if (y < height - 1) {
+                    enqueue(current + width)
                 }
             }
         }
 
         val newRegion = Region()
         var newOccupiedPixels = 0
-        for (y in minimalY..maximalY) {
-            var x = minimalX
-            while (x <= maximalX) {
-                while (x <= maximalX && (visited[indexOf(x, y)] || blocked[indexOf(x, y)])) {
+        for (localY in 0 until height) {
+            var x = 0
+            val rowOffset = localY * width
+            val realY = playMinY + localY
+            while (x < width) {
+                while (x < width && (visited[rowOffset + x] || blocked[rowOffset + x])) {
                     x++
                 }
-                if (x > maximalX) {
+                if (x >= width) {
                     break
                 }
                 val startX = x
-                while (x <= maximalX && !visited[indexOf(x, y)] && !blocked[indexOf(x, y)]) {
+                while (x < width && !visited[rowOffset + x] && !blocked[rowOffset + x]) {
                     x++
                 }
-                newRegion.op(Rect(startX, y, x, y + 1), Region.Op.UNION)
+                newRegion.op(Rect(playMinX + startX, realY, playMinX + x, realY + 1), Region.Op.UNION)
                 newOccupiedPixels += x - startX
             }
         }
@@ -797,8 +812,13 @@ object Masterdata {
             if (layout == null) {
                 return@runOnUiThread
             }
-            outerGameLine = GameLine(activity)
+            if (outerGameLine == null) {
+                outerGameLine = GameLine(activity)
+            }
             val line = outerGameLine ?: return@runOnUiThread
+            if (line.parent == null) {
+                layout.addView(line, layoutParams)
+            }
             line.setColor(R.color.black)
             line.setStrokeWidth(6f)
             line.elevation = elevation_border
@@ -810,7 +830,7 @@ object Masterdata {
             outerGameLinePoints.add(edgeLeftUpper)
             outerGameLinePoints.add(edgeRightUpper)
             line.setPoints(outerGameLinePoints)
-            layout.addView(line, layoutParams)
+            line.bringToFront()
         }
     }
     /**

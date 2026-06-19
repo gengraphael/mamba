@@ -292,7 +292,8 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
 
                 val previousSpiderPosition = Masterdata.spiderPosition.deepCopy()
-                isBoundaryPrevious = isClosureBoundaryPoint(previousSpiderPosition)
+                val boundarySegments = Masterdata.closureBoundarySegmentsSnapshot()
+                isBoundaryPrevious = isClosureBoundaryPoint(previousSpiderPosition, boundarySegments)
                 if (isBoundaryPrevious && !Masterdata.hasSpiderWayPoints()) {
                     addPoint2SpiderWay(previousSpiderPosition)
                 }
@@ -316,7 +317,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 }
 
                 if (!isBoundaryPrevious) {
-                    findFirstClosureIntersection(previousSpiderPosition, targetPosition)?.let { intersection ->
+                    findFirstClosureIntersection(previousSpiderPosition, targetPosition, boundarySegments)?.let { intersection ->
                         targetPosition.x = intersection.x
                         targetPosition.y = intersection.y
                     }
@@ -327,7 +328,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
                 val moveX = (targetPosition.x - previousSpiderPosition.x).toFloat()
                 val moveY = (targetPosition.y - previousSpiderPosition.y).toFloat()
-                isBoundary = isClosureBoundaryPoint(Masterdata.spiderPosition)
+                isBoundary = isClosureBoundaryPoint(Masterdata.spiderPosition, boundarySegments)
                 val currentSpiderPosition = Masterdata.spiderPosition.deepCopy()
 
                 // callback e.g. check clash of spider and mamba
@@ -410,22 +411,33 @@ class Spider(val activity: Activity, currentLevel: Level) {
     /**
      * Prueft, ob ein Punkt an Spielfeldrand oder einem bestehenden Netzsegment liegt.
      */
-    private fun isClosureBoundaryPoint(position: Point): Boolean {
+    private fun isClosureBoundaryPoint(
+        position: Point,
+        boundarySegments: List<Pair<Point, Point>> = Masterdata.closureBoundarySegmentsSnapshot()
+    ): Boolean {
         if (isAtBorder(position)) {
             return true
         }
-        return Masterdata.closureBoundarySegmentsSnapshot().any { (start, end) ->
-            position.distanceToSegment(start, end) <= 3.0
+        return boundarySegments.any { (start, end) ->
+            isPointInSegmentBounds(position, start, end, 3) &&
+                position.distanceToSegment(start, end) <= 3.0
         }
     }
 
     /**
      * Findet den ersten Schnittpunkt der aktuellen Bewegung mit einem bestehenden Netzsegment.
      */
-    private fun findFirstClosureIntersection(start: Point, end: Point): Point? {
+    private fun findFirstClosureIntersection(
+        start: Point,
+        end: Point,
+        boundarySegments: List<Pair<Point, Point>> = Masterdata.closureBoundarySegmentsSnapshot()
+    ): Point? {
         var bestIntersection: Point? = null
         var bestDistance = Double.POSITIVE_INFINITY
-        Masterdata.closureBoundarySegmentsSnapshot().forEach { (boundaryStart, boundaryEnd) ->
+        boundarySegments.forEach { (boundaryStart, boundaryEnd) ->
+            if (!segmentBoundsOverlap(start, end, boundaryStart, boundaryEnd)) {
+                return@forEach
+            }
             val intersection = segmentIntersection(start, end, boundaryStart, boundaryEnd)
                 ?: return@forEach
             val distance = start.distanceTo(intersection)
@@ -436,6 +448,24 @@ class Spider(val activity: Activity, currentLevel: Level) {
             bestIntersection = intersection
         }
         return bestIntersection
+    }
+
+    /**
+     * Prueft guenstig, ob ein Punkt ueberhaupt nahe an der Bounding-Box einer Strecke liegt.
+     */
+    private fun isPointInSegmentBounds(point: Point, start: Point, end: Point, tolerance: Int): Boolean {
+        return point.x in (minOf(start.x, end.x) - tolerance)..(maxOf(start.x, end.x) + tolerance) &&
+            point.y in (minOf(start.y, end.y) - tolerance)..(maxOf(start.y, end.y) + tolerance)
+    }
+
+    /**
+     * Prueft guenstig, ob zwei Strecken-Bounding-Boxes sich ueberlappen koennen.
+     */
+    private fun segmentBoundsOverlap(a: Point, b: Point, c: Point, d: Point): Boolean {
+        return maxOf(a.x, b.x) >= minOf(c.x, d.x) &&
+            maxOf(c.x, d.x) >= minOf(a.x, b.x) &&
+            maxOf(a.y, b.y) >= minOf(c.y, d.y) &&
+            maxOf(c.y, d.y) >= minOf(a.y, b.y)
     }
 
     /**
