@@ -8,16 +8,18 @@ import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.ColorDrawable
 import android.app.AlertDialog
 import androidx.core.content.ContextCompat
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.view.animation.DecelerateInterpolator
 import com.geng.mamba.R
 import com.geng.mamba.helper.Continue
 import com.geng.mamba.helper.ConfigMainHelper
+import com.geng.mamba.helper.DoodleStyle
 import com.geng.mamba.helper.Masterdata
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -82,7 +84,9 @@ fun wordart(
                 this.text = text
                 gravity = Gravity.CENTER
                 setTextColor(ContextCompat.getColor(activity, textColorRes))
+                typeface = Typeface.create("casual", Typeface.BOLD)
                 textSize = 40f
+                includeFontPadding = false
             }
             rootRef.set(rootView)
             textRef.set(textView)
@@ -172,11 +176,11 @@ fun gameover(
             // Editable setting: heading text size in sp
             val headingTextSizeSp = 28f
             // Editable setting: heading text color
-            val headingTextColor = Color.BLACK
+            val headingTextColor = ContextCompat.getColor(activity, R.color.doodle_ink)
             // Editable setting: body text size in sp
             val bodyTextSizeSp = 16f
             // Editable setting: body text color
-            val bodyTextColor = Color.BLACK
+            val bodyTextColor = ContextCompat.getColor(activity, R.color.doodle_ink)
             // Editable setting: vertical gap height in dp (roughly one row of text)
             val gapHeightDp = 18
             // Editable setting: exit button icon resource
@@ -185,17 +189,12 @@ fun gameover(
             val exitIconTint = Color.WHITE
             // Editable setting: exit button size in dp
             val exitButtonSizeDp = 52
-            // Editable setting: exit button corner radius in dp
-            val exitButtonCornerRadiusDp = 16f
-            // Editable setting: exit button background color
-            val exitButtonColor = ContextCompat.getColor(activity, R.color.game_green_dark)
-
             val density = activity.resources.displayMetrics.density
             val paddingPx = (dialogPaddingDp * density).toInt()
             val minWidthPx = (dialogMinWidthDp * density).toInt()
             val gapHeightPx = (gapHeightDp * density).toInt()
             val exitButtonSizePx = (exitButtonSizeDp * density).toInt()
-            val exitButtonCornerRadiusPx = exitButtonCornerRadiusDp * density
+            val exitButtonPaddingPx = (12 * density).toInt()
 
             val layout = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -218,6 +217,8 @@ fun gameover(
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
                 textSize = headingTextSizeSp
+                typeface = Typeface.create("casual", Typeface.BOLD)
+                includeFontPadding = false
             }
             headingView.setTextColor(headingTextColor)
             layout.addView(headingView)
@@ -242,6 +243,9 @@ fun gameover(
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
                 textSize = bodyTextSizeSp
+                typeface = Typeface.create("casual", Typeface.BOLD)
+                includeFontPadding = false
+                gravity = Gravity.CENTER
             }
             summaryView1.setTextColor(bodyTextColor)
             layout.addView(summaryView1)
@@ -257,6 +261,9 @@ fun gameover(
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
                 textSize = bodyTextSizeSp
+                typeface = Typeface.create("casual", Typeface.BOLD)
+                includeFontPadding = false
+                gravity = Gravity.CENTER
             }
             summaryView2.setTextColor(bodyTextColor)
             layout.addView(summaryView2)
@@ -277,6 +284,7 @@ fun gameover(
                     exitButtonSizePx,
                     exitButtonSizePx
                 )
+                setPadding(exitButtonPaddingPx, exitButtonPaddingPx, exitButtonPaddingPx, exitButtonPaddingPx)
             }
             exitButton.setOnClickListener {
                 val backButton: ImageButton = activity.findViewById(R.id.btn_back)
@@ -300,18 +308,14 @@ fun gameover(
                     backButton.performClick()
                 }
             }
-            val exitButtonLayout = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(exitButtonColor)
-                setStroke(0, Color.BLACK)
-                cornerRadius = exitButtonCornerRadiusPx
-            }
-            exitButton.background = exitButtonLayout
+            exitButton.background = ContextCompat.getDrawable(activity, R.drawable.doodle_button_green)
             layout.addView(exitButton)
+            DoodleStyle.applyToTree(layout)
 
             builder.setView(layout)
             dialog = builder.create()
             dialog.show()
+            dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         })
     }
 }

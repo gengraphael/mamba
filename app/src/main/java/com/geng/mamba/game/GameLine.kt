@@ -15,51 +15,50 @@ class GameLine(context: Context) : View(context) {
     var _style = Paint.Style.STROKE
     var _isAntiAlias = true
 
-    private var paint = Paint().apply {
+    private var paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = _color
         strokeWidth = _strokeWidth
         style = _style
         isAntiAlias = _isAntiAlias
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
     }
 
     private var pointSegments = mutableListOf<List<Point>>()
+    private val cachedPaths = mutableListOf<Path>()
 
     /**
      * Zeichnet die gespeicherten Punkte als zusammenhaengenden Pfad.
      */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        pointSegments.forEach { points ->
-            if (points.size < 2) {
-                return@forEach
-            }
-            val path = Path()
-            path.moveTo(points[0].x.toFloat(), points[0].y.toFloat())
-            for (i in 1 until points.size) {
-                path.lineTo(points[i].x.toFloat(), points[i].y.toFloat())
-            }
+        cachedPaths.forEach { path ->
             canvas.drawPath(path, paint)
         }
     }
 
     fun setColor(newcolor: Int){
         _color = ContextCompat.getColor(context, newcolor)
-        paint = Paint().apply {
+        paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = _color
             strokeWidth = _strokeWidth
             style = _style
             isAntiAlias = _isAntiAlias
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
         }
     }
 
 
     fun setStrokeWidth(newstrokeWidth: Float){
         _strokeWidth = newstrokeWidth
-        paint = Paint().apply {
+        paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = _color
             strokeWidth = _strokeWidth
             style = _style
             isAntiAlias = _isAntiAlias
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
         }
     }
 
@@ -81,7 +80,23 @@ class GameLine(context: Context) : View(context) {
                 .map { segment -> segment.map { it.deepCopy() } }
                 .filter { it.size >= 2 }
         )
-        invalidate()
+        rebuildPaths()
+        postInvalidateOnAnimation()
+    }
+
+    private fun rebuildPaths() {
+        cachedPaths.clear()
+        pointSegments.forEach { points ->
+            if (points.size < 2) {
+                return@forEach
+            }
+            val path = Path()
+            path.moveTo(points[0].x.toFloat(), points[0].y.toFloat())
+            for (i in 1 until points.size) {
+                path.lineTo(points[i].x.toFloat(), points[i].y.toFloat())
+            }
+            cachedPaths.add(path)
+        }
     }
 }
 

@@ -112,7 +112,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     { Masterdata.spiderNetsSnapshot() },
                     { Masterdata.spiderOccupiedRegionSnapshot() },
                     { Masterdata.spiderNetSegmentsSnapshot() },
-                    R.color.gray
+                    R.color.doodle_green
                 ).apply {
                     elevation = Masterdata.elevation_spider_net
                 }
@@ -551,7 +551,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         { Masterdata.spiderNetsSnapshot() },
                         { Masterdata.spiderOccupiedRegionSnapshot() },
                         { Masterdata.spiderNetSegmentsSnapshot() },
-                        R.color.gray
+                        R.color.doodle_green
                     ).apply {
                         elevation = Masterdata.elevation_spider_net
                     }
@@ -581,7 +581,6 @@ class Spider(val activity: Activity, currentLevel: Level) {
         line.setPointSegments(waySegments)
         line.bringToFront()
         line.invalidate()
-        line.requestLayout()
 
     }
 

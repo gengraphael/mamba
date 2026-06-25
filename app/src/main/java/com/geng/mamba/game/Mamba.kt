@@ -321,11 +321,10 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
                     mambapoint.reDraw()
                     mambapoint.bringToFront()
-                    mambapoint.requestLayout()
                 })
 
                 if (moving && this::callback.isInitialized) {
-                    Thread { callback.movement(CallbackCaller.Mamba) }.start()
+                    callback.movement(CallbackCaller.Mamba)
                 }
 
                 distanceWalked += distance

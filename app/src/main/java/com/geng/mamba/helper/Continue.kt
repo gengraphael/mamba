@@ -16,12 +16,13 @@ data class ContinueState(
     val spiderWayPoints: List<Point>,
     val spiderNetSegments: List<List<Point>>,
     val spiderNets: List<List<Point>>,
-    val occupiedAreaPercentageLast: Double
+    val occupiedAreaPercentageLast: Double,
+    val elapsedDurationMillis: Long
 )
 
 class Continue {
     companion object {
-        private const val continueVersion = 3
+        private const val continueVersion = 4
         private var allowSaveOnBack = true
     }
 
@@ -64,7 +65,8 @@ class Continue {
             spiderWayPoints = Masterdata.spiderWayPointsSnapshot().map { it.deepCopy() },
             spiderNetSegments = Masterdata.spiderNetSegmentsSnapshot().map { segment -> segment.map { it.deepCopy() } },
             spiderNets = Masterdata.spiderNetsSnapshot().map { polygon -> polygon.map { it.deepCopy() } },
-            occupiedAreaPercentageLast = Masterdata.occupiedAreaPercentageLast
+            occupiedAreaPercentageLast = Masterdata.occupiedAreaPercentageLast,
+            elapsedDurationMillis = Masterdata.currentGameDurationMillis()
         )
         saveState(activity, state)
     }
@@ -125,6 +127,7 @@ class Continue {
         Masterdata.spiderPosition = state.spiderPosition.deepCopy()
         Masterdata.replaceSpiderWayPoints(state.spiderWayPoints)
         Masterdata.restoreSpiderNetSegments(state.spiderNetSegments, activity)
+        Masterdata.startGameTimer(activity, state.elapsedDurationMillis)
 
         state.spiderNets.forEach { polygon ->
             Masterdata.addSpiderNetPolygon(polygon.map { it.deepCopy() }.toMutableList(), activity)
@@ -155,6 +158,7 @@ class Continue {
             put("spiderNetSegments", encodePolygons(state.spiderNetSegments))
             put("spiderNets", encodePolygons(state.spiderNets))
             put("occupiedAreaPercentageLast", state.occupiedAreaPercentageLast)
+            put("elapsedDurationMillis", state.elapsedDurationMillis)
         }
         ConfigMainHelper().writeContinueValues(activity, json.toString())
         ConfigMainHelper().writeContinue(activity, true)
@@ -183,6 +187,7 @@ class Continue {
             }
             val spiderNets = decodePolygons(json.getJSONArray("spiderNets"))
             val occupiedAreaPercentageLast = json.optDouble("occupiedAreaPercentageLast", 0.0)
+            val elapsedDurationMillis = json.optLong("elapsedDurationMillis", 0L)
             ContinueState(
                 levelIndex = levelIndex,
                 totalPoints = totalPoints,
@@ -192,7 +197,8 @@ class Continue {
                 spiderWayPoints = spiderWayPoints,
                 spiderNetSegments = spiderNetSegments,
                 spiderNets = spiderNets,
-                occupiedAreaPercentageLast = occupiedAreaPercentageLast
+                occupiedAreaPercentageLast = occupiedAreaPercentageLast,
+                elapsedDurationMillis = elapsedDurationMillis
             )
         } catch (e: Exception) {
             null

@@ -1,12 +1,16 @@
 package com.geng.mamba.game
 
 import android.app.Activity
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.ConfigMainHelper
 import com.geng.mamba.helper.HighscoreEntry
 import com.geng.mamba.helper.Masterdata
+import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 
@@ -48,6 +52,27 @@ class Gameplay(
     private val isCutCheckInProgress = AtomicBoolean(false)
     private val isOccupiedCheckInProgress = AtomicBoolean(false)
     private val isCatchedCheckInProgress = AtomicBoolean(false)
+    private val movementCheckScheduled = AtomicBoolean(false)
+    private val movementExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "mamba-gameplay-checks").apply {
+            isDaemon = true
+        }
+    }
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val durationTicker = object : Runnable {
+        override fun run() {
+            if (!active) {
+                return
+            }
+            Masterdata.updateDurationText(activity)
+            mainHandler.postDelayed(this, 1_000L)
+        }
+    }
+
+    init {
+        Masterdata.startGameTimer(activity)
+        mainHandler.post(durationTicker)
+    }
 
     val movementCallback = object : MovementCallback {
         /**
@@ -57,10 +82,14 @@ class Gameplay(
             if (!active || paused) {
                 return
             }
-            Thread {
+            if (!movementCheckScheduled.compareAndSet(false, true)) {
+                return
+            }
+            try {
+                movementExecutor.execute {
                 try {
                     if (!active || paused) {
-                        return@Thread
+                        return@execute
                     }
 // cut the spider net if the mamba catches it
                     if(isCutCheckInProgress.compareAndSet(false, true)){
@@ -76,6 +105,7 @@ class Gameplay(
                         try {
                             if (checkCatched()) {
                                 active = false
+                                Masterdata.stopGameTimer(activity)
                                 recordHighscore()
                                 recordAmountGamesPlayed()
                                 val points = Masterdata.totalPoints
@@ -104,8 +134,13 @@ class Gameplay(
                 } catch (e: Exception){
                     print("Exception: "+e)
                 } finally {
+                    movementCheckScheduled.set(false)
                 }
-            }.start()
+                }
+            } catch (e: RejectedExecutionException) {
+                movementCheckScheduled.set(false)
+                return
+            }
         }
     }
 
@@ -117,6 +152,7 @@ class Gameplay(
             return
         }
         paused = true
+        Masterdata.pauseGameTimer(activity)
         mamba.pauseForGame()
         spider.pauseForGame()
         showPauseOverlay()
@@ -169,11 +205,12 @@ class Gameplay(
         resumeCountdownRunning = true
         hidePauseOverlay()
         Thread {
-            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.purple_700) {
+            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.doodle_green_dark) {
                 active && paused
             }
             if (active) {
                 paused = false
+                Masterdata.resumeGameTimer(activity)
                 mamba.resumeAfterGamePause()
                 spider.resumeAfterGamePause()
             }
@@ -402,7 +439,7 @@ class Gameplay(
                 ),
                 700,
                 300,
-                R.color.purple_700,
+                R.color.doodle_green_dark,
             ) { active }
             if (!active) {
                 return@Thread
@@ -515,6 +552,9 @@ class Gameplay(
         active = false
         paused = false
         resumeCountdownRunning = false
+        Masterdata.stopGameTimer(activity)
+        mainHandler.removeCallbacks(durationTicker)
+        movementExecutor.shutdownNow()
         hidePauseOverlay()
         mamba.stopMamba()
         spider.stopSpider()

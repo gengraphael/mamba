@@ -6,7 +6,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Region
 import android.graphics.RegionIterator
-import android.widget.ProgressBar
+import android.os.SystemClock
 import android.widget.RelativeLayout
 import android.widget.TextView
 import com.geng.mamba.R
@@ -15,6 +15,7 @@ import com.geng.mamba.game.GameLine
 import com.geng.mamba.game.GameNet
 import com.geng.mamba.game.boarderratio
 import com.geng.mamba.game.simplifyPoints
+import java.util.Locale
 import kotlin.math.roundToInt
 
 
@@ -42,6 +43,12 @@ object Masterdata {
     var occupiedAreaPercentageLast: Double = 0.0
     var occupiedAreaGoal: Double = 0.0
     var totalPoints: Int =0
+
+    // game stats
+    private var gameStartedAtMillis: Long = 0L
+    private var pausedStartedAtMillis: Long = 0L
+    private var accumulatedPausedMillis: Long = 0L
+    var gameDurationMillis: Long = 0L
 
     // mamba
     var mambaPosition: Point = Point(0,0)
@@ -639,6 +646,7 @@ object Masterdata {
         totalPoints = 0
         spiderPosition =  Point(0,0)
         mambaPosition = Point(0, 0)
+        resetGameTimer()
 
         gamerAreaInitialized = false
         totalWidth = 0
@@ -752,10 +760,26 @@ object Masterdata {
      */
     fun updateOccupiedAreaText(activity: Activity) {
         val progressValue = (occupiedAreaPercentage.coerceIn(0.0, 100.0)).roundToInt()
+        val displayText = activity.getString(
+            R.string.text_occupied_area_percentage,
+            progressValue.toString()
+        )
 
         activity.runOnUiThread {
-            val percentageView = activity.findViewById<ProgressBar>(R.id.text_occupied_area_percentage)
-            percentageView?.progress = progressValue
+            val percentageView = activity.findViewById<TextView>(R.id.text_occupied_area_percentage)
+            percentageView?.text = displayText
+        }
+    }
+
+    fun updateOccupiedAreaGoalText(activity: Activity) {
+        val displayText = activity.getString(
+            R.string.text_occupied_area_goal,
+            occupiedAreaGoal.roundToInt().toString()
+        )
+
+        activity.runOnUiThread {
+            val goalView = activity.findViewById<TextView>(R.id.text_goal)
+            goalView?.text = displayText
         }
     }
 
@@ -784,6 +808,77 @@ object Masterdata {
         }
     }
 
+    fun startGameTimer(activity: Activity, restoredDurationMillis: Long = 0L) {
+        gameStartedAtMillis = SystemClock.elapsedRealtime() - restoredDurationMillis.coerceAtLeast(0L)
+        pausedStartedAtMillis = 0L
+        accumulatedPausedMillis = 0L
+        gameDurationMillis = restoredDurationMillis.coerceAtLeast(0L)
+        updateDurationText(activity)
+    }
+
+    fun pauseGameTimer(activity: Activity? = null) {
+        if (gameStartedAtMillis == 0L || pausedStartedAtMillis != 0L) {
+            return
+        }
+        gameDurationMillis = currentGameDurationMillis()
+        pausedStartedAtMillis = SystemClock.elapsedRealtime()
+        activity?.let { updateDurationText(it) }
+    }
+
+    fun resumeGameTimer(activity: Activity? = null) {
+        if (gameStartedAtMillis == 0L || pausedStartedAtMillis == 0L) {
+            return
+        }
+        accumulatedPausedMillis += SystemClock.elapsedRealtime() - pausedStartedAtMillis
+        pausedStartedAtMillis = 0L
+        activity?.let { updateDurationText(it) }
+    }
+
+    fun stopGameTimer(activity: Activity? = null) {
+        gameDurationMillis = currentGameDurationMillis()
+        gameStartedAtMillis = 0L
+        pausedStartedAtMillis = 0L
+        accumulatedPausedMillis = 0L
+        activity?.let { updateDurationText(it) }
+    }
+
+    fun currentGameDurationMillis(): Long {
+        if (gameStartedAtMillis == 0L) {
+            return gameDurationMillis.coerceAtLeast(0L)
+        }
+        val now = if (pausedStartedAtMillis == 0L) {
+            SystemClock.elapsedRealtime()
+        } else {
+            pausedStartedAtMillis
+        }
+        return (now - gameStartedAtMillis - accumulatedPausedMillis).coerceAtLeast(0L)
+    }
+
+    fun updateDurationText(activity: Activity) {
+        val displayText = activity.getString(
+            R.string.text_duration,
+            formatDuration(currentGameDurationMillis())
+        )
+        activity.runOnUiThread {
+            val durationView = activity.findViewById<TextView>(R.id.text_duration)
+            durationView?.text = displayText
+        }
+    }
+
+    private fun resetGameTimer() {
+        gameStartedAtMillis = 0L
+        pausedStartedAtMillis = 0L
+        accumulatedPausedMillis = 0L
+        gameDurationMillis = 0L
+    }
+
+    private fun formatDuration(durationMillis: Long): String {
+        val totalSeconds = durationMillis / 1000L
+        val minutes = totalSeconds / 60L
+        val seconds = totalSeconds % 60L
+        return String.format(Locale.US, "%02d:%02d", minutes, seconds)
+    }
+
     /**
      * Zeichnet den inneren Spielfeldhintergrund als gefuelltes Polygon.
      */
@@ -802,7 +897,7 @@ object Masterdata {
             innerGamefieldPoints.add(edgeRightUpper)
             innerGamefieldPoints.add(edgeRightLower)
             innerGamefieldPoints.add(edgeLeftLower)
-            innerGamefield = GameNet(activity, innerGamefieldPoints, R.color.game_blue_bright)
+            innerGamefield = GameNet(activity, innerGamefieldPoints, R.color.doodle_paper)
             innerGamefield?.elevation = elevation_background
             layout.addView(innerGamefield, layoutParams)
         }
@@ -831,7 +926,7 @@ object Masterdata {
                 layout.addView(line, layoutParams)
             }
             line.setColor(R.color.black)
-            line.setStrokeWidth(6f)
+            line.setStrokeWidth(5f)
             line.elevation = elevation_border
             var outerGameLinePoints = mutableListOf<Point>()
             outerGameLinePoints.add(edgeLeftUpper)
@@ -888,6 +983,7 @@ object Masterdata {
         playableArea.add(edgeLeftLower)
 
         updateOccupiedAreaPercentage(activity)
+        updateOccupiedAreaGoalText(activity)
 
         // innerer spielfeldbereich
         drawInnerBackground(activity)

@@ -40,11 +40,16 @@
     <string name="text_meta_time">Time</string>
     <string name="text_meta_open">Open</string>
 
-    <string name="text_occupied_area_percentage">Occupied area: %1$s%%</string>
-    <string name="text_occupied_area_percentage_initial">Occupied area: 0.0%</string>
+    <string name="text_occupied_area_percentage">Area: %1$s%%</string>
+    <string name="text_occupied_area_percentage_initial">Area: 0.0%</string>
+    <string name="text_occupied_area_goal">Goal: %1$s%%</string>
+    <string name="text_occupied_area_goal_initial">Goal: 0%</string>
     <string name="text_level_initial">Level: 1</string>
     <string name="text_level">Level: </string>
     <string name="text_points">Points: </string>
+    <string name="text_points_initial">Points: 0</string>
+    <string name="text_duration_initial">Time: 00:00</string>
+    <string name="text_duration">Time: %1$s</string>
 
     <string name="text_highscore_title">HIGHSCORE</string>
     <string name="text_highscore_empty">No scores yet.</string>

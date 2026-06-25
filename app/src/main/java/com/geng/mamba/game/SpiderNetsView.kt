@@ -18,16 +18,17 @@ class SpiderNetsView(
     private val segmentsProvider: () -> List<List<Point>>,
     fillColor: Int
 ) : View(context) {
-    private val paint = Paint().apply {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, fillColor)
         style = Paint.Style.FILL
+        alpha = 185
     }
     private val segmentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.black)
         strokeWidth = 4f
         style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.SQUARE
-        strokeJoin = Paint.Join.MITER
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
     }
 
     /**

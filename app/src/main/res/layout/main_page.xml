@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/background"
+    android:background="@drawable/doodle_page_background"
     android:orientation="horizontal"
     app:layoutDescription="@xml/main_page_scene">
 
@@ -20,11 +20,13 @@
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/logo" />
 
-    <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    <ScrollView
         android:layout_width="300dp"
         android:layout_height="match_parent"
         android:layout_marginTop="164dp"
         android:layout_marginBottom="110dp"
+        android:background="@drawable/doodle_panel_background"
+        android:padding="8dp"
         android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.495"
@@ -40,9 +42,9 @@
             <Button
                 android:id="@+id/btn_new_game"
                 style="@style/MainButton"
-                android:background="@color/game_green_middle"
+                android:background="@drawable/doodle_button_green"
                 android:text="@string/btn_main_page_newgame"
-                android:textColor="#000000" />
+                android:textColor="@color/doodle_ink" />
 
             <Space
                 android:id="@+id/spacer_continue"
@@ -52,9 +54,9 @@
             <Button
                 android:id="@+id/btn_continue"
                 style="@style/MainButton"
-                android:background="@color/game_red"
+                android:background="@drawable/doodle_button_yellow"
                 android:text="@string/btn_main_page_continue"
-                android:textColor="#000000" />
+                android:textColor="@color/doodle_ink" />
 
             <Space
                 android:layout_width="match_parent"
@@ -63,9 +65,9 @@
             <Button
                 android:id="@+id/btn_settings"
                 style="@style/MainButton"
-                android:background="@color/game_blue_bright"
+                android:background="@drawable/doodle_button_blue"
                 android:text="@string/btn_main_page_settings"
-                android:textColor="#000000" />
+                android:textColor="@color/doodle_ink" />
 
             <Space
                 android:layout_width="match_parent"
@@ -74,9 +76,9 @@
             <Button
                 android:id="@+id/btn_highscore"
                 style="@style/MainButton"
-                android:background="@color/game_brown_dark"
+                android:background="@drawable/doodle_button_green"
                 android:text="@string/btn_main_page_highscore"
-                android:textColor="#000000" />
+                android:textColor="@color/doodle_ink" />
 
             <Space
                 android:layout_width="match_parent"
@@ -85,10 +87,10 @@
             <Button
                 android:id="@+id/btn_howto"
                 style="@style/MainButton"
-                android:background="@color/game_white"
+                android:background="@drawable/doodle_button_paper"
                 android:enabled="false"
                 android:text="@string/btn_main_page_howto"
-                android:textColor="#000000"
+                android:textColor="@color/doodle_ink"
                 android:visibility="visible" />
 
         </LinearLayout>
