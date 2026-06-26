@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/doodle_page_background">
+    android:background="@drawable/mamba_page_background">
 
     <ImageButton
         android:id="@+id/btn_back"
@@ -12,10 +12,10 @@
         android:layout_height="52dp"
         android:layout_marginStart="12dp"
         android:layout_marginTop="14dp"
-        android:background="@drawable/doodle_back_button"
+        android:background="@drawable/mamba_back_button"
         android:contentDescription="@string/text_btn_finish"
         android:padding="13dp"
-        android:tint="@color/doodle_ink"
+        android:tint="@color/mamba_ink"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="?android:attr/actionModeCloseDrawable" />
@@ -40,17 +40,17 @@
 
             <TextView
                 android:id="@+id/text_occupied_area_percentage"
-                style="@style/DoodleStat"
+                style="@style/MambaStat"
                 android:text="@string/text_occupied_area_percentage_initial" />
 
             <TextView
                 android:id="@+id/text_goal"
-                style="@style/DoodleStat"
+                style="@style/MambaStat"
                 android:text="@string/text_occupied_area_goal_initial" />
 
             <TextView
                 android:id="@+id/text_level"
-                style="@style/DoodleStat"
+                style="@style/MambaStat"
                 android:text="@string/text_level_initial" />
         </LinearLayout>
 
@@ -62,12 +62,17 @@
 
             <TextView
                 android:id="@+id/text_points"
-                style="@style/DoodleStat"
+                style="@style/MambaStat"
                 android:text="@string/text_points_initial" />
 
             <TextView
+                android:id="@+id/text_lives"
+                style="@style/MambaStat"
+                android:text="@string/text_lives_initial" />
+
+            <TextView
                 android:id="@+id/text_duration"
-                style="@style/DoodleStat"
+                style="@style/MambaStat"
                 android:text="@string/text_duration_initial" />
         </LinearLayout>
     </LinearLayout>
@@ -80,7 +85,7 @@
         android:layout_marginTop="10dp"
         android:layout_marginEnd="8dp"
         android:layout_marginBottom="8dp"
-        android:background="@drawable/doodle_game_panel"
+        android:background="@drawable/mamba_game_panel"
         app:layout_constraintBottom_toTopOf="@id/addGamePageView"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

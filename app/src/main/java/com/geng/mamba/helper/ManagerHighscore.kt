@@ -19,7 +19,7 @@ class ManagerHighscore(private val activity: Activity) {
         ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
 
         activity.setContentView(R.layout.highscore_page)
-        DoodleStyle.applyToTree(activity.window.decorView)
+        MambaStyle.applyToTree(activity.window.decorView)
 
         val btnBack: ImageButton = activity.findViewById(R.id.btn_back)
         btnBack.setOnClickListener {
@@ -37,7 +37,7 @@ class ManagerHighscore(private val activity: Activity) {
                 setTextColor(ContextCompat.getColor(activity, R.color.black))
                 textSize = 18f
             }
-            DoodleStyle.applyToView(emptyView)
+            MambaStyle.applyToView(emptyView)
             listContainer.addView(emptyView)
             return
         }
@@ -65,9 +65,9 @@ class ManagerHighscore(private val activity: Activity) {
                 textSize = 18f
                 setPadding(0, 8, 0, 8)
             }
-            DoodleStyle.applyToView(positionView)
-            DoodleStyle.applyToView(pointsView)
-            DoodleStyle.applyToView(dateView)
+            MambaStyle.applyToView(positionView)
+            MambaStyle.applyToView(pointsView)
+            MambaStyle.applyToView(dateView)
             row.addView(positionView)
             row.addView(pointsView)
             row.addView(dateView)

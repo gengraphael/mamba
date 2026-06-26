@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/doodle_panel" />
+    <solid android:color="@color/mamba_panel" />
     <stroke
         android:width="2dp"
-        android:color="@color/doodle_ink" />
+        android:color="@color/mamba_ink" />
     <corners android:radius="8dp" />
     <padding
         android:left="10dp"

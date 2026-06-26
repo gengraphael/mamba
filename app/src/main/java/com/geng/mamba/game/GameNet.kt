@@ -21,11 +21,11 @@ class GameNet(
         style = Paint.Style.FILL
     }
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.doodle_grid_blue)
+        color = ContextCompat.getColor(context, R.color.mamba_grid_blue)
         strokeWidth = 1.4f
     }
     private val marginPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.doodle_grid_red)
+        color = ContextCompat.getColor(context, R.color.mamba_grid_red)
         strokeWidth = 2.2f
     }
 

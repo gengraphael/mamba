@@ -27,18 +27,18 @@
     <color name="mamba_eye">#f0d34f</color>
     <color name="mamba_pupil">#1b1b1b</color>
 
-    <color name="doodle_paper">#FFF9DF</color>
-    <color name="doodle_paper_dark">#F3E8B9</color>
-    <color name="doodle_grid_blue">#B9DDF6</color>
-    <color name="doodle_grid_red">#F0A3A3</color>
-    <color name="doodle_ink">#202020</color>
-    <color name="doodle_shadow">#55202020</color>
-    <color name="doodle_green">#A7D85B</color>
-    <color name="doodle_green_dark">#6BA83B</color>
-    <color name="doodle_yellow">#FFD65C</color>
-    <color name="doodle_orange">#F4A447</color>
-    <color name="doodle_blue">#7FCAF5</color>
-    <color name="doodle_pink">#F3A3C2</color>
-    <color name="doodle_panel">#FFFFF3</color>
+    <color name="mamba_paper">#FFF9DF</color>
+    <color name="mamba_paper_dark">#F3E8B9</color>
+    <color name="mamba_grid_blue">#B9DDF6</color>
+    <color name="mamba_grid_red">#F0A3A3</color>
+    <color name="mamba_ink">#202020</color>
+    <color name="mamba_shadow">#55202020</color>
+    <color name="mamba_green">#A7D85B</color>
+    <color name="mamba_green_dark">#6BA83B</color>
+    <color name="mamba_yellow">#FFD65C</color>
+    <color name="mamba_orange">#F4A447</color>
+    <color name="mamba_blue">#7FCAF5</color>
+    <color name="mamba_pink">#F3A3C2</color>
+    <color name="mamba_panel">#FFFFF3</color>
 
 </resources>

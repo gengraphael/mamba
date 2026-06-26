@@ -2,10 +2,10 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/doodle_grid_blue" />
+            <solid android:color="@color/mamba_orange" />
             <stroke
                 android:width="3dp"
-                android:color="@color/doodle_ink" />
+                android:color="@color/mamba_ink" />
             <corners android:radius="8dp" />
         </shape>
     </item>
@@ -13,16 +13,16 @@
         <layer-list>
             <item android:left="3dp" android:top="4dp">
                 <shape android:shape="rectangle">
-                    <solid android:color="@color/doodle_shadow" />
+                    <solid android:color="@color/mamba_shadow" />
                     <corners android:radius="8dp" />
                 </shape>
             </item>
             <item android:right="3dp" android:bottom="4dp">
                 <shape android:shape="rectangle">
-                    <solid android:color="@color/doodle_blue" />
+                    <solid android:color="@color/mamba_yellow" />
                     <stroke
                         android:width="3dp"
-                        android:color="@color/doodle_ink" />
+                        android:color="@color/mamba_ink" />
                     <corners android:radius="8dp" />
                 </shape>
             </item>

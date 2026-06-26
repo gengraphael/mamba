@@ -22,7 +22,7 @@ class ManagerSettings(private val activity: Activity){
 
         // settings page
         activity.setContentView(R.layout.settings_page)
-        DoodleStyle.applyToTree(activity.window.decorView)
+        MambaStyle.applyToTree(activity.window.decorView)
 
         // listener back button
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)

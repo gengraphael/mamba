@@ -7,7 +7,7 @@ import android.widget.TextView
 import androidx.core.widget.TextViewCompat
 import com.geng.mamba.R
 
-object DoodleStyle {
+object MambaStyle {
     private val typeface: Typeface = Typeface.create("casual", Typeface.BOLD)
 
     fun applyToTree(root: View?) {
@@ -27,7 +27,7 @@ object DoodleStyle {
             view.typeface = typeface
             view.includeFontPadding = false
             view.letterSpacing = 0f
-            TextViewCompat.setTextAppearance(view, R.style.DoodleText)
+            TextViewCompat.setTextAppearance(view, R.style.MambaText)
         }
     }
 }

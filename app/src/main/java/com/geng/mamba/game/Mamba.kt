@@ -224,7 +224,13 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         }
     }
 
-
+    fun isTailHitBy(position: Point): Boolean {
+        if (!this::mambapoint.isInitialized) {
+            return false
+        }
+        val hitRadius = (Masterdata.totalWidth * dotratio).toFloat() * 0.85f
+        return mambapoint.isPointNearTail(position, hitRadius)
+    }
 
 
     /**

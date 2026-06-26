@@ -85,6 +85,42 @@ class Spider(val activity: Activity, currentLevel: Level) {
         startSpider()
     }
 
+    fun respawnOnRandomBorder() {
+        resetSpiderWayLine()
+        Masterdata.clearSpiderWayPoints()
+        Masterdata.setSpiderWayLineUnbiten(true)
+        val side = BorderSide.entries[Random.nextInt(BorderSide.entries.size)]
+        Masterdata.spiderPosition = when (side) {
+            BorderSide.LEFT -> Point(minimalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
+            BorderSide.RIGHT -> Point(maximalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
+            BorderSide.TOP -> Point(getRandomValue(minimalXSpider, maximalXSpider), minimalYSpider)
+            BorderSide.BOTTOM -> Point(getRandomValue(minimalXSpider, maximalXSpider), maximalYSpider)
+            BorderSide.NONE -> Point(minimalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
+        }
+        spiderMovementDirection = when (side) {
+            BorderSide.LEFT -> Masterdata.MoveDirection.WEST
+            BorderSide.RIGHT -> Masterdata.MoveDirection.EAST
+            BorderSide.TOP -> Masterdata.MoveDirection.NORTH
+            BorderSide.BOTTOM -> Masterdata.MoveDirection.SOUTH
+            BorderSide.NONE -> Masterdata.MoveDirection.WEST
+        }
+        addPoint2SpiderWay(Masterdata.spiderPosition)
+
+        activity.runOnUiThread {
+            if (!this::spiderView.isInitialized) {
+                return@runOnUiThread
+            }
+            spiderView.setMovementVector(0f, 0f)
+            spiderView.updatePosition(
+                Masterdata.spiderPosition.x.toFloat(),
+                Masterdata.spiderPosition.y.toFloat()
+            )
+            spiderView.reDraw()
+            spiderView.bringToFront()
+            ensureSpiderNetsView()
+        }
+    }
+
     /**
      * Entfernt die gefuellte Netz-View aus dem Layout und leert die Referenz.
      */
@@ -112,7 +148,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     { Masterdata.spiderNetsSnapshot() },
                     { Masterdata.spiderOccupiedRegionSnapshot() },
                     { Masterdata.spiderNetSegmentsSnapshot() },
-                    R.color.doodle_green
+                    R.color.mamba_green
                 ).apply {
                     elevation = Masterdata.elevation_spider_net
                 }
@@ -551,7 +587,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         { Masterdata.spiderNetsSnapshot() },
                         { Masterdata.spiderOccupiedRegionSnapshot() },
                         { Masterdata.spiderNetSegmentsSnapshot() },
-                        R.color.doodle_green
+                        R.color.mamba_green
                     ).apply {
                         elevation = Masterdata.elevation_spider_net
                     }

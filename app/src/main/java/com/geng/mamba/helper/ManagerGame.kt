@@ -43,7 +43,7 @@ class ManagerGame(private val activity: Activity) {
 
         // game page
         activity.setContentView(R.layout.game_page)
-        DoodleStyle.applyToTree(activity.window.decorView)
+        MambaStyle.applyToTree(activity.window.decorView)
 
         // listener back button
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
@@ -126,6 +126,7 @@ class ManagerGame(private val activity: Activity) {
         val levels = Levelconfig().getLevels()
 
         Masterdata.reset(activity)
+        Masterdata.initializeLives(activity, ConfigMainHelper().extraLivesForDifficulty(ConfigMainHelper().readDifficulty(activity)))
         mamba = Mamba(activity, levels[0])
         spider = Spider(activity, levels[0])
         gp = Gameplay(activity, mamba, spider, levels)
@@ -163,12 +164,12 @@ class ManagerGame(private val activity: Activity) {
                 ),
                 600,
                 200,
-                R.color.doodle_green_dark,
+                R.color.mamba_green_dark,
             ) { gp.active }
             if (!gp.active || Thread.currentThread().isInterrupted) {
                 return@Thread
             }
-            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.doodle_green_dark) { gp.active }
+            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.mamba_green_dark) { gp.active }
             if (!gp.active || Thread.currentThread().isInterrupted) {
                 return@Thread
             }
@@ -260,12 +261,12 @@ class ManagerGame(private val activity: Activity) {
                     arrayOf(stringCONTINUE,stringIN,),
                     600,
                     200,
-                    R.color.doodle_green_dark,
+                    R.color.mamba_green_dark,
                 ) { gp.active }
                 if (!gp.active || Thread.currentThread().isInterrupted) {
                     return@Thread
                 }
-                wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.doodle_green_dark) { gp.active }
+                wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.mamba_green_dark) { gp.active }
                 if (!gp.active || Thread.currentThread().isInterrupted) {
                     return@Thread
                 }

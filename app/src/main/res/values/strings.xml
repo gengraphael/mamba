@@ -48,6 +48,8 @@
     <string name="text_level">Level: </string>
     <string name="text_points">Points: </string>
     <string name="text_points_initial">Points: 0</string>
+    <string name="text_lives">Lives: %1$d</string>
+    <string name="text_lives_initial">Lives: 0</string>
     <string name="text_duration_initial">Time: 00:00</string>
     <string name="text_duration">Time: %1$s</string>
 

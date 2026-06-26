@@ -43,6 +43,8 @@ object Masterdata {
     var occupiedAreaPercentageLast: Double = 0.0
     var occupiedAreaGoal: Double = 0.0
     var totalPoints: Int =0
+    var remainingLives: Int = 0
+    var lifeBonusAwardedForCurrentLevel: Boolean = false
 
     // game stats
     private var gameStartedAtMillis: Long = 0L
@@ -121,6 +123,7 @@ object Masterdata {
             occupiedAreaPixels = 0
         }
         occupiedAreaPercentage = 0.0
+        lifeBonusAwardedForCurrentLevel = false
     }
 
     /**
@@ -644,6 +647,8 @@ object Masterdata {
         defaults(activity)
         occupiedAreaPercentageLast = 0.0
         totalPoints = 0
+        remainingLives = 0
+        lifeBonusAwardedForCurrentLevel = false
         spiderPosition =  Point(0,0)
         mambaPosition = Point(0, 0)
         resetGameTimer()
@@ -808,6 +813,40 @@ object Masterdata {
         }
     }
 
+    fun updateLivesText(activity: Activity) {
+        val livesText = activity.getString(R.string.text_lives, remainingLives.coerceAtLeast(0))
+        activity.runOnUiThread {
+            val livesView = activity.findViewById<TextView>(R.id.text_lives)
+            livesView?.text = livesText
+        }
+    }
+
+    fun initializeLives(activity: Activity, lives: Int) {
+        remainingLives = lives.coerceAtLeast(0)
+        updateLivesText(activity)
+    }
+
+    fun spendLife(activity: Activity): Boolean {
+        if (remainingLives <= 0) {
+            updateLivesText(activity)
+            return false
+        }
+        remainingLives -= 1
+        updateLivesText(activity)
+        return true
+    }
+
+    fun grantLastLifeBonusIfEligible(activity: Activity) {
+        if (lifeBonusAwardedForCurrentLevel) {
+            return
+        }
+        if (remainingLives == 0 && occupiedAreaPercentage > 80.0) {
+            remainingLives += 1
+            lifeBonusAwardedForCurrentLevel = true
+            updateLivesText(activity)
+        }
+    }
+
     fun startGameTimer(activity: Activity, restoredDurationMillis: Long = 0L) {
         gameStartedAtMillis = SystemClock.elapsedRealtime() - restoredDurationMillis.coerceAtLeast(0L)
         pausedStartedAtMillis = 0L
@@ -897,7 +936,7 @@ object Masterdata {
             innerGamefieldPoints.add(edgeRightUpper)
             innerGamefieldPoints.add(edgeRightLower)
             innerGamefieldPoints.add(edgeLeftLower)
-            innerGamefield = GameNet(activity, innerGamefieldPoints, R.color.doodle_paper)
+            innerGamefield = GameNet(activity, innerGamefieldPoints, R.color.mamba_paper)
             innerGamefield?.elevation = elevation_background
             layout.addView(innerGamefield, layoutParams)
         }

@@ -17,12 +17,14 @@ data class ContinueState(
     val spiderNetSegments: List<List<Point>>,
     val spiderNets: List<List<Point>>,
     val occupiedAreaPercentageLast: Double,
-    val elapsedDurationMillis: Long
+    val elapsedDurationMillis: Long,
+    val remainingLives: Int,
+    val lifeBonusAwardedForCurrentLevel: Boolean
 )
 
 class Continue {
     companion object {
-        private const val continueVersion = 4
+        private const val continueVersion = 5
         private var allowSaveOnBack = true
     }
 
@@ -66,7 +68,9 @@ class Continue {
             spiderNetSegments = Masterdata.spiderNetSegmentsSnapshot().map { segment -> segment.map { it.deepCopy() } },
             spiderNets = Masterdata.spiderNetsSnapshot().map { polygon -> polygon.map { it.deepCopy() } },
             occupiedAreaPercentageLast = Masterdata.occupiedAreaPercentageLast,
-            elapsedDurationMillis = Masterdata.currentGameDurationMillis()
+            elapsedDurationMillis = Masterdata.currentGameDurationMillis(),
+            remainingLives = Masterdata.remainingLives,
+            lifeBonusAwardedForCurrentLevel = Masterdata.lifeBonusAwardedForCurrentLevel
         )
         saveState(activity, state)
     }
@@ -123,6 +127,8 @@ class Continue {
         Masterdata.setSpiderWayLineUnbiten(state.spiderWayLineUnbiten)
         Masterdata.totalPoints = state.totalPoints
         Masterdata.occupiedAreaPercentageLast = state.occupiedAreaPercentageLast
+        Masterdata.remainingLives = state.remainingLives.coerceAtLeast(0)
+        Masterdata.lifeBonusAwardedForCurrentLevel = state.lifeBonusAwardedForCurrentLevel
         Masterdata.mambaPosition = state.mambaPosition.deepCopy()
         Masterdata.spiderPosition = state.spiderPosition.deepCopy()
         Masterdata.replaceSpiderWayPoints(state.spiderWayPoints)
@@ -134,6 +140,7 @@ class Continue {
         }
 
         Masterdata.updatePointsText(activity, Masterdata.totalPoints)
+        Masterdata.updateLivesText(activity)
         Masterdata.updateOccupiedAreaText(activity)
         Masterdata.updateLevelAreaText(activity, (state.levelIndex + 1).toString())
 
@@ -159,6 +166,8 @@ class Continue {
             put("spiderNets", encodePolygons(state.spiderNets))
             put("occupiedAreaPercentageLast", state.occupiedAreaPercentageLast)
             put("elapsedDurationMillis", state.elapsedDurationMillis)
+            put("remainingLives", state.remainingLives)
+            put("lifeBonusAwardedForCurrentLevel", state.lifeBonusAwardedForCurrentLevel)
         }
         ConfigMainHelper().writeContinueValues(activity, json.toString())
         ConfigMainHelper().writeContinue(activity, true)
@@ -188,6 +197,8 @@ class Continue {
             val spiderNets = decodePolygons(json.getJSONArray("spiderNets"))
             val occupiedAreaPercentageLast = json.optDouble("occupiedAreaPercentageLast", 0.0)
             val elapsedDurationMillis = json.optLong("elapsedDurationMillis", 0L)
+            val remainingLives = json.optInt("remainingLives", 0)
+            val lifeBonusAwardedForCurrentLevel = json.optBoolean("lifeBonusAwardedForCurrentLevel", false)
             ContinueState(
                 levelIndex = levelIndex,
                 totalPoints = totalPoints,
@@ -198,7 +209,9 @@ class Continue {
                 spiderNetSegments = spiderNetSegments,
                 spiderNets = spiderNets,
                 occupiedAreaPercentageLast = occupiedAreaPercentageLast,
-                elapsedDurationMillis = elapsedDurationMillis
+                elapsedDurationMillis = elapsedDurationMillis,
+                remainingLives = remainingLives,
+                lifeBonusAwardedForCurrentLevel = lifeBonusAwardedForCurrentLevel
             )
         } catch (e: Exception) {
             null

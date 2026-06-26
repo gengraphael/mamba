@@ -19,7 +19,7 @@ import android.view.animation.DecelerateInterpolator
 import com.geng.mamba.R
 import com.geng.mamba.helper.Continue
 import com.geng.mamba.helper.ConfigMainHelper
-import com.geng.mamba.helper.DoodleStyle
+import com.geng.mamba.helper.MambaStyle
 import com.geng.mamba.helper.Masterdata
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -176,11 +176,11 @@ fun gameover(
             // Editable setting: heading text size in sp
             val headingTextSizeSp = 28f
             // Editable setting: heading text color
-            val headingTextColor = ContextCompat.getColor(activity, R.color.doodle_ink)
+            val headingTextColor = ContextCompat.getColor(activity, R.color.mamba_ink)
             // Editable setting: body text size in sp
             val bodyTextSizeSp = 16f
             // Editable setting: body text color
-            val bodyTextColor = ContextCompat.getColor(activity, R.color.doodle_ink)
+            val bodyTextColor = ContextCompat.getColor(activity, R.color.mamba_ink)
             // Editable setting: vertical gap height in dp (roughly one row of text)
             val gapHeightDp = 18
             // Editable setting: exit button icon resource
@@ -308,9 +308,9 @@ fun gameover(
                     backButton.performClick()
                 }
             }
-            exitButton.background = ContextCompat.getDrawable(activity, R.drawable.doodle_button_green)
+            exitButton.background = ContextCompat.getDrawable(activity, R.drawable.mamba_button_green)
             layout.addView(exitButton)
-            DoodleStyle.applyToTree(layout)
+            MambaStyle.applyToTree(layout)
 
             builder.setView(layout)
             dialog = builder.create()

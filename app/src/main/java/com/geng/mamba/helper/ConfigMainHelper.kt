@@ -250,6 +250,18 @@ class ConfigMainHelper{
         }
     }
 
+    /**
+     * Liefert die zusaetzlichen Leben fuer eine Schwierigkeit.
+     */
+    fun extraLivesForDifficulty(difficulty: String): Int {
+        return when (difficulty.lowercase()) {
+            "easy" -> 2
+            "medium" -> 1
+            "hard" -> 0
+            else -> 1
+        }
+    }
+
 
 
 }

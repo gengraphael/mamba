@@ -67,7 +67,7 @@ class ManagerMainPage(private val activity: Activity){
         btnSettings.textSize = textsize_mainpage
         btnHighscore.textSize = textsize_mainpage
         btnHowto.textSize = textsize_mainpage
-        DoodleStyle.applyToTree(activity.window.decorView)
+        MambaStyle.applyToTree(activity.window.decorView)
 
     }
 

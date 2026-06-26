@@ -104,17 +104,7 @@ class Gameplay(
                     if(active && !paused && isCatchedCheckInProgress.compareAndSet(false, true)){
                         try {
                             if (checkCatched()) {
-                                active = false
-                                Masterdata.stopGameTimer(activity)
-                                recordHighscore()
-                                recordAmountGamesPlayed()
-                                val points = Masterdata.totalPoints
-                                val level = currentlevel + 1
-                                val highscorePlace = getHighscorePlace(points, lastHighscoreTimestamp)
-                                    .coerceAtLeast(1)
-                                gameover(activity, points, level, highscorePlace)
-                                mamba.stopMamba()
-                                spider.stopSpider()
+                                handleMambaSpiderCollision()
                             }
                         } finally {
                             isCatchedCheckInProgress.set(false)
@@ -124,6 +114,7 @@ class Gameplay(
                     // check if the spider occupied enough of the playfield to get the next level
                     if (active && !paused && isOccupiedCheckInProgress.compareAndSet(false, true)){
                         try {
+                            Masterdata.grantLastLifeBonusIfEligible(activity)
                             if(checkOccupied()){
                                 handleOccupied()
                             }
@@ -205,7 +196,7 @@ class Gameplay(
         resumeCountdownRunning = true
         hidePauseOverlay()
         Thread {
-            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.doodle_green_dark) {
+            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.mamba_green_dark) {
                 active && paused
             }
             if (active) {
@@ -216,6 +207,53 @@ class Gameplay(
             }
             resumeCountdownRunning = false
         }.start()
+    }
+
+    private fun handleMambaSpiderCollision() {
+        if (!active || paused || resumeCountdownRunning) {
+            return
+        }
+        if (!Masterdata.spendLife(activity)) {
+            finishGame()
+            return
+        }
+
+        paused = true
+        resumeCountdownRunning = true
+        Masterdata.pauseGameTimer(activity)
+        mamba.pauseForGame()
+        spider.pauseForGame()
+        spider.respawnOnRandomBorder()
+
+        Thread {
+            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.mamba_green_dark) {
+                active && paused
+            }
+            if (active) {
+                paused = false
+                Masterdata.resumeGameTimer(activity)
+                mamba.resumeAfterGamePause()
+                spider.resumeAfterGamePause()
+            }
+            resumeCountdownRunning = false
+        }.start()
+    }
+
+    private fun finishGame() {
+        if (!active) {
+            return
+        }
+        active = false
+        Masterdata.stopGameTimer(activity)
+        recordHighscore()
+        recordAmountGamesPlayed()
+        val points = Masterdata.totalPoints
+        val level = currentlevel + 1
+        val highscorePlace = getHighscorePlace(points, lastHighscoreTimestamp)
+            .coerceAtLeast(1)
+        gameover(activity, points, level, highscorePlace)
+        mamba.stopMamba()
+        spider.stopSpider()
     }
 
     /**
@@ -439,7 +477,7 @@ class Gameplay(
                 ),
                 700,
                 300,
-                R.color.doodle_green_dark,
+                R.color.mamba_green_dark,
             ) { active }
             if (!active) {
                 return@Thread
@@ -506,6 +544,10 @@ class Gameplay(
         val size = 50
         val positionMamba = Masterdata.mambaPosition
         val positionSpider = Masterdata.spiderPosition
+
+        if (mamba.isTailHitBy(positionSpider)) {
+            return true
+        }
 
         if (isSpiderAtSideBorder(positionSpider)) {
             return false

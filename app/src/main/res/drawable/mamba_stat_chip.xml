@@ -2,16 +2,16 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:left="2dp" android:top="2dp">
         <shape android:shape="rectangle">
-            <solid android:color="@color/doodle_shadow" />
+            <solid android:color="@color/mamba_shadow" />
             <corners android:radius="8dp" />
         </shape>
     </item>
     <item android:right="2dp" android:bottom="2dp">
         <shape android:shape="rectangle">
-            <solid android:color="@color/doodle_yellow" />
+            <solid android:color="@color/mamba_yellow" />
             <stroke
                 android:width="2dp"
-                android:color="@color/doodle_ink" />
+                android:color="@color/mamba_ink" />
             <corners android:radius="8dp" />
         </shape>
     </item>

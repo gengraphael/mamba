@@ -13,6 +13,7 @@ import com.geng.mamba.R
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
@@ -28,6 +29,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
 
     private val points = mutableListOf<PointF>()
+    private val pointsLock = Any()
     private var config = Config(60f, 30f, 6, 50f, 24f)
     private var limitxmin = 0f
     private var limitxmax = 0f
@@ -87,22 +89,24 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
      * Initialisiert den Mamba-Koerper an einer Position in Blickrichtung.
      */
     fun reset(position: PointF, direction: PointF) {
-        points.clear()
-        val dirLength = hypot(direction.x, direction.y)
-        val unit = if (dirLength > 0f) {
-            PointF(direction.x / dirLength, direction.y / dirLength)
-        } else {
-            PointF(1f, 0f)
-        }
-        val spacing = min(config.bodyWidth * 0.6f, config.middleLength)
-        val start = clamp(position)
-        points.add(start)
-        var total = 0f
-        var cursor = PointF(start.x, start.y)
-        while (total < config.totalLength) {
-            cursor = PointF(cursor.x - unit.x * spacing, cursor.y - unit.y * spacing)
-            points.add(clamp(cursor))
-            total += spacing
+        synchronized(pointsLock) {
+            points.clear()
+            val dirLength = hypot(direction.x, direction.y)
+            val unit = if (dirLength > 0f) {
+                PointF(direction.x / dirLength, direction.y / dirLength)
+            } else {
+                PointF(1f, 0f)
+            }
+            val spacing = min(config.bodyWidth * 0.6f, config.middleLength)
+            val start = clamp(position)
+            points.add(start)
+            var total = 0f
+            var cursor = PointF(start.x, start.y)
+            while (total < config.totalLength) {
+                cursor = PointF(cursor.x - unit.x * spacing, cursor.y - unit.y * spacing)
+                points.add(clamp(cursor))
+                total += spacing
+            }
         }
         invalidate()
     }
@@ -112,23 +116,42 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
      */
     fun updatePosition(x: Float, y: Float) {
         val clamped = clamp(PointF(x, y))
-        if (points.isEmpty()) {
-            reset(clamped, PointF(1f, 0f))
-            return
+        synchronized(pointsLock) {
+            if (points.isEmpty()) {
+                reset(clamped, PointF(1f, 0f))
+                return
+            }
+            val head = points.first()
+            if (head.x == clamped.x && head.y == clamped.y) {
+                return
+            }
+            points.add(0, clamped)
+            val previous = points.getOrNull(1)
+            lastMovement = if (previous != null) {
+                hypot(clamped.x - previous.x, clamped.y - previous.y)
+            } else {
+                0f
+            }
+            trimToLength()
         }
-        val head = points.first()
-        if (head.x == clamped.x && head.y == clamped.y) {
-            return
-        }
-        points.add(0, clamped)
-        val previous = points.getOrNull(1)
-        lastMovement = if (previous != null) {
-            hypot(clamped.x - previous.x, clamped.y - previous.y)
-        } else {
-            0f
-        }
-        trimToLength()
         invalidate()
+    }
+
+    fun isPointNearTail(point: Point, hitRadius: Float): Boolean {
+        val snapshot = pointsSnapshot()
+        if (snapshot.size < 4) {
+            return false
+        }
+        val hitPoint = point.deepCopy()
+        val tailStartIndex = 2
+        for (index in tailStartIndex until snapshot.size - 1) {
+            val start = snapshot[index].toPoint()
+            val end = snapshot[index + 1].toPoint()
+            if (hitPoint.distanceToSegment(start, end) <= hitRadius) {
+                return true
+            }
+        }
+        return false
     }
 
     /**
@@ -151,27 +174,28 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
      */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (points.size < 2) {
+        val snapshot = pointsSnapshot()
+        if (snapshot.size < 2) {
             return
         }
 
         val bodyPath = Path()
-        bodyPath.moveTo(points[0].x, points[0].y)
-        for (i in 1 until points.size) {
-            bodyPath.lineTo(points[i].x, points[i].y)
+        bodyPath.moveTo(snapshot[0].x, snapshot[0].y)
+        for (i in 1 until snapshot.size) {
+            bodyPath.lineTo(snapshot[i].x, snapshot[i].y)
         }
 
         canvas.drawPath(bodyPath, bodyPaint)
         canvas.drawPath(bodyPath, bodyHighlightPaint)
-        drawHead(canvas)
+        drawHead(canvas, snapshot)
     }
 
     /**
      * Zeichnet den Kopf in Bewegungsrichtung inklusive Augen und Zunge.
      */
-    private fun drawHead(canvas: Canvas) {
-        val head = points[0]
-        val next = points.getOrNull(1) ?: head
+    private fun drawHead(canvas: Canvas, snapshot: List<PointF>) {
+        val head = snapshot[0]
+        val next = snapshot.getOrNull(1) ?: head
         val angle = atan2(head.y - next.y, head.x - next.x)
         val headWidth = config.bodyWidth * 1.25f
         val headLength = config.headLength
@@ -277,5 +301,15 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             point.x.coerceIn(limitxmin, limitxmax),
             point.y.coerceIn(limitymin, limitymax)
         )
+    }
+
+    private fun pointsSnapshot(): List<PointF> {
+        return synchronized(pointsLock) {
+            points.map { PointF(it.x, it.y) }
+        }
+    }
+
+    private fun PointF.toPoint(): Point {
+        return Point(x.roundToInt(), y.roundToInt())
     }
 }
