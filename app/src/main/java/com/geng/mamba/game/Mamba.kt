@@ -185,7 +185,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
 
             mambapoint = MambaView(activity, null)
             mambapoint.setLimits(minxMamba.toFloat(), maxxMamba.toFloat(),minyMamba.toFloat(),maxyMamba.toFloat())
-            val bodyWidth = (Masterdata.totalWidth * dotratio).toFloat() * mambaSizeRatio
+            val bodyWidth = GameVisualTuning.mambaSizePx() * mambaSizeRatio
             val config = MambaView.Config(
                 headLength = bodyWidth * 2f * mambaLengthRatio,
                 middleLength = bodyWidth * 1.05f * mambaLengthRatio,
@@ -228,7 +228,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         if (!this::mambapoint.isInitialized) {
             return false
         }
-        val hitRadius = (Masterdata.totalWidth * dotratio).toFloat() * 0.85f
+        val hitRadius = GameVisualTuning.mambaSizePx() * 0.85f
         return mambapoint.isPointNearTail(position, hitRadius)
     }
 

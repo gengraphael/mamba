@@ -53,15 +53,13 @@ class ManagerMainPage(private val activity: Activity){
             manager.howtoPage()
         }
 
-        configureResponsiveMenu(listOf(btnNewGame, btnContinueGame, btnSettings, btnHighscore, btnHowto))
         MambaStyle.applyToTree(activity.window.decorView)
+        configureResponsiveMenu(listOf(btnNewGame, btnContinueGame, btnSettings, btnHighscore, btnHowto))
     }
 
     private fun configureResponsiveMenu(buttons: List<Button>) {
         val metrics = activity.resources.displayMetrics
-        val density = metrics.density
-        val screenWidthDp = metrics.widthPixels / density
-        val scale = (screenWidthDp / referenceScreenWidthDp).coerceIn(0.75f, 1.55f)
+        val scale = MambaStyle.screenScale(activity)
         val menuScroll: ScrollView = activity.findViewById(R.id.main_menu_scroll)
         val buttonContainer: LinearLayout = activity.findViewById(R.id.button_container)
 
@@ -73,19 +71,19 @@ class ManagerMainPage(private val activity: Activity){
         val localOfLanguage = language?.let { languageToLocale(it) }
         val baseTextSize = (SystemApplication.instance as SystemApplication).textsizes
             .getOrDefault(localOfLanguage + "_" + "mainpage", 37f)
-        val textSize = (baseTextSize * scale).coerceIn(20f, 60f)
-        val buttonHeight = (54f * density * scale).roundToInt().coerceAtLeast((44f * density).roundToInt())
-        val horizontalPadding = (12f * density * scale).roundToInt()
-        val verticalPadding = (4f * density * scale).roundToInt()
-        val gapHeight = (10f * density * scale).roundToInt().coerceAtLeast((6f * density).roundToInt())
-        val panelPadding = (8f * density * scale).roundToInt().coerceAtLeast((6f * density).roundToInt())
+        val textSize = MambaStyle.sp(baseTextSize, scale).coerceIn(20f, 60f)
+        val buttonHeight = MambaStyle.dp(activity, 54f, scale).coerceAtLeast(MambaStyle.dp(activity, 44f, 1f))
+        val horizontalPadding = MambaStyle.dp(activity, 12f, scale)
+        val verticalPadding = MambaStyle.dp(activity, 4f, scale)
+        val gapHeight = MambaStyle.dp(activity, 10f, scale).coerceAtLeast(MambaStyle.dp(activity, 6f, 1f))
+        val panelPadding = MambaStyle.dp(activity, 8f, scale).coerceAtLeast(MambaStyle.dp(activity, 6f, 1f))
 
         menuScroll.setPadding(panelPadding, panelPadding, panelPadding, panelPadding)
         buttons.forEach { button ->
             val params = button.layoutParams
             params.height = buttonHeight
             button.layoutParams = params
-            button.textSize = textSize
+            MambaStyle.applyTextSize(button, textSize)
             button.setPadding(horizontalPadding, verticalPadding, horizontalPadding, verticalPadding)
         }
 
@@ -99,7 +97,4 @@ class ManagerMainPage(private val activity: Activity){
         }
     }
 
-    private companion object {
-        const val referenceScreenWidthDp = 411f
-    }
 }

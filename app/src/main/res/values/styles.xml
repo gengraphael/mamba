@@ -31,6 +31,10 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/mamba_ink</item>
         <item name="android:includeFontPadding">false</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeMaxTextSize">56sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
 

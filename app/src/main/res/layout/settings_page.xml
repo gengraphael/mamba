@@ -4,17 +4,17 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal"
     android:background="@drawable/mamba_page_background"
+    android:orientation="horizontal"
     app:layoutDescription="@xml/main_page_scene">
 
     <ImageView
         android:id="@+id/main_logo"
         android:layout_width="match_parent"
         android:layout_height="60dp"
+        android:layout_marginStart="15dp"
         android:layout_marginTop="15dp"
-        android:layout_marginLeft="15dp"
-        android:layout_marginRight="15dp"
+        android:layout_marginEnd="15dp"
         android:cropToPadding="false"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/logo"
@@ -43,145 +43,119 @@
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="?android:attr/actionModeCloseDrawable" />
 
-
     <ScrollView
-        android:layout_width="300dp"
-        android:layout_height="match_parent"
-        android:layout_marginTop="90dp"
-        android:layout_marginBottom="110dp"
+        android:id="@+id/settings_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp"
         android:background="@drawable/mamba_panel_background"
+        android:fillViewport="false"
         android:orientation="vertical"
         android:padding="8dp"
+        app:layout_constraintBottom_toTopOf="@id/publishing_logo"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.495"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/main_logo"
+        app:layout_constraintWidth_percent="0.72">
 
         <LinearLayout
+            android:id="@+id/settings_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/text_language"
-                android:layout_width="300dp"
-                android:layout_height="30dp"
-                android:layout_marginTop="0dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:background="@android:color/transparent"
                 android:fontFamily="casual"
+                android:gravity="center"
                 android:text="@string/text_settings_language"
-                android:textAlignment="center"
                 android:textColor="@color/mamba_ink"
                 android:textSize="24sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                android:textStyle="bold" />
 
             <Spinner
                 android:id="@+id/language_spinner"
-                android:layout_width="300dp"
+                android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/mamba_spinner_background"
-                android:textAlignment="center"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/text_language" />
+                android:textAlignment="center" />
 
             <TextView
                 android:id="@+id/text_difficultie"
-                android:layout_width="300dp"
-                android:layout_height="30dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:background="@android:color/transparent"
                 android:fontFamily="casual"
+                android:gravity="center"
                 android:text="@string/text_settings_difficultie"
-                android:textAlignment="center"
                 android:textColor="@color/mamba_ink"
                 android:textSize="24sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/language_spinner" />
+                android:textStyle="bold" />
 
             <Spinner
                 android:id="@+id/difficulty_spinner"
-                android:layout_width="300dp"
+                android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/mamba_spinner_background"
-                android:textAlignment="center"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/text_difficultie" />
+                android:textAlignment="center" />
 
             <View
                 android:id="@+id/divider_language"
-                android:layout_width="320dp"
+                android:layout_width="match_parent"
                 android:layout_height="4dp"
                 android:layout_marginTop="20dp"
                 android:background="@color/mamba_ink"
-                android:foregroundTint="@color/mamba_ink"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/difficulty_spinner" />
-
-
+                android:foregroundTint="@color/mamba_ink" />
 
             <TextView
                 android:id="@+id/text_addfree"
-                android:layout_width="300dp"
-                android:layout_height="30dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:background="@android:color/transparent"
                 android:fontFamily="casual"
+                android:gravity="center"
                 android:text="@string/text_settings_addfree"
-                android:textAlignment="center"
                 android:textColor="@color/mamba_ink"
                 android:textSize="24sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/divider_language"/>
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/text_addfree_sub"
-                android:layout_width="300dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:minLines="1"
-                android:maxLines="10"
                 android:background="@android:color/transparent"
                 android:fontFamily="casual"
+                android:gravity="center"
+                android:maxLines="10"
+                android:minLines="1"
                 android:text="@string/text_settings_addfree_sub"
-                android:textAlignment="center"
                 android:textColor="@color/mamba_ink"
                 android:textSize="18sp"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/text_addfree"/>
+                android:textStyle="bold" />
 
             <ToggleButton
                 android:id="@+id/btn_addfree"
-                android:layout_width="300dp"
+                android:layout_width="match_parent"
                 android:layout_height="42dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/mamba_button_yellow"
+                android:checked="false"
                 android:fontFamily="casual"
                 android:text="@string/text_settings_addfree_off"
                 android:textColor="@color/mamba_ink"
                 android:textOff="@string/text_settings_addfree_off"
                 android:textOn="@string/text_settings_addfree_on"
                 android:textSize="24sp"
-                android:textStyle="bold"
-                android:checked="false"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/text_addfree_sub" />
-
-
+                android:textStyle="bold" />
 
         </LinearLayout>
     </ScrollView>

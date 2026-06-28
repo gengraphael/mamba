@@ -15,7 +15,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 
 val boarderratio = 0.025
-val dotratio = 0.04
 
 enum class CallbackCaller{
     Mamba, Spider
@@ -275,7 +274,7 @@ class Gameplay(
         val ay = previousMambaPosition.y.toDouble()
         val bx = mambaPosition.x.toDouble()
         val by = mambaPosition.y.toDouble()
-        val mambaRadius = (Masterdata.totalWidth * dotratio) / 2.0 + 2.0
+        val mambaRadius = (GameVisualTuning.mambaSizePx() / 2.0) + 2.0
         val radiusSquared = mambaRadius * mambaRadius
         val hit = spiderWaySegments.any { spiderWayPoints ->
             val pointCount = spiderWayPoints.size
@@ -541,7 +540,7 @@ class Gameplay(
      * Prueft, ob Mamba und Spinne nah genug fuer ein Gameover sind.
      */
     private fun checkCatched(): Boolean {
-        val size = 50
+        val size = GameVisualTuning.collisionBoxPx().toInt()
         val positionMamba = Masterdata.mambaPosition
         val positionSpider = Masterdata.spiderPosition
 

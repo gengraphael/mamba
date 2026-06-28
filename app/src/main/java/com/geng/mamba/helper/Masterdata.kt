@@ -7,6 +7,7 @@ import android.graphics.RectF
 import android.graphics.Region
 import android.graphics.RegionIterator
 import android.os.SystemClock
+import android.view.ViewGroup
 import android.widget.RelativeLayout
 import android.widget.TextView
 import com.geng.mamba.R
@@ -39,6 +40,7 @@ object Masterdata {
     @Volatile
     private var spiderWayLineUnbiten: Boolean = true
     private val spiderNetsList = mutableListOf<MutableList<Point>>()
+    private val spiderClosedNetRegions = mutableListOf<Region>()
     var occupiedAreaPercentage: Double = 0.0
     var occupiedAreaPercentageLast: Double = 0.0
     var occupiedAreaGoal: Double = 0.0
@@ -119,6 +121,7 @@ object Masterdata {
             spiderNetSegments.clear()
             spiderWayLineUnbiten = true
             spiderNetsList.clear()
+            spiderClosedNetRegions.clear()
             spiderOccupiedRegion = null
             occupiedAreaPixels = 0
         }
@@ -194,15 +197,37 @@ object Masterdata {
      * Stellt gespeicherte dauerhafte Netzsegmente wieder her und berechnet die Flaeche neu.
      */
     fun restoreSpiderNetSegments(segments: List<List<Point>>, activity: Activity? = null) {
+        val restoredSegments = segments
+            .map { segment -> segment.map { it.deepCopy() } }
+            .filter { it.size >= 2 }
+
         synchronized(spiderStateLock) {
             spiderNetSegments.clear()
-            spiderNetSegments.addAll(
-                segments
-                    .map { segment -> segment.map { it.deepCopy() } }
-                    .filter { it.size >= 2 }
-            )
+            spiderClosedNetRegions.clear()
+            spiderOccupiedRegion = null
+            occupiedAreaPixels = 0
         }
-        recalculateSpiderOccupiedRegionFromWalls(activity)
+
+        restoredSegments.forEach { segment ->
+            val oldState = synchronized(spiderStateLock) {
+                spiderOccupiedRegion?.let { Region(it) } to occupiedAreaPixels
+            }
+            synchronized(spiderStateLock) {
+                spiderNetSegments.add(segment)
+            }
+            recalculateSpiderOccupiedRegionFromWalls()
+            val newOccupiedPixels = synchronized(spiderStateLock) {
+                occupiedAreaPixels
+            }
+            if (newOccupiedPixels > oldState.second) {
+                rememberNewlyOccupiedNet(oldState.first)
+            }
+        }
+
+        if (restoredSegments.isEmpty()) {
+            recalculateSpiderOccupiedRegionFromWalls()
+        }
+        updateOccupiedAreaPercentage(activity)
     }
 
     /**
@@ -303,6 +328,15 @@ object Masterdata {
     }
 
     /**
+     * Liefert unveraenderliche Flaechenschnappschuesse aller einzeln geschlossenen Netze.
+     */
+    fun spiderClosedNetRegionsSnapshot(): List<Region> {
+        return synchronized(spiderStateLock) {
+            spiderClosedNetRegions.map { region -> Region(region) }
+        }
+    }
+
+    /**
      * Prueft, ob ein Punkt bereits in einer besetzten Netzflaeche liegt.
      */
     fun isPointInsideSpiderOccupiedRegion(point: Point): Boolean {
@@ -375,7 +409,29 @@ object Masterdata {
             updateOccupiedAreaPercentage(activity)
             return false
         }
+        rememberNewlyOccupiedNet(oldRegion)
         return true
+    }
+
+    /**
+     * Speichert nur die seit dem letzten Netzabschluss neu belegte Flaeche.
+     * Der Snapshot wird spaeter nicht mit weiteren Netzen vereinigt.
+     */
+    private fun rememberNewlyOccupiedNet(oldRegion: Region?) {
+        val newRegion = synchronized(spiderStateLock) {
+            spiderOccupiedRegion?.let { Region(it) }
+        } ?: return
+        val addedRegion = Region(newRegion)
+        if (oldRegion != null) {
+            addedRegion.op(oldRegion, Region.Op.DIFFERENCE)
+        }
+        val bounds = Rect()
+        if (!addedRegion.getBounds(bounds)) {
+            return
+        }
+        synchronized(spiderStateLock) {
+            spiderClosedNetRegions.add(Region(addedRegion))
+        }
     }
 
     /**
@@ -957,23 +1013,23 @@ object Masterdata {
             if (layout == null) {
                 return@runOnUiThread
             }
-            if (outerGameLine == null) {
-                outerGameLine = GameLine(activity)
-            }
-            val line = outerGameLine ?: return@runOnUiThread
-            if (line.parent == null) {
+            val line = outerGameLine
+                ?.takeIf { it.context === activity }
+                ?: GameLine(activity).also { outerGameLine = it }
+            if (line.parent !== layout) {
+                (line.parent as? ViewGroup)?.removeView(line)
                 layout.addView(line, layoutParams)
             }
             line.setColor(R.color.black)
             line.setStrokeWidth(5f)
             line.elevation = elevation_border
-            var outerGameLinePoints = mutableListOf<Point>()
-            outerGameLinePoints.add(edgeLeftUpper)
-            outerGameLinePoints.add(edgeRightUpper)
-            outerGameLinePoints.add(edgeRightLower)
-            outerGameLinePoints.add(edgeLeftLower)
-            outerGameLinePoints.add(edgeLeftUpper)
-            outerGameLinePoints.add(edgeRightUpper)
+            val outerGameLinePoints = listOf(
+                edgeLeftUpper,
+                edgeRightUpper,
+                edgeRightLower,
+                edgeLeftLower,
+                edgeLeftUpper
+            )
             line.setPoints(outerGameLinePoints)
             line.bringToFront()
         }

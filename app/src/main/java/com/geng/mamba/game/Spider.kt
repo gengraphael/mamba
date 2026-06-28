@@ -147,6 +147,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     activity,
                     { Masterdata.spiderNetsSnapshot() },
                     { Masterdata.spiderOccupiedRegionSnapshot() },
+                    { Masterdata.spiderClosedNetRegionsSnapshot() },
                     { Masterdata.spiderNetSegmentsSnapshot() },
                     R.color.mamba_green
                 ).apply {
@@ -215,7 +216,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
             spiderView = SpiderView(activity, null)
             spiderView.setLimits(minimalXSpider.toFloat(), maximalXSpider.toFloat(), minimalYSpider.toFloat(), maximalYSpider.toFloat())
-            spiderView.setSize((Masterdata.totalWidth * dotratio).toFloat())
+            spiderView.setSize(GameVisualTuning.spiderSizePx())
             spiderView.elevation = Masterdata.elevation_spider
             getLayout()?.addView(spiderView, layoutParams)
 
@@ -586,6 +587,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         activity,
                         { Masterdata.spiderNetsSnapshot() },
                         { Masterdata.spiderOccupiedRegionSnapshot() },
+                        { Masterdata.spiderClosedNetRegionsSnapshot() },
                         { Masterdata.spiderNetSegmentsSnapshot() },
                         R.color.mamba_green
                     ).apply {

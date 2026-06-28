@@ -85,7 +85,7 @@ fun wordart(
                 gravity = Gravity.CENTER
                 setTextColor(ContextCompat.getColor(activity, textColorRes))
                 typeface = Typeface.create("casual", Typeface.BOLD)
-                textSize = 40f
+                textSize = MambaStyle.sp(40f, MambaStyle.screenScale(activity))
                 includeFontPadding = false
             }
             rootRef.set(rootView)
@@ -167,39 +167,39 @@ fun gameover(
             val builder = AlertDialog.Builder(activity)
             var dialog: AlertDialog? = null
 
-            // Editable setting: dialog padding in dp
-            val dialogPaddingDp = 24
-            // Editable setting: dialog minimum width in dp
-            val dialogMinWidthDp = 260
+            val scale = MambaStyle.screenScale(activity)
+            val metrics = activity.resources.displayMetrics
+            val dialogWidthPx = (metrics.widthPixels * 0.76f).toInt()
+            val dialogPaddingDp = 24f
+            val dialogMinWidthDp = 260f
             // Editable setting: heading text resource
             val headingTextResId = R.string.text_dialog_gameover_heading
             // Editable setting: heading text size in sp
-            val headingTextSizeSp = 28f
+            val headingTextSizeSp = MambaStyle.sp(28f, scale)
             // Editable setting: heading text color
             val headingTextColor = ContextCompat.getColor(activity, R.color.mamba_ink)
             // Editable setting: body text size in sp
-            val bodyTextSizeSp = 16f
+            val bodyTextSizeSp = MambaStyle.sp(16f, scale)
             // Editable setting: body text color
             val bodyTextColor = ContextCompat.getColor(activity, R.color.mamba_ink)
             // Editable setting: vertical gap height in dp (roughly one row of text)
-            val gapHeightDp = 18
+            val gapHeightDp = 18f
             // Editable setting: exit button icon resource
             val exitIconResId = R.drawable.ic_exit_door
             // Editable setting: exit button icon tint
             val exitIconTint = Color.WHITE
             // Editable setting: exit button size in dp
-            val exitButtonSizeDp = 52
-            val density = activity.resources.displayMetrics.density
-            val paddingPx = (dialogPaddingDp * density).toInt()
-            val minWidthPx = (dialogMinWidthDp * density).toInt()
-            val gapHeightPx = (gapHeightDp * density).toInt()
-            val exitButtonSizePx = (exitButtonSizeDp * density).toInt()
-            val exitButtonPaddingPx = (12 * density).toInt()
+            val exitButtonSizeDp = 52f
+            val paddingPx = MambaStyle.dp(activity, dialogPaddingDp, scale)
+            val minWidthPx = MambaStyle.dp(activity, dialogMinWidthDp, scale)
+            val gapHeightPx = MambaStyle.dp(activity, gapHeightDp, scale)
+            val exitButtonSizePx = MambaStyle.dp(activity, exitButtonSizeDp, scale)
+            val exitButtonPaddingPx = MambaStyle.dp(activity, 12f, scale)
 
             val layout = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutParams = ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    dialogWidthPx,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
                 gravity = Gravity.CENTER
@@ -310,7 +310,6 @@ fun gameover(
             }
             exitButton.background = ContextCompat.getDrawable(activity, R.drawable.mamba_button_green)
             layout.addView(exitButton)
-            MambaStyle.applyToTree(layout)
 
             builder.setView(layout)
             dialog = builder.create()
