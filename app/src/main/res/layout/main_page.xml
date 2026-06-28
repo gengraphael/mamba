@@ -23,7 +23,7 @@
     <ScrollView
         android:id="@+id/main_menu_scroll"
         android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="12dp"
         android:background="@drawable/mamba_panel_background"
@@ -34,6 +34,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/main_logo"
+        app:layout_constraintVertical_bias="0"
+        app:layout_constrainedHeight="true"
         app:layout_constraintWidth_percent="0.8">
 
         <LinearLayout

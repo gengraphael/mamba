@@ -44,6 +44,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     var isTouchInitialized: Boolean = false
     lateinit var callback: MovementCallback
     var pauseGameCallback: (() -> Unit)? = null
+    var linkedMambaPauseCallback: ((Boolean) -> Unit)? = null
 
     var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
         Masterdata.occupiedAreaPercentageLast=0.0
@@ -806,6 +807,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
             return
         }
         pausedByDoubleTap = true
+        linkedMambaPauseCallback?.invoke(true)
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
@@ -825,6 +827,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
             return
         }
         pausedByDoubleTap = false
+        linkedMambaPauseCallback?.invoke(false)
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
@@ -840,8 +843,12 @@ class Spider(val activity: Activity, currentLevel: Level) {
      */
     fun stopSpider() {
         moving = false
+        val wasPausedByDoubleTap = pausedByDoubleTap
         pausedByDoubleTap = false
         pausedByGame = false
+        if (wasPausedByDoubleTap) {
+            linkedMambaPauseCallback?.invoke(false)
+        }
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {

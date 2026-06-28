@@ -64,7 +64,7 @@ class ManagerMainPage(private val activity: Activity){
         val buttonContainer: LinearLayout = activity.findViewById(R.id.button_container)
 
         val menuParams = menuScroll.layoutParams
-        menuParams.width = (metrics.widthPixels * 0.5f).roundToInt()
+        menuParams.width = (metrics.widthPixels * 0.8f).roundToInt()
         menuScroll.layoutParams = menuParams
 
         val language = ConfigMainHelper().readLanguage(activity)

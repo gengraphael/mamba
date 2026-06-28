@@ -79,6 +79,8 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     private var moving:Boolean = true
     @Volatile
     private var pausedByGame: Boolean = false
+    @Volatile
+    private var pausedBySpider: Boolean = false
     private var boarderdistance: Double = Double.POSITIVE_INFINITY
 
 
@@ -399,7 +401,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
      */
     private fun waitWhilePaused(): Boolean {
         var wasPaused = false
-        while (moving && pausedByGame) {
+        while (moving && (pausedByGame || pausedBySpider)) {
             wasPaused = true
             Thread.sleep(16)
         }
@@ -440,6 +442,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     fun stopMamba() {
         moving = false
         pausedByGame = false
+        pausedBySpider = false
         setMambaAnimation(false)
     }
 
@@ -449,6 +452,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     fun startMamba () {
         moving = true
         pausedByGame = false
+        pausedBySpider = false
         setMambaAnimation(true)
     }
 
@@ -471,7 +475,29 @@ class Mamba(val activity: Activity, currentLevel: Level) {
             return
         }
         pausedByGame = false
-        setMambaAnimation(true)
+        setMambaAnimation(!pausedBySpider)
+    }
+
+    /**
+     * Pausiert die Mamba zusammen mit einer per Doppeltipp angehaltenen Spinne.
+     */
+    fun pauseForSpider() {
+        if (!moving) {
+            return
+        }
+        pausedBySpider = true
+        setMambaAnimation(false)
+    }
+
+    /**
+     * Setzt die Mamba fort, sobald die per Doppeltipp pausierte Spinne weiterlaeuft.
+     */
+    fun resumeAfterSpiderPause() {
+        if (!moving) {
+            return
+        }
+        pausedBySpider = false
+        setMambaAnimation(!pausedByGame)
     }
 
     private fun setMambaAnimation(isMoving: Boolean) {
