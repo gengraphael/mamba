@@ -1,6 +1,9 @@
 package com.geng.mamba.helper
 
 import android.app.Activity
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
@@ -13,6 +16,7 @@ import android.widget.TextView
 import android.widget.ToggleButton
 import com.geng.mamba.R
 import com.geng.mamba.isAdfree
+import kotlin.math.min
 
 class ManagerSettings(private val activity: Activity){
 
@@ -88,20 +92,46 @@ class ManagerSettings(private val activity: Activity){
             controlTextSize = spinnerTextSize,
             scale = scale
         )
+
+        keepSpinnerTextUniformAndFitted(languageSpinner, languageAdapter, spinnerTextSize, scale)
+        keepSpinnerTextUniformAndFitted(difficultySpinner, difficultyAdapter, spinnerTextSize, scale)
     }
 
-    private fun responsiveSpinnerAdapter(arrayResId: Int, textSize: Float, scale: Float): ArrayAdapter<CharSequence> {
+    private fun responsiveSpinnerAdapter(
+        arrayResId: Int,
+        textSize: Float,
+        scale: Float
+    ): ResponsiveSpinnerAdapter {
         val items = activity.resources.getTextArray(arrayResId).toList()
-        return object : ArrayAdapter<CharSequence>(activity, R.layout.language_spinner_item, items) {
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                return styleSpinnerText(super.getView(position, convertView, parent), textSize, scale)
-            }
-
-            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
-                return styleSpinnerText(super.getDropDownView(position, convertView, parent), textSize, scale)
-            }
-        }.also { adapter ->
+        return ResponsiveSpinnerAdapter(items, textSize, scale).also { adapter ->
             adapter.setDropDownViewResource(R.layout.language_spinner_item)
+        }
+    }
+
+    private inner class ResponsiveSpinnerAdapter(
+        val entries: List<CharSequence>,
+        private var itemTextSize: Float,
+        private val scale: Float
+    ) : ArrayAdapter<CharSequence>(activity, R.layout.language_spinner_item, entries) {
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            return styleSpinnerText(super.getView(position, convertView, parent), itemTextSize, scale)
+        }
+
+        override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+            return styleSpinnerText(
+                super.getDropDownView(position, convertView, parent),
+                itemTextSize,
+                scale
+            )
+        }
+
+        fun updateTextSize(textSize: Float) {
+            if (itemTextSize == textSize) {
+                return
+            }
+            itemTextSize = textSize
+            notifyDataSetChanged()
         }
     }
 
@@ -109,11 +139,77 @@ class ManagerSettings(private val activity: Activity){
         (view as? TextView)?.let { textView ->
             MambaStyle.applyToView(textView)
             MambaStyle.applyTextSize(textView, textSize)
+            textView.gravity = Gravity.CENTER
+            textView.maxLines = 1
             val horizontal = MambaStyle.dp(activity, 8f, scale)
             val vertical = MambaStyle.dp(activity, 6f, scale)
             textView.setPadding(horizontal, vertical, horizontal, vertical)
         }
         return view
+    }
+
+    private fun keepSpinnerTextUniformAndFitted(
+        spinner: Spinner,
+        adapter: ResponsiveSpinnerAdapter,
+        maximumTextSize: Float,
+        scale: Float
+    ) {
+        fun updateTextSize() {
+            if (spinner.width <= 0 || spinner.height <= 0) {
+                return
+            }
+            adapter.updateTextSize(
+                fittedSpinnerTextSize(
+                    spinner = spinner,
+                    entries = adapter.entries,
+                    maximumTextSize = maximumTextSize,
+                    scale = scale
+                )
+            )
+        }
+
+        spinner.addOnLayoutChangeListener { _, left, top, right, bottom,
+                                            oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                updateTextSize()
+            }
+        }
+        spinner.post { updateTextSize() }
+    }
+
+    private fun fittedSpinnerTextSize(
+        spinner: Spinner,
+        entries: List<CharSequence>,
+        maximumTextSize: Float,
+        scale: Float
+    ): Float {
+        val metrics = activity.resources.displayMetrics
+        val itemHorizontalPadding = MambaStyle.dp(activity, 8f, scale) * 2
+        val itemVerticalPadding = MambaStyle.dp(activity, 6f, scale) * 2
+        val availableWidth = (
+            spinner.width -
+                spinner.paddingLeft -
+                spinner.paddingRight -
+                itemHorizontalPadding
+            ).coerceAtLeast(1)
+        val availableHeight = (
+            spinner.height -
+                spinner.paddingTop -
+                spinner.paddingBottom -
+                itemVerticalPadding
+            ).coerceAtLeast(1)
+
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create("casual", Typeface.BOLD)
+            textSize = maximumTextSize * metrics.scaledDensity
+        }
+        val widestText = entries.maxOfOrNull { paint.measureText(it.toString()) } ?: 0f
+        val textHeight = paint.fontMetrics.run { descent - ascent }
+        val widthFactor = if (widestText > 0f) availableWidth / widestText else 1f
+        val heightFactor = if (textHeight > 0f) availableHeight / textHeight else 1f
+        val fitFactor = min(1f, min(widthFactor, heightFactor))
+
+        return (maximumTextSize * fitFactor).coerceAtLeast(1f)
     }
 
     private fun configureResponsiveSettings(
