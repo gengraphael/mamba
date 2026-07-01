@@ -1,24 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/mamba_page_background"
-    android:orientation="horizontal"
-    app:layoutDescription="@xml/main_page_scene">
+    android:background="@drawable/mamba_page_background">
 
     <ImageView
         android:id="@+id/main_logo"
         android:layout_width="match_parent"
         android:layout_height="60dp"
+        android:layout_marginStart="15dp"
         android:layout_marginTop="15dp"
-        android:layout_marginLeft="15dp"
-        android:layout_marginRight="15dp"
+        android:layout_marginEnd="15dp"
         android:cropToPadding="false"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/logo"
-        tools:layout_editor_absoluteX="11dp" />
+        app:srcCompat="@drawable/logo" />
 
     <ImageButton
         android:id="@+id/btn_back"
@@ -27,17 +23,18 @@
         android:layout_marginStart="15dp"
         android:layout_marginTop="15dp"
         android:background="@drawable/mamba_back_button"
+        android:contentDescription="@string/text_btn_finish"
         android:padding="14dp"
-        android:tint="@color/mamba_ink"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="?android:attr/actionModeCloseDrawable" />
+        app:srcCompat="?android:attr/actionModeCloseDrawable"
+        app:tint="@color/mamba_ink" />
 
     <TextView
         android:id="@+id/highscore_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="90dp"
+        android:layout_marginTop="86dp"
         android:fontFamily="casual"
         android:text="@string/text_highscore_title"
         android:textColor="@color/mamba_ink"
@@ -47,63 +44,77 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <LinearLayout
+        android:id="@+id/highscore_tabs"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/highscore_title"
+        app:layout_constraintWidth_percent="0.84">
+
+        <Button
+            android:id="@+id/highscore_tab_easy"
+            style="@style/MainButton"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/mamba_button_green"
+            android:text="@string/text_highscore_easy"
+            android:textSize="15sp" />
+
+        <Space
+            android:layout_width="6dp"
+            android:layout_height="match_parent" />
+
+        <Button
+            android:id="@+id/highscore_tab_medium"
+            style="@style/MainButton"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/mamba_button_yellow"
+            android:text="@string/text_highscore_medium"
+            android:textSize="15sp" />
+
+        <Space
+            android:layout_width="6dp"
+            android:layout_height="match_parent" />
+
+        <Button
+            android:id="@+id/highscore_tab_difficult"
+            style="@style/MainButton"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/mamba_button_red"
+            android:text="@string/text_highscore_difficult"
+            android:textSize="15sp" />
+    </LinearLayout>
+
     <ScrollView
         android:id="@+id/highscore_scroll"
-        android:layout_width="320dp"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="8dp"
         android:layout_marginBottom="110dp"
         android:background="@drawable/mamba_panel_background"
         android:fillViewport="true"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/highscore_title">
+        app:layout_constraintTop_toBottomOf="@id/highscore_tabs"
+        app:layout_constraintWidth_percent="0.84">
 
         <LinearLayout
             android:id="@+id/highscore_list_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingEnd="16dp"
-                    android:text="@string/text_highscore_rank_header"
-                    android:fontFamily="casual"
-                    android:textColor="@color/mamba_ink"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingEnd="16dp"
-                    android:text="@string/text_points"
-                    android:fontFamily="casual"
-                    android:textColor="@color/mamba_ink"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/text_highscore_datetime"
-                    android:fontFamily="casual"
-                    android:textColor="@color/mamba_ink"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-        </LinearLayout>
+            android:padding="12dp" />
     </ScrollView>
 
     <ImageView
@@ -112,6 +123,7 @@
         android:layout_height="93dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
+        android:contentDescription="@null"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:srcCompat="@drawable/publishing_logo" />

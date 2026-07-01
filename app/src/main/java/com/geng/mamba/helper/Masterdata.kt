@@ -8,6 +8,7 @@ import android.graphics.Region
 import android.graphics.RegionIterator
 import android.os.SystemClock
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
 import com.geng.mamba.R
@@ -860,13 +861,40 @@ object Masterdata {
      * Aktualisiert die Punkteanzeige im Spielkopf.
      */
     fun updatePointsText(activity: Activity, points: Int) {
-        val pointsString = points.toString()
-        val pointsText = activity.getString(R.string.text_points)
+        val pointsText = activity.getString(R.string.text_points_value, compactPoints(points))
 
         activity.runOnUiThread {
             val pointsView = activity.findViewById<TextView>(R.id.text_points)
-            pointsView?.text = pointsText + pointsString
+            pointsView?.text = pointsText
+            val params = pointsView?.layoutParams as? LinearLayout.LayoutParams
+            if (params != null) {
+                params.weight = when {
+                    points >= 1_000_000 -> 1.30f
+                    points >= 1_000 -> 1.18f
+                    else -> 1.0f
+                }
+                pointsView.layoutParams = params
+            }
         }
+    }
+
+    private fun compactPoints(points: Int): String {
+        val safePoints = points.coerceAtLeast(0)
+        return when {
+            safePoints < 1_000 -> safePoints.toString()
+            safePoints < 1_000_000 -> compactPointsValue(safePoints / 1_000.0, "K")
+            safePoints < 1_000_000_000 -> compactPointsValue(safePoints / 1_000_000.0, "M")
+            else -> compactPointsValue(safePoints / 1_000_000_000.0, "B")
+        }
+    }
+
+    private fun compactPointsValue(value: Double, suffix: String): String {
+        val number = if (value < 100.0) {
+            String.format(Locale.US, "%.1f", value).removeSuffix(".0")
+        } else {
+            value.roundToInt().toString()
+        }
+        return number + suffix
     }
 
     fun updateLivesText(activity: Activity) {

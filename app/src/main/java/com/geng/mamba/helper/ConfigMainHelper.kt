@@ -16,7 +16,11 @@ const val preferenceKeyContinueState = "ContinueState"
 const val preferenceKeyHighscores = "Highscores"
 const val preferenceKeyGameStats = "GameStats"
 
-data class HighscoreEntry(val points: Int, val timestamp: Long)
+data class HighscoreEntry(
+    val points: Int,
+    val timestamp: Long,
+    val difficulty: String = "medium"
+)
 data class GameStats(val gamesPlayed: Int, val metadata: Map<String, String> = emptyMap())
 
 
@@ -77,7 +81,9 @@ class ConfigMainHelper{
     fun writeHighscores(activity: Activity, highscores: List<HighscoreEntry>) {
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val editor = sharedPreferences.edit()
-        val encoded = highscores.joinToString(";") { "${it.points}|${it.timestamp}" }
+        val encoded = highscores.joinToString(";") {
+            "${it.points}|${it.timestamp}|${normalizeDifficulty(it.difficulty)}"
+        }
         editor.putString(preferenceKeyHighscores, encoded)
         editor.apply()
     }
@@ -94,12 +100,17 @@ class ConfigMainHelper{
         return raw.split(";")
             .mapNotNull { entry ->
                 val parts = entry.split("|")
-                if (parts.size != 2) {
+                if (parts.size < 2) {
                     null
                 } else {
                     val points = parts[0].toIntOrNull()
                     val timestamp = parts[1].toLongOrNull()
-                    if (points == null || timestamp == null) null else HighscoreEntry(points, timestamp)
+                    val difficulty = normalizeDifficulty(parts.getOrNull(2) ?: defaultDifficulty)
+                    if (points == null || timestamp == null) {
+                        null
+                    } else {
+                        HighscoreEntry(points, timestamp, difficulty)
+                    }
                 }
             }
     }
@@ -107,11 +118,30 @@ class ConfigMainHelper{
     /**
      * Fuegt einen Highscore hinzu und begrenzt die Liste auf die letzten 100 Eintraege.
      */
-    fun addHighscore(activity: Activity, points: Int, timestamp: Long) {
+    fun addHighscore(
+        activity: Activity,
+        points: Int,
+        timestamp: Long,
+        difficulty: String = readDifficulty(activity)
+    ) {
         val highscores = readHighscores(activity).toMutableList()
-        highscores.add(HighscoreEntry(points, timestamp))
-        val trimmed = highscores.sortedBy { it.timestamp }.takeLast(100)
+        highscores.add(HighscoreEntry(points, timestamp, normalizeDifficulty(difficulty)))
+        val trimmed = highscores
+            .groupBy { normalizeDifficulty(it.difficulty) }
+            .values
+            .flatMap { entries -> entries.sortedBy { it.timestamp }.takeLast(100) }
         writeHighscores(activity, trimmed)
+    }
+
+    /**
+     * Vereinheitlicht gespeicherte und angezeigte Schwierigkeitsbezeichnungen.
+     */
+    fun normalizeDifficulty(difficulty: String): String {
+        return when (difficulty.lowercase()) {
+            "easy" -> "easy"
+            "hard", "difficult" -> "hard"
+            else -> "medium"
+        }
     }
 
     /**

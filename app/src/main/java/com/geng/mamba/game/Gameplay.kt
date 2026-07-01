@@ -522,7 +522,13 @@ class Gameplay(
         isHighscoreRecorded = true
         val timestamp = System.currentTimeMillis()
         lastHighscoreTimestamp = timestamp
-        ConfigMainHelper().addHighscore(activity, Masterdata.totalPoints, timestamp)
+        val config = ConfigMainHelper()
+        config.addHighscore(
+            activity,
+            Masterdata.totalPoints,
+            timestamp,
+            config.readDifficulty(activity)
+        )
     }
 
     /**
@@ -572,7 +578,11 @@ class Gameplay(
      * Ermittelt die Highscore-Position anhand von Punkten und optionalem Speicherzeitpunkt.
      */
     private fun getHighscorePlace(points: Int, timestamp: Long?): Int {
-        val highscores = ConfigMainHelper().readHighscores(activity).sortedWith(
+        val config = ConfigMainHelper()
+        val difficulty = config.normalizeDifficulty(config.readDifficulty(activity))
+        val highscores = config.readHighscores(activity)
+            .filter { config.normalizeDifficulty(it.difficulty) == difficulty }
+            .sortedWith(
             compareByDescending<HighscoreEntry> { it.points }.thenByDescending { it.timestamp }
         )
         if (highscores.isEmpty()) {

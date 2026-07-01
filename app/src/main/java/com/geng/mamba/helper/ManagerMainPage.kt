@@ -78,7 +78,8 @@ class ManagerMainPage(private val activity: Activity){
         val gapHeight = MambaStyle.dp(activity, 10f, scale).coerceAtLeast(MambaStyle.dp(activity, 6f, 1f))
         val panelPadding = MambaStyle.dp(activity, 8f, scale).coerceAtLeast(MambaStyle.dp(activity, 6f, 1f))
 
-        menuScroll.setPadding(panelPadding, panelPadding, panelPadding, panelPadding)
+        menuScroll.setPadding(panelPadding, 0, panelPadding, 0)
+        buttonContainer.setPadding(0, panelPadding, 0, panelPadding)
         buttons.forEach { button ->
             val params = button.layoutParams
             params.height = buttonHeight
