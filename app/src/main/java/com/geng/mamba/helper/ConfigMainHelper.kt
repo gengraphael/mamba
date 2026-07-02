@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import com.geng.mamba.SystemApplication
+import com.geng.mamba.game.PlayfieldType
 import org.json.JSONObject
 
 
@@ -11,6 +12,7 @@ const val preferenceName = "SudokuPreference"
 const val preferenceKeyHelp = "SettingsHelp"
 const val preferenceKeyLanguage = "SettingsLanguageSelected"
 const val preferenceKeyDifficulty = "SettingsDifficultySelected"
+const val preferenceKeyPlayfieldType = "SettingsPlayfieldTypeSelected"
 const val preferenceKeyContinue = "ContinueValue"
 const val preferenceKeyContinueState = "ContinueState"
 const val preferenceKeyHighscores = "Highscores"
@@ -19,7 +21,8 @@ const val preferenceKeyGameStats = "GameStats"
 data class HighscoreEntry(
     val points: Int,
     val timestamp: Long,
-    val difficulty: String = "medium"
+    val difficulty: String = "medium",
+    val playfieldType: String = PlayfieldType.SQUARE.storageValue
 )
 data class GameStats(val gamesPlayed: Int, val metadata: Map<String, String> = emptyMap())
 
@@ -82,7 +85,8 @@ class ConfigMainHelper{
         val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
         val editor = sharedPreferences.edit()
         val encoded = highscores.joinToString(";") {
-            "${it.points}|${it.timestamp}|${normalizeDifficulty(it.difficulty)}"
+            "${it.points}|${it.timestamp}|${normalizeDifficulty(it.difficulty)}|" +
+                normalizePlayfieldType(it.playfieldType)
         }
         editor.putString(preferenceKeyHighscores, encoded)
         editor.apply()
@@ -106,10 +110,13 @@ class ConfigMainHelper{
                     val points = parts[0].toIntOrNull()
                     val timestamp = parts[1].toLongOrNull()
                     val difficulty = normalizeDifficulty(parts.getOrNull(2) ?: defaultDifficulty)
+                    val playfieldType = normalizePlayfieldType(
+                        parts.getOrNull(3) ?: PlayfieldType.SQUARE.storageValue
+                    )
                     if (points == null || timestamp == null) {
                         null
                     } else {
-                        HighscoreEntry(points, timestamp, difficulty)
+                        HighscoreEntry(points, timestamp, difficulty, playfieldType)
                     }
                 }
             }
@@ -122,12 +129,22 @@ class ConfigMainHelper{
         activity: Activity,
         points: Int,
         timestamp: Long,
-        difficulty: String = readDifficulty(activity)
+        difficulty: String = readDifficulty(activity),
+        playfieldType: String = readPlayfieldType(activity).storageValue
     ) {
         val highscores = readHighscores(activity).toMutableList()
-        highscores.add(HighscoreEntry(points, timestamp, normalizeDifficulty(difficulty)))
+        highscores.add(
+            HighscoreEntry(
+                points,
+                timestamp,
+                normalizeDifficulty(difficulty),
+                normalizePlayfieldType(playfieldType)
+            )
+        )
         val trimmed = highscores
-            .groupBy { normalizeDifficulty(it.difficulty) }
+            .groupBy {
+                normalizeDifficulty(it.difficulty) to normalizePlayfieldType(it.playfieldType)
+            }
             .values
             .flatMap { entries -> entries.sortedBy { it.timestamp }.takeLast(100) }
         writeHighscores(activity, trimmed)
@@ -142,6 +159,10 @@ class ConfigMainHelper{
             "hard", "difficult" -> "hard"
             else -> "medium"
         }
+    }
+
+    fun normalizePlayfieldType(playfieldType: String?): String {
+        return PlayfieldType.fromStorageValue(playfieldType).storageValue
     }
 
     /**
@@ -266,6 +287,33 @@ class ConfigMainHelper{
             return defaultDifficulty
         }
         return storedDifficulty
+    }
+
+    fun writePlayfieldType(activity: Activity, playfieldType: PlayfieldType) {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        val previousType = PlayfieldType.fromStorageValue(
+            sharedPreferences.getString(
+                preferenceKeyPlayfieldType,
+                PlayfieldType.SQUARE.storageValue
+            )
+        )
+        sharedPreferences
+            .edit()
+            .putString(preferenceKeyPlayfieldType, playfieldType.storageValue)
+            .apply()
+        if (previousType != playfieldType) {
+            Continue().clear(activity)
+        }
+    }
+
+    fun readPlayfieldType(activity: Activity): PlayfieldType {
+        val sharedPreferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        return PlayfieldType.fromStorageValue(
+            sharedPreferences.getString(
+                preferenceKeyPlayfieldType,
+                PlayfieldType.SQUARE.storageValue
+            )
+        )
     }
 
     /**

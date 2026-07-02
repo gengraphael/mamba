@@ -527,7 +527,8 @@ class Gameplay(
             activity,
             Masterdata.totalPoints,
             timestamp,
-            config.readDifficulty(activity)
+            config.readDifficulty(activity),
+            Masterdata.playfieldType.storageValue
         )
     }
 
@@ -580,8 +581,12 @@ class Gameplay(
     private fun getHighscorePlace(points: Int, timestamp: Long?): Int {
         val config = ConfigMainHelper()
         val difficulty = config.normalizeDifficulty(config.readDifficulty(activity))
+        val playfieldType = Masterdata.playfieldType.storageValue
         val highscores = config.readHighscores(activity)
-            .filter { config.normalizeDifficulty(it.difficulty) == difficulty }
+            .filter {
+                config.normalizeDifficulty(it.difficulty) == difficulty &&
+                    config.normalizePlayfieldType(it.playfieldType) == playfieldType
+            }
             .sortedWith(
             compareByDescending<HighscoreEntry> { it.points }.thenByDescending { it.timestamp }
         )

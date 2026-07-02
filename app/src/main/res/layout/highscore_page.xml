@@ -53,7 +53,7 @@
         android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/highscore_title"
+        app:layout_constraintTop_toBottomOf="@id/highscore_playfield_spinner"
         app:layout_constraintWidth_percent="0.84">
 
         <Button
@@ -94,6 +94,18 @@
             android:text="@string/text_highscore_difficult"
             android:textSize="15sp" />
     </LinearLayout>
+
+    <Spinner
+        android:id="@+id/highscore_playfield_spinner"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/mamba_spinner_background"
+        android:textAlignment="center"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/highscore_title"
+        app:layout_constraintWidth_percent="0.84" />
 
     <ScrollView
         android:id="@+id/highscore_scroll"

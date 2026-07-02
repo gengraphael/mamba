@@ -3,12 +3,18 @@ package com.geng.mamba.helper
 import android.app.Activity
 import android.graphics.Typeface
 import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.Spinner
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.geng.mamba.R
+import com.geng.mamba.game.PlayfieldType
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -18,6 +24,8 @@ class ManagerHighscore(private val activity: Activity) {
     private val config = ConfigMainHelper()
     private lateinit var listContainer: LinearLayout
     private lateinit var tabButtons: Map<String, Button>
+    private var selectedDifficulty: String = "medium"
+    private var selectedPlayfieldType: PlayfieldType = PlayfieldType.SQUARE
 
     /**
      * Baut die Highscore-Seite mit einem Tab je Schwierigkeitslevel auf.
@@ -42,11 +50,47 @@ class ManagerHighscore(private val activity: Activity) {
             button.setOnClickListener { selectTab(difficulty) }
         }
 
+        selectedPlayfieldType = config.readPlayfieldType(activity)
+        val playfieldSpinner: Spinner = activity.findViewById(R.id.highscore_playfield_spinner)
+        val playfieldAdapter = object : ArrayAdapter<CharSequence>(
+            activity,
+            R.layout.language_spinner_item,
+            PlayfieldType.labels(activity::getText)
+        ) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                return stylePlayfieldSpinnerView(super.getView(position, convertView, parent))
+            }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                return stylePlayfieldSpinnerView(super.getDropDownView(position, convertView, parent))
+            }
+        }.also { it.setDropDownViewResource(R.layout.language_spinner_item) }
+        playfieldSpinner.adapter = playfieldAdapter
+        playfieldSpinner.setSelection(PlayfieldType.indexOf(selectedPlayfieldType), false)
+        playfieldSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
+                selectedPlayfieldType = PlayfieldType.atIndex(position)
+                renderScores(selectedDifficulty, selectedPlayfieldType)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) = Unit
+        }
+
         selectTab(config.normalizeDifficulty(config.readDifficulty(activity)))
     }
 
+    private fun stylePlayfieldSpinnerView(view: View): View {
+        (view as? TextView)?.let { textView ->
+            MambaStyle.applyToView(textView)
+            MambaStyle.applyTextSize(textView, MambaStyle.sp(18f, MambaStyle.screenScale(activity)))
+            textView.gravity = Gravity.CENTER
+            textView.maxLines = 1
+        }
+        return view
+    }
+
     private fun selectTab(difficulty: String) {
-        val selectedDifficulty = config.normalizeDifficulty(difficulty)
+        selectedDifficulty = config.normalizeDifficulty(difficulty)
         tabButtons.forEach { (tabDifficulty, button) ->
             val selected = tabDifficulty == selectedDifficulty
             button.alpha = if (selected) 1f else 0.58f
@@ -54,15 +98,18 @@ class ManagerHighscore(private val activity: Activity) {
             button.scaleY = if (selected) 1f else 0.96f
             button.isSelected = selected
         }
-        renderScores(selectedDifficulty)
+        renderScores(selectedDifficulty, selectedPlayfieldType)
     }
 
-    private fun renderScores(difficulty: String) {
+    private fun renderScores(difficulty: String, playfieldType: PlayfieldType) {
         listContainer.removeAllViews()
         addHeader()
 
         val highscores = config.readHighscores(activity)
-            .filter { config.normalizeDifficulty(it.difficulty) == difficulty }
+            .filter {
+                config.normalizeDifficulty(it.difficulty) == difficulty &&
+                    config.normalizePlayfieldType(it.playfieldType) == playfieldType.storageValue
+            }
             .sortedWith(
                 compareByDescending<HighscoreEntry> { it.points }
                     .thenByDescending { it.timestamp }

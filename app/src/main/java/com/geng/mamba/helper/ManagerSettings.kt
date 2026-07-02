@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.GridLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -15,6 +16,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.ToggleButton
 import com.geng.mamba.R
+import com.geng.mamba.game.PlayfieldType
 import com.geng.mamba.isAdfree
 import kotlin.math.min
 
@@ -80,6 +82,8 @@ class ManagerSettings(private val activity: Activity){
             difficultySpinner.setSelection(difficultyPosition)
         }
 
+        configurePlayfieldGallery(scale)
+
         val addfreeButton: ToggleButton = activity.findViewById(R.id.btn_addfree)
         addfreeButton.setOnCheckedChangeListener { _, isChecked ->
             isAdfree = isChecked
@@ -97,12 +101,79 @@ class ManagerSettings(private val activity: Activity){
         keepSpinnerTextUniformAndFitted(difficultySpinner, difficultyAdapter, spinnerTextSize, scale)
     }
 
+    private fun configurePlayfieldGallery(scale: Float) {
+        val gallery: GridLayout = activity.findViewById(R.id.playfield_gallery)
+        val config = ConfigMainHelper()
+        val previews = mutableMapOf<PlayfieldType, PlayfieldPreviewView>()
+        val itemMargin = MambaStyle.dp(activity, 4f, scale)
+        val previewHeight = MambaStyle.dp(activity, 104f, scale)
+        val labelTextSize = MambaStyle.sp(17f, scale)
+
+        fun showSelection(selectedType: PlayfieldType) {
+            previews.forEach { (type, preview) ->
+                preview.isSelected = type == selectedType
+            }
+        }
+
+        PlayfieldType.entries.forEachIndexed { index, type ->
+            val preview = PlayfieldPreviewView(activity, type).apply {
+                contentDescription = activity.getText(type.labelResId)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    previewHeight
+                )
+            }
+            previews[type] = preview
+
+            val label = TextView(activity).apply {
+                text = activity.getText(type.labelResId)
+                gravity = Gravity.CENTER
+                maxLines = 1
+                MambaStyle.applyToView(this)
+                MambaStyle.applyTextSize(this, labelTextSize)
+            }
+            val item = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                addView(preview)
+                addView(label)
+                setOnClickListener {
+                    if (config.readPlayfieldType(activity) != type) {
+                        config.writePlayfieldType(activity, type)
+                    }
+                    showSelection(type)
+                }
+            }
+            item.layoutParams = GridLayout.LayoutParams(
+                GridLayout.spec(index / 2),
+                GridLayout.spec(index % 2, 1f)
+            ).apply {
+                width = 0
+                height = GridLayout.LayoutParams.WRAP_CONTENT
+                setMargins(itemMargin, itemMargin, itemMargin, itemMargin)
+                setGravity(Gravity.FILL_HORIZONTAL)
+            }
+            gallery.addView(item)
+        }
+        showSelection(config.readPlayfieldType(activity))
+    }
+
     private fun responsiveSpinnerAdapter(
         arrayResId: Int,
         textSize: Float,
         scale: Float
     ): ResponsiveSpinnerAdapter {
         val items = activity.resources.getTextArray(arrayResId).toList()
+        return responsiveSpinnerAdapter(items, textSize, scale)
+    }
+
+    private fun responsiveSpinnerAdapter(
+        items: List<CharSequence>,
+        textSize: Float,
+        scale: Float
+    ): ResponsiveSpinnerAdapter {
         return ResponsiveSpinnerAdapter(items, textSize, scale).also { adapter ->
             adapter.setDropDownViewResource(R.layout.language_spinner_item)
         }
@@ -239,6 +310,7 @@ class ManagerSettings(private val activity: Activity){
         listOf<TextView>(
             activity.findViewById(R.id.text_language),
             activity.findViewById(R.id.text_difficultie),
+            activity.findViewById(R.id.text_playfield_type),
             activity.findViewById(R.id.text_addfree)
         ).forEach { textView ->
             textView.minHeight = headingMinHeight
@@ -256,6 +328,8 @@ class ManagerSettings(private val activity: Activity){
         updateTopMargin(activity.findViewById(R.id.language_spinner), smallGap)
         updateTopMargin(activity.findViewById(R.id.text_difficultie), mediumGap)
         updateTopMargin(activity.findViewById(R.id.difficulty_spinner), smallGap)
+        updateTopMargin(activity.findViewById(R.id.text_playfield_type), mediumGap)
+        updateTopMargin(activity.findViewById(R.id.playfield_gallery), smallGap)
         updateTopMargin(activity.findViewById(R.id.divider_language), largeGap)
         updateTopMargin(activity.findViewById(R.id.text_addfree), largeGap)
         updateTopMargin(activity.findViewById(R.id.text_addfree_sub), smallGap)

@@ -14,6 +14,10 @@
 
     <string name="text_settings_language">LANGUAGE</string>
     <string name="text_settings_difficultie">DIFFICULTIE</string>
+    <string name="text_settings_playfield_type">LEVEL TYPE</string>
+    <string name="playfield_square">Square</string>
+    <string name="playfield_u_shape">U-Shape</string>
+    <string name="playfield_h_shape">H-Shape</string>
 
     <string name="text_settings_addfree">AD-FREE</string>
     <string name="text_settings_addfree_sub">Thank you for playing with my app.\nHere you can deactivate the advertising banner until the next time you start the app.</string>

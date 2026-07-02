@@ -2,6 +2,7 @@ package com.geng.mamba.helper
 
 import android.app.Activity
 import com.geng.mamba.game.Gameplay
+import com.geng.mamba.game.PlayfieldType
 import com.geng.mamba.game.Point
 import com.geng.mamba.game.Spider
 import org.json.JSONArray
@@ -9,6 +10,7 @@ import org.json.JSONObject
 
 data class ContinueState(
     val levelIndex: Int,
+    val playfieldType: PlayfieldType,
     val totalPoints: Int,
     val mambaPosition: Point,
     val spiderPosition: Point,
@@ -24,7 +26,7 @@ data class ContinueState(
 
 class Continue {
     companion object {
-        private const val continueVersion = 5
+        private const val continueVersion = 6
         private var allowSaveOnBack = true
     }
 
@@ -60,6 +62,7 @@ class Continue {
         }
         val state = ContinueState(
             levelIndex = gameplay.currentlevel,
+            playfieldType = Masterdata.playfieldType,
             totalPoints = Masterdata.totalPoints,
             mambaPosition = Masterdata.mambaPosition.deepCopy(),
             spiderPosition = Masterdata.spiderPosition.deepCopy(),
@@ -157,6 +160,7 @@ class Continue {
         val json = JSONObject().apply {
             put("version", continueVersion)
             put("levelIndex", state.levelIndex)
+            put("playfieldType", state.playfieldType.storageValue)
             put("totalPoints", state.totalPoints)
             put("mambaPosition", encodePoint(state.mambaPosition))
             put("spiderPosition", encodePoint(state.spiderPosition))
@@ -184,6 +188,11 @@ class Continue {
                 return null
             }
             val levelIndex = json.getInt("levelIndex")
+            val playfieldType = if (version >= 6) {
+                PlayfieldType.fromStorageValue(json.optString("playfieldType"))
+            } else {
+                PlayfieldType.SQUARE
+            }
             val totalPoints = json.getInt("totalPoints")
             val mambaPosition = decodePoint(json.getJSONObject("mambaPosition")) ?: return null
             val spiderPosition = decodePoint(json.getJSONObject("spiderPosition")) ?: return null
@@ -201,6 +210,7 @@ class Continue {
             val lifeBonusAwardedForCurrentLevel = json.optBoolean("lifeBonusAwardedForCurrentLevel", false)
             ContinueState(
                 levelIndex = levelIndex,
+                playfieldType = playfieldType,
                 totalPoints = totalPoints,
                 mambaPosition = mambaPosition,
                 spiderPosition = spiderPosition,

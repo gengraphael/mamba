@@ -105,8 +105,19 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         val maxX = maxxMamba - (xRange * 0.25).toInt()
         val minY = minyMamba + (yRange * 0.25).toInt()
         val maxY = maxyMamba - (yRange * 0.25).toInt()
-        Masterdata.mambaPosition = Point(getRandomValue(minX, maxX), getRandomValue(minY, maxY))
-        Masterdata.mambaPositionPrevious = Masterdata.mambaPosition
+        var startPosition = Point((minxMamba + maxxMamba) / 2, (minyMamba + maxyMamba) / 2)
+        for (attempt in 0 until 100) {
+            val candidate = Point(getRandomValue(minX, maxX), getRandomValue(minY, maxY))
+            if (
+                Masterdata.isPointInsidePlayableArea(candidate) &&
+                distanceToPolygonEdges(candidate, Masterdata.playableArea) >= minDistance
+            ) {
+                startPosition = candidate
+                break
+            }
+        }
+        Masterdata.mambaPosition = startPosition
+        Masterdata.mambaPositionPrevious = startPosition.deepCopy()
         //Masterdata.mambaPosition = Point(mambapoint.circleX.toInt(), mambapoint.circleY.toInt())
 
 //        mambapoint = CircleView(activity, null)

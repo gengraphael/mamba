@@ -51,9 +51,12 @@ fun distanceToPolygonEdges(point: Point, polygon: List<Point>): Double {
 
 
 /**
- * Berechnet die Distanz der Mamba zum naechsten Spinnennetz oder unendlich ohne Netz.
+ * Berechnet die Distanz der Mamba zum Spielfeldrand oder zum naechsten Spinnennetz.
  */
 fun calcMambaDistance(point: Point = Masterdata.mambaPosition): Double {
+    if (!Masterdata.isPointInsidePlayableArea(point)) {
+        return 0.0
+    }
     if (Masterdata.isPointInsideSpiderOccupiedRegion(point)) {
         return 0.0
     }
@@ -61,7 +64,7 @@ fun calcMambaDistance(point: Point = Masterdata.mambaPosition): Double {
     val allNetPolygons = Masterdata.spiderNetsSnapshot()
     val allNetSegments = Masterdata.spiderNetSegmentsSnapshot()
 
-    var smallesDistance = Double.POSITIVE_INFINITY
+    var smallesDistance = distanceToPolygonEdges(point, Masterdata.playableArea)
     for (segment in allNetSegments) {
         for (index in 0 until segment.size - 1) {
             val distance = point.distanceToSegment(segment[index], segment[index + 1])

@@ -126,6 +126,7 @@ class ManagerGame(private val activity: Activity) {
         val levels = Levelconfig().getLevels()
 
         Masterdata.reset(activity)
+        Masterdata.playfieldType = ConfigMainHelper().readPlayfieldType(activity)
         Masterdata.initializeLives(activity, ConfigMainHelper().extraLivesForDifficulty(ConfigMainHelper().readDifficulty(activity)))
         mamba = Mamba(activity, levels[0])
         spider = Spider(activity, levels[0])
@@ -224,6 +225,7 @@ class ManagerGame(private val activity: Activity) {
             val currentLevel = levelconfig.ensureLevel(levels, validatedState.levelIndex)
 
             Masterdata.reset(activity)
+            Masterdata.playfieldType = validatedState.playfieldType
             mamba = Mamba(activity, currentLevel)
             spider = Spider(activity, currentLevel)
             gp = Gameplay(activity, mamba, spider, levels)

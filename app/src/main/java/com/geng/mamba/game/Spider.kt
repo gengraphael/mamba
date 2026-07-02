@@ -55,27 +55,35 @@ class Spider(val activity: Activity, currentLevel: Level) {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
     }
 
+    private fun randomBoundarySpawn(): Pair<Point, Masterdata.MoveDirection> {
+        val segments = Masterdata.playableBoundarySegmentsSnapshot()
+        if (segments.isEmpty()) {
+            return Point(minimalXSpider, minimalYSpider) to Masterdata.MoveDirection.NORTH
+        }
+        val (start, end) = segments[Random.nextInt(segments.size)]
+        val position = Point(
+            getRandomValue(minOf(start.x, end.x), maxOf(start.x, end.x)),
+            getRandomValue(minOf(start.y, end.y), maxOf(start.y, end.y))
+        )
+        val deltaX = end.x - start.x
+        val deltaY = end.y - start.y
+        val outwardDirection = if (abs(deltaX) >= abs(deltaY)) {
+            if (deltaX >= 0) Masterdata.MoveDirection.NORTH else Masterdata.MoveDirection.SOUTH
+        } else {
+            if (deltaY >= 0) Masterdata.MoveDirection.EAST else Masterdata.MoveDirection.WEST
+        }
+        return position to outwardDirection
+    }
+
     /**
      * Setzt Spinne, Netzlinie und Startbewegung fuer ein neues Level zurueck.
      */
     fun resetSpider(){
         resetSpiderNets()
         resetSpiderWayLine()
-        val side = BorderSide.entries[Random.nextInt(BorderSide.entries.size)]
-        Masterdata.spiderPosition = when (side) {
-            BorderSide.LEFT -> Point(minimalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
-            BorderSide.RIGHT -> Point(maximalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
-            BorderSide.TOP -> Point(getRandomValue(minimalXSpider, maximalXSpider), minimalYSpider)
-            BorderSide.BOTTOM -> Point(getRandomValue(minimalXSpider, maximalXSpider), maximalYSpider)
-            BorderSide.NONE -> Point(minimalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
-        }
-        spiderMovementDirection = when (side) {
-            BorderSide.LEFT -> Masterdata.MoveDirection.WEST
-            BorderSide.RIGHT -> Masterdata.MoveDirection.EAST
-            BorderSide.TOP -> Masterdata.MoveDirection.NORTH
-            BorderSide.BOTTOM -> Masterdata.MoveDirection.SOUTH
-            BorderSide.NONE -> Masterdata.MoveDirection.WEST
-        }
+        val (spawnPosition, outwardDirection) = randomBoundarySpawn()
+        Masterdata.spiderPosition = spawnPosition
+        spiderMovementDirection = outwardDirection
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         Masterdata.clearSpiderWayPoints()
         addPoint2SpiderWay(Masterdata.spiderPosition)
@@ -90,21 +98,9 @@ class Spider(val activity: Activity, currentLevel: Level) {
         resetSpiderWayLine()
         Masterdata.clearSpiderWayPoints()
         Masterdata.setSpiderWayLineUnbiten(true)
-        val side = BorderSide.entries[Random.nextInt(BorderSide.entries.size)]
-        Masterdata.spiderPosition = when (side) {
-            BorderSide.LEFT -> Point(minimalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
-            BorderSide.RIGHT -> Point(maximalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
-            BorderSide.TOP -> Point(getRandomValue(minimalXSpider, maximalXSpider), minimalYSpider)
-            BorderSide.BOTTOM -> Point(getRandomValue(minimalXSpider, maximalXSpider), maximalYSpider)
-            BorderSide.NONE -> Point(minimalXSpider, getRandomValue(minimalYSpider, maximalYSpider))
-        }
-        spiderMovementDirection = when (side) {
-            BorderSide.LEFT -> Masterdata.MoveDirection.WEST
-            BorderSide.RIGHT -> Masterdata.MoveDirection.EAST
-            BorderSide.TOP -> Masterdata.MoveDirection.NORTH
-            BorderSide.BOTTOM -> Masterdata.MoveDirection.SOUTH
-            BorderSide.NONE -> Masterdata.MoveDirection.WEST
-        }
+        val (spawnPosition, outwardDirection) = randomBoundarySpawn()
+        Masterdata.spiderPosition = spawnPosition
+        spiderMovementDirection = outwardDirection
         addPoint2SpiderWay(Masterdata.spiderPosition)
 
         activity.runOnUiThread {
@@ -368,13 +364,22 @@ class Spider(val activity: Activity, currentLevel: Level) {
                 val moveY = (targetPosition.y - previousSpiderPosition.y).toFloat()
                 isBoundary = isClosureBoundaryPoint(Masterdata.spiderPosition, boundarySegments)
                 val currentSpiderPosition = Masterdata.spiderPosition.deepCopy()
+                val isInsidePlayableArea = Masterdata.isPointInsidePlayableArea(currentSpiderPosition)
+                if (isBoundaryPrevious && isBoundary) {
+                    Masterdata.clearSpiderWayPoints()
+                }
 
                 // callback e.g. check clash of spider and mamba
                 if (moving && this::callback.isInitialized) {
                     callback.movement(CallbackCaller.Spider)
                 }
                 // save the current point for the polygone filling
-                addPoint2SpiderWay(currentSpiderPosition)
+                if (isInsidePlayableArea) {
+                    addPoint2SpiderWay(currentSpiderPosition)
+                } else {
+                    Masterdata.clearSpiderWayPoints()
+                    Masterdata.setSpiderWayLineUnbiten(true)
+                }
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
                     if (!moving || !this::spiderView.isInitialized) {
@@ -440,10 +445,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
      * Prueft, ob ein Punkt auf einem Spielfeldrand liegt.
      */
     private fun isAtBorder(position: Point): Boolean {
-        return position.x <= minimalXSpider ||
-            position.x >= maximalXSpider ||
-            position.y <= minimalYSpider ||
-            position.y >= maximalYSpider
+        return Masterdata.isPointOnPlayableBoundary(position, 3.0)
     }
 
     /**

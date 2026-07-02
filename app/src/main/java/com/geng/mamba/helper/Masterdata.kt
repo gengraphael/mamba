@@ -15,7 +15,11 @@ import com.geng.mamba.R
 import com.geng.mamba.game.Point
 import com.geng.mamba.game.GameLine
 import com.geng.mamba.game.GameNet
+import com.geng.mamba.game.PlayfieldType
 import com.geng.mamba.game.boarderratio
+import com.geng.mamba.game.createPlayfieldPolygon
+import com.geng.mamba.game.distanceToPolygonEdges
+import com.geng.mamba.game.isPointInsidePolygon
 import com.geng.mamba.game.simplifyPoints
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -61,6 +65,7 @@ object Masterdata {
 
     // gameArea
     var playableArea = mutableListOf<Point>()
+    var playfieldType: PlayfieldType = PlayfieldType.SQUARE
     @Volatile
     var gamerAreaInitialized: Boolean = false
     var totalWidth: Int = 0
@@ -350,11 +355,7 @@ object Masterdata {
      * Liefert alle Kanten, an die ein neuer Spinnenpfad anschliessen kann.
      */
     fun closureBoundarySegmentsSnapshot(): List<Pair<Point, Point>> {
-        val segments = mutableListOf<Pair<Point, Point>>()
-        segments.add(edgeLeftUpper.deepCopy() to edgeRightUpper.deepCopy())
-        segments.add(edgeRightUpper.deepCopy() to edgeRightLower.deepCopy())
-        segments.add(edgeRightLower.deepCopy() to edgeLeftLower.deepCopy())
-        segments.add(edgeLeftLower.deepCopy() to edgeLeftUpper.deepCopy())
+        val segments = playableBoundarySegmentsSnapshot().toMutableList()
 
         synchronized(spiderStateLock) {
             spiderNetSegments.forEach { line ->
@@ -369,6 +370,26 @@ object Masterdata {
             }
         }
         return segments
+    }
+
+    fun playableBoundarySegmentsSnapshot(): List<Pair<Point, Point>> {
+        if (playableArea.size < 2) {
+            return emptyList()
+        }
+        return playableArea.indices.map { index ->
+            playableArea[index].deepCopy() to
+                playableArea[(index + 1) % playableArea.size].deepCopy()
+        }
+    }
+
+    fun isPointOnPlayableBoundary(point: Point, tolerance: Double = 1.5): Boolean {
+        return distanceToPolygonEdges(point, playableArea).let { distance ->
+            distance.isFinite() && distance <= tolerance
+        }
+    }
+
+    fun isPointInsidePlayableArea(point: Point): Boolean {
+        return isPointInsidePolygon(point, playableArea) || isPointOnPlayableBoundary(point)
     }
 
     /**
@@ -624,6 +645,18 @@ object Masterdata {
             return null
         }
 
+        for (cellY in 0 until gridHeight) {
+            for (cellX in 0 until gridWidth) {
+                val centerX = (playMinX + cellX * cellSize + cellSize / 2)
+                    .coerceAtMost(playMaxX)
+                val centerY = (playMinY + cellY * cellSize + cellSize / 2)
+                    .coerceAtMost(playMaxY)
+                if (!isPointInsidePlayableArea(Point(centerX, centerY))) {
+                    blocked[indexOf(cellX, cellY)] = true
+                }
+            }
+        }
+
         closureBoundarySegmentsSnapshot().forEach { (start, end) ->
             markSegment(start, end)
         }
@@ -711,6 +744,8 @@ object Masterdata {
         resetGameTimer()
 
         gamerAreaInitialized = false
+        playfieldType = PlayfieldType.SQUARE
+        playableArea.clear()
         totalWidth = 0
         totalHeight = 0
         totalArea = 0.0
@@ -1015,11 +1050,7 @@ object Masterdata {
                 ?: return@runOnUiThread
 
             // äußere begrenzungslinie des spielfeldes
-            var innerGamefieldPoints = mutableListOf<Point>()
-            innerGamefieldPoints.add(edgeLeftUpper)
-            innerGamefieldPoints.add(edgeRightUpper)
-            innerGamefieldPoints.add(edgeRightLower)
-            innerGamefieldPoints.add(edgeLeftLower)
+            val innerGamefieldPoints = playableArea.map { it.deepCopy() }
             innerGamefield = GameNet(activity, innerGamefieldPoints, R.color.mamba_paper)
             innerGamefield?.elevation = elevation_background
             layout.addView(innerGamefield, layoutParams)
@@ -1051,13 +1082,9 @@ object Masterdata {
             line.setColor(R.color.black)
             line.setStrokeWidth(5f)
             line.elevation = elevation_border
-            val outerGameLinePoints = listOf(
-                edgeLeftUpper,
-                edgeRightUpper,
-                edgeRightLower,
-                edgeLeftLower,
-                edgeLeftUpper
-            )
+            val outerGameLinePoints = playableArea.map { it.deepCopy() }.toMutableList().apply {
+                firstOrNull()?.let { add(it.deepCopy()) }
+            }
             line.setPoints(outerGameLinePoints)
             line.bringToFront()
         }
@@ -1085,6 +1112,15 @@ object Masterdata {
         edgeLeftLower = Point(minimalX, maximalY)
         edgeRightLower = Point(maximalX, maximalY)
 
+        playableArea = createPlayfieldPolygon(
+            playfieldType,
+            minimalX,
+            maximalX,
+            minimalY,
+            maximalY
+        )
+        totalArea = playableAreaSize()
+
         // spielfeld
         var layoutParams = RelativeLayout.LayoutParams(
             RelativeLayout.LayoutParams.MATCH_PARENT,
@@ -1097,13 +1133,6 @@ object Masterdata {
 
         // äußere begrenzungslinie des spielfeldes
         drawBoarder(activity)
-
-        // polygon of borders
-        playableArea.clear()
-        playableArea.add(edgeLeftUpper)
-        playableArea.add(edgeRightUpper)
-        playableArea.add(edgeRightLower)
-        playableArea.add(edgeLeftLower)
 
         updateOccupiedAreaPercentage(activity)
         updateOccupiedAreaGoalText(activity)
