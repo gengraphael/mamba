@@ -357,24 +357,16 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     }
                 }
 
-                if (
-                    Masterdata.doesSegmentEnterSpiderOccupiedRegion(
-                        previousSpiderPosition,
-                        targetPosition
-                    )
-                ) {
-                    targetPosition.x = previousSpiderPosition.x
-                    targetPosition.y = previousSpiderPosition.y
-                }
-
-                Masterdata.spiderPosition.x = targetPosition.x
-                Masterdata.spiderPosition.y = targetPosition.y
+                Masterdata.spiderPosition = targetPosition.deepCopy()
 
                 val moveX = (targetPosition.x - previousSpiderPosition.x).toFloat()
                 val moveY = (targetPosition.y - previousSpiderPosition.y).toFloat()
                 isBoundary = isClosureBoundaryPoint(Masterdata.spiderPosition, boundarySegments)
                 val currentSpiderPosition = Masterdata.spiderPosition.deepCopy()
                 val isInsidePlayableArea = Masterdata.isPointInsidePlayableArea(currentSpiderPosition)
+                val isInsideOccupiedArea = Masterdata.isPointInsideSpiderOccupiedRegion(
+                    currentSpiderPosition
+                )
                 if (isBoundaryPrevious && isBoundary) {
                     Masterdata.clearSpiderWayPoints()
                 }
@@ -395,7 +387,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
                         Masterdata.setSpiderWayLineUnbiten(true)
                         addPoint2SpiderWay(currentSpiderPosition)
                     }
-                } else if (isInsidePlayableArea) {
+                } else if (isInsidePlayableArea && !isInsideOccupiedArea) {
                     addPoint2SpiderWay(currentSpiderPosition)
                 } else {
                     Masterdata.clearSpiderWayPoints()

@@ -12,7 +12,6 @@ import com.geng.mamba.helper.Masterdata
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.abs
 
 val boarderratio = 0.025
 
@@ -85,6 +84,16 @@ class Gameplay(
             if (!active || paused) {
                 return
             }
+            val mambaPositionForChecks = if (caller == CallbackCaller.Mamba) {
+                currentPosition.deepCopy()
+            } else {
+                Masterdata.mambaPosition.deepCopy()
+            }
+            val spiderPositionForChecks = if (caller == CallbackCaller.Spider) {
+                currentPosition.deepCopy()
+            } else {
+                Masterdata.spiderPosition.deepCopy()
+            }
             if (caller == CallbackCaller.Mamba) {
                 val movementStart = previousPosition.deepCopy()
                 val movementEnd = currentPosition.deepCopy()
@@ -117,8 +126,12 @@ class Gameplay(
                     // check if the mamba catched the spider
                     if(active && !paused && isCatchedCheckInProgress.compareAndSet(false, true)){
                         try {
-                            if (checkCatched()) {
-                                handleMambaSpiderCollision()
+                            if (checkCatched(mambaPositionForChecks, spiderPositionForChecks)) {
+                                val currentMambaPosition = Masterdata.mambaPosition.deepCopy()
+                                val currentSpiderPosition = Masterdata.spiderPosition.deepCopy()
+                                if (checkCatched(currentMambaPosition, currentSpiderPosition)) {
+                                    handleMambaSpiderCollision()
+                                }
                             }
                         } finally {
                             isCatchedCheckInProgress.set(false)
@@ -444,39 +457,42 @@ class Gameplay(
         if (!active) {
             return
         }
-        Masterdata.defaults(activity) // at beginning to stop occupied again
-        if (!sleepWhileActive(100)) {
-            return
-        }
-
         mamba.stopMamba()
         spider.stopSpider()
-        if (!sleepWhileActive(100)) {
-            return
-        }
-
-        currentlevel += 1
-        val currentlevelText = (currentlevel+1).toString()
-        val nextLevel = levelconfig.ensureLevel(alllevels, currentlevel)
-        activity.runOnUiThread(Runnable {
-            if (!active) {
-                return@Runnable
-            }
-            // init happend in listener of currentLevel in mamba & spider
-            mamba.currentLevel = nextLevel
-            spider.currentLevel = nextLevel
-        })
-        if (!active) {
-            return
-        }
-        Masterdata.updateLevelAreaText(activity, currentlevelText)
-        Masterdata.updateOccupiedAreaText(activity)
-
 
         Thread {
             if (!active) {
                 return@Thread
             }
+            wordart(
+                activity,
+                arrayOf(activity.getString(R.string.wordart_level_passed)),
+                1_000,
+                1_000,
+                R.color.mamba_green_dark,
+            ) { active }
+            if (!active || Thread.currentThread().isInterrupted) {
+                return@Thread
+            }
+
+            Masterdata.defaults(activity)
+            currentlevel += 1
+            val currentlevelText = (currentlevel + 1).toString()
+            val nextLevel = levelconfig.ensureLevel(alllevels, currentlevel)
+            activity.runOnUiThread(Runnable {
+                if (!active) {
+                    return@Runnable
+                }
+                // init happend in listener of currentLevel in mamba & spider
+                mamba.currentLevel = nextLevel
+                spider.currentLevel = nextLevel
+            })
+            if (!active) {
+                return@Thread
+            }
+            Masterdata.updateLevelAreaText(activity, currentlevelText)
+            Masterdata.updateOccupiedAreaText(activity)
+
             wordart(
                 activity,
                 arrayOf(
@@ -496,22 +512,6 @@ class Gameplay(
             Thread { if (active) mamba.walk() }.start()
             Thread { if (active) spider.walk() }.start()
         }.start()
-    }
-
-    /**
-     * Wartet kurz, bricht aber ab, wenn das Gameplay waehrenddessen gestoppt wird.
-     */
-    private fun sleepWhileActive(millis: Long): Boolean {
-        if (!active) {
-            return false
-        }
-        return try {
-            Thread.sleep(millis)
-            active
-        } catch (e: InterruptedException) {
-            Thread.currentThread().interrupt()
-            false
-        }
     }
 
     /**
@@ -558,10 +558,8 @@ class Gameplay(
     /**
      * Prueft, ob Mamba und Spinne nah genug fuer ein Gameover sind.
      */
-    private fun checkCatched(): Boolean {
+    private fun checkCatched(positionMamba: Point, positionSpider: Point): Boolean {
         val size = GameVisualTuning.collisionBoxPx().toInt()
-        val positionMamba = Masterdata.mambaPosition
-        val positionSpider = Masterdata.spiderPosition
 
         if (mamba.isTailHitBy(positionSpider)) {
             return true
@@ -573,7 +571,7 @@ class Gameplay(
 
         val dx = positionSpider.x - positionMamba.x
         val dy = positionSpider.y - positionMamba.y
-        if (abs(dx) <= size && abs(dy) <= size) {
+        if (dx.toLong() * dx + dy.toLong() * dy <= size.toLong() * size) {
             return true
         }
         return false

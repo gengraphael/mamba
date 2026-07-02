@@ -26,6 +26,7 @@
     <string name="text_highscore_rank_header">#</string>
 
     <string name="wordart_level">LEVEL %1$s</string>
+    <string name="wordart_level_passed">Level completed</string>
     <string name="wordart_in">IN</string>
     <string name="wordart_start">START</string>
     <string name="wordart_continue">CONTINUE</string>
@@ -50,9 +51,9 @@
     <string name="text_occupied_area_goal_initial">Goal: 0%</string>
     <string name="text_level_initial">Level: 1</string>
     <string name="text_level">Level: </string>
-    <string name="text_points">Points: </string>
-    <string name="text_points_value">Points: %1$s</string>
-    <string name="text_points_initial">Points: 0</string>
+    <string name="text_points">P.: </string>
+    <string name="text_points_value">P.: %1$d</string>
+    <string name="text_points_initial">P.: 0</string>
     <string name="text_lives">Lives: %1$d</string>
     <string name="text_lives_initial">Lives: 0</string>
     <string name="text_duration_initial">Time: 00:00</string>

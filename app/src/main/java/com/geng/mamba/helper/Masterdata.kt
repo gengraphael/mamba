@@ -37,6 +37,7 @@ object Masterdata {
     }
 
     // spider
+    @Volatile
     var spiderPosition: Point= Point(0,0)
     private val spiderStateLock = Any()
     private val spiderWayPoints = mutableListOf<Point>()
@@ -60,7 +61,9 @@ object Masterdata {
     var gameDurationMillis: Long = 0L
 
     // mamba
+    @Volatile
     var mambaPosition: Point = Point(0,0)
+    @Volatile
     var mambaPositionPrevious: Point = Point(0,0)
 
     // gameArea
@@ -349,22 +352,6 @@ object Masterdata {
         return synchronized(spiderStateLock) {
             spiderOccupiedRegion?.contains(point.x, point.y) == true
         }
-    }
-
-    /**
-     * Prueft jeden Pixel eines Bewegungsschritts gegen bereits belegte Spielflaeche.
-     */
-    fun doesSegmentEnterSpiderOccupiedRegion(start: Point, end: Point): Boolean {
-        val occupiedRegion = synchronized(spiderStateLock) {
-            spiderOccupiedRegion?.let { Region(it) }
-        } ?: return false
-        var entersOccupiedRegion = false
-        forEachPointOnSegment(start, end) { x, y ->
-            if (!entersOccupiedRegion && occupiedRegion.contains(x, y)) {
-                entersOccupiedRegion = true
-            }
-        }
-        return entersOccupiedRegion
     }
 
     /**
@@ -912,7 +899,10 @@ object Masterdata {
      * Aktualisiert die Punkteanzeige im Spielkopf.
      */
     fun updatePointsText(activity: Activity, points: Int) {
-        val pointsText = activity.getString(R.string.text_points_value, compactPoints(points))
+        val pointsText = activity.getString(
+            R.string.text_points_value,
+            points.coerceAtLeast(0)
+        )
 
         activity.runOnUiThread {
             val pointsView = activity.findViewById<TextView>(R.id.text_points)
@@ -927,25 +917,6 @@ object Masterdata {
                 pointsView.layoutParams = params
             }
         }
-    }
-
-    private fun compactPoints(points: Int): String {
-        val safePoints = points.coerceAtLeast(0)
-        return when {
-            safePoints < 1_000 -> safePoints.toString()
-            safePoints < 1_000_000 -> compactPointsValue(safePoints / 1_000.0, "K")
-            safePoints < 1_000_000_000 -> compactPointsValue(safePoints / 1_000_000.0, "M")
-            else -> compactPointsValue(safePoints / 1_000_000_000.0, "B")
-        }
-    }
-
-    private fun compactPointsValue(value: Double, suffix: String): String {
-        val number = if (value < 100.0) {
-            String.format(Locale.US, "%.1f", value).removeSuffix(".0")
-        } else {
-            value.roundToInt().toString()
-        }
-        return number + suffix
     }
 
     fun updateLivesText(activity: Activity) {
