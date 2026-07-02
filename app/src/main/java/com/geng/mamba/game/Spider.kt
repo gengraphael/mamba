@@ -357,6 +357,16 @@ class Spider(val activity: Activity, currentLevel: Level) {
                     }
                 }
 
+                if (
+                    Masterdata.doesSegmentEnterSpiderOccupiedRegion(
+                        previousSpiderPosition,
+                        targetPosition
+                    )
+                ) {
+                    targetPosition.x = previousSpiderPosition.x
+                    targetPosition.y = previousSpiderPosition.y
+                }
+
                 Masterdata.spiderPosition.x = targetPosition.x
                 Masterdata.spiderPosition.y = targetPosition.y
 
@@ -371,14 +381,24 @@ class Spider(val activity: Activity, currentLevel: Level) {
 
                 // callback e.g. check clash of spider and mamba
                 if (moving && this::callback.isInitialized) {
-                    callback.movement(CallbackCaller.Spider)
+                    callback.movement(
+                        CallbackCaller.Spider,
+                        previousSpiderPosition,
+                        currentSpiderPosition
+                    )
                 }
                 // save the current point for the polygone filling
-                if (isInsidePlayableArea) {
+                val lineIsUnbiten = Masterdata.isSpiderWayLineUnbiten()
+                if (!lineIsUnbiten) {
+                    Masterdata.clearSpiderWayPoints()
+                    if (isBoundary) {
+                        Masterdata.setSpiderWayLineUnbiten(true)
+                        addPoint2SpiderWay(currentSpiderPosition)
+                    }
+                } else if (isInsidePlayableArea) {
                     addPoint2SpiderWay(currentSpiderPosition)
                 } else {
                     Masterdata.clearSpiderWayPoints()
-                    Masterdata.setSpiderWayLineUnbiten(true)
                 }
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {

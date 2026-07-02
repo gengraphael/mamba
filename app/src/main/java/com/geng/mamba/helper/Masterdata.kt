@@ -352,6 +352,22 @@ object Masterdata {
     }
 
     /**
+     * Prueft jeden Pixel eines Bewegungsschritts gegen bereits belegte Spielflaeche.
+     */
+    fun doesSegmentEnterSpiderOccupiedRegion(start: Point, end: Point): Boolean {
+        val occupiedRegion = synchronized(spiderStateLock) {
+            spiderOccupiedRegion?.let { Region(it) }
+        } ?: return false
+        var entersOccupiedRegion = false
+        forEachPointOnSegment(start, end) { x, y ->
+            if (!entersOccupiedRegion && occupiedRegion.contains(x, y)) {
+                entersOccupiedRegion = true
+            }
+        }
+        return entersOccupiedRegion
+    }
+
+    /**
      * Liefert alle Kanten, an die ein neuer Spinnenpfad anschliessen kann.
      */
     fun closureBoundarySegmentsSnapshot(): List<Pair<Point, Point>> {

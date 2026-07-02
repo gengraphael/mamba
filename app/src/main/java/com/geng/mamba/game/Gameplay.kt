@@ -24,7 +24,7 @@ interface MovementCallback{
     /**
      * Wird von bewegten Spielfiguren aufgerufen, nachdem sich ihre Position geaendert hat.
      */
-    fun movement(caller: CallbackCaller)
+    fun movement(caller: CallbackCaller, previousPosition: Point, currentPosition: Point)
 }
 
 class Gameplay(
@@ -77,9 +77,33 @@ class Gameplay(
         /**
          * Prueft nach einer Bewegung Kollisionen, Netzschnitte und Levelabschluss.
          */
-        override fun movement(caller: CallbackCaller) {
+        override fun movement(
+            caller: CallbackCaller,
+            previousPosition: Point,
+            currentPosition: Point
+        ) {
             if (!active || paused) {
                 return
+            }
+            if (caller == CallbackCaller.Mamba) {
+                val movementStart = previousPosition.deepCopy()
+                val movementEnd = currentPosition.deepCopy()
+                try {
+                    movementExecutor.execute {
+                        if (!active || paused) {
+                            return@execute
+                        }
+                        if (isCutCheckInProgress.compareAndSet(false, true)) {
+                            try {
+                                cutSpiderLineByMamba(movementStart, movementEnd)
+                            } finally {
+                                isCutCheckInProgress.set(false)
+                            }
+                        }
+                    }
+                } catch (e: RejectedExecutionException) {
+                    return
+                }
             }
             if (!movementCheckScheduled.compareAndSet(false, true)) {
                 return
@@ -90,15 +114,6 @@ class Gameplay(
                     if (!active || paused) {
                         return@execute
                     }
-// cut the spider net if the mamba catches it
-                    if(isCutCheckInProgress.compareAndSet(false, true)){
-                        try {
-                            cutSpiderLineByMamba()
-                        } finally {
-                            isCutCheckInProgress.set(false)
-                        }
-                    }
-
                     // check if the mamba catched the spider
                     if(active && !paused && isCatchedCheckInProgress.compareAndSet(false, true)){
                         try {
@@ -258,10 +273,7 @@ class Gameplay(
     /**
      * Schneidet die aktuelle Spinnenlinie, wenn der letzte Mamba-Schritt sie beruehrt.
      */
-    private fun cutSpiderLineByMamba() {
-        val mambaPosition = Masterdata.mambaPosition
-        val previousMambaPosition = Masterdata.mambaPositionPrevious
-
+    private fun cutSpiderLineByMamba(previousMambaPosition: Point, mambaPosition: Point) {
         val line = Masterdata.spiderWayLine ?: run {
             return
         }

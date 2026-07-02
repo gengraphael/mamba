@@ -328,8 +328,9 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                     return
                 }
 
-                Masterdata.mambaPosition.x = targetPosition.x
-                Masterdata.mambaPosition.y = targetPosition.y
+                val previousPosition = Masterdata.mambaPosition.deepCopy()
+                Masterdata.mambaPositionPrevious = previousPosition.deepCopy()
+                Masterdata.mambaPosition = targetPosition.deepCopy()
 
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
@@ -343,7 +344,11 @@ class Mamba(val activity: Activity, currentLevel: Level) {
                 })
 
                 if (moving && this::callback.isInitialized) {
-                    callback.movement(CallbackCaller.Mamba)
+                    callback.movement(
+                        CallbackCaller.Mamba,
+                        previousPosition,
+                        targetPosition.deepCopy()
+                    )
                 }
 
                 distanceWalked += distance
