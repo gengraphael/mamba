@@ -1,7 +1,9 @@
 package com.geng.mamba.helper
 
 import android.app.Activity
+import android.graphics.Paint
 import android.graphics.Typeface
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.widget.TextViewCompat
 import com.geng.mamba.R
 import com.geng.mamba.game.PlayfieldType
 import java.text.NumberFormat
@@ -21,6 +24,10 @@ import java.util.Date
 import java.util.Locale
 
 class ManagerHighscore(private val activity: Activity) {
+    private companion object {
+        const val MIN_TAB_TEXT_EDGE_PX = 8
+    }
+
     private val config = ConfigMainHelper()
     private lateinit var listContainer: LinearLayout
     private lateinit var tabButtons: Map<String, Button>
@@ -49,6 +56,7 @@ class ManagerHighscore(private val activity: Activity) {
         tabButtons.forEach { (difficulty, button) ->
             button.setOnClickListener { selectTab(difficulty) }
         }
+        configureUniformDifficultyTabText()
 
         selectedPlayfieldType = config.readPlayfieldType(activity)
         val playfieldSpinner: Spinner = activity.findViewById(R.id.highscore_playfield_spinner)
@@ -77,6 +85,63 @@ class ManagerHighscore(private val activity: Activity) {
         }
 
         selectTab(config.normalizeDifficulty(config.readDifficulty(activity)))
+    }
+
+    private fun configureUniformDifficultyTabText() {
+        val buttons = tabButtons.values.toList()
+        val tabs: LinearLayout = activity.findViewById(R.id.highscore_tabs)
+
+        buttons.forEach { button ->
+            TextViewCompat.setAutoSizeTextTypeWithDefaults(
+                button,
+                TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE
+            )
+            button.setSingleLine(true)
+            button.ellipsize = null
+        }
+
+        fun applyCommonTextSize() {
+            if (buttons.any { it.width <= 0 || it.height <= 0 }) {
+                return
+            }
+
+            val maximumTextSizeSp = MambaStyle.sp(24f, MambaStyle.screenScale(activity))
+            val maximumTextSizePx = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP,
+                maximumTextSizeSp,
+                activity.resources.displayMetrics
+            )
+            val paint = Paint(buttons.first().paint).apply {
+                textSize = maximumTextSizePx
+            }
+            val widestTextPx = buttons.maxOf { button ->
+                paint.measureText(button.text.toString())
+            }
+            val textHeightPx = paint.fontMetrics.run { descent - ascent }
+            val reservedEdgeSpace = MIN_TAB_TEXT_EDGE_PX * 2
+            val availableWidthPx = buttons.minOf { button ->
+                button.width - button.compoundPaddingLeft - button.compoundPaddingRight - reservedEdgeSpace
+            }.coerceAtLeast(1)
+            val availableHeightPx = buttons.minOf { button ->
+                button.height - button.compoundPaddingTop - button.compoundPaddingBottom - reservedEdgeSpace
+            }.coerceAtLeast(1)
+            val widthFactor = if (widestTextPx > 0f) availableWidthPx / widestTextPx else 1f
+            val heightFactor = if (textHeightPx > 0f) availableHeightPx / textHeightPx else 1f
+            val fitFactor = minOf(1f, widthFactor, heightFactor)
+            val commonTextSizeSp = (maximumTextSizeSp * fitFactor).coerceAtLeast(1f)
+
+            buttons.forEach { button ->
+                MambaStyle.applyTextSize(button, commonTextSizeSp)
+            }
+        }
+
+        tabs.addOnLayoutChangeListener { _, left, top, right, bottom,
+                                         oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                applyCommonTextSize()
+            }
+        }
+        tabs.post { applyCommonTextSize() }
     }
 
     private fun stylePlayfieldSpinnerView(view: View): View {
