@@ -6,6 +6,26 @@
     <string name="btn_main_page_highscore">highscore</string>
     <string name="btn_main_page_howto">HOW-TO</string>
 
+    <string name="howto_title">HOW TO PLAY</string>
+    <string name="howto_intro">Eight short steps explain everything you need for your first successful run.</string>
+    <string name="howto_goal_title">THE GOAL</string>
+    <string name="howto_goal_body">Guide the spider from one boundary to another. Every closed route captures part of the field. Reach the Goal shown at the top to pass the current stage. After &quot;Stage completed&quot;, the next countdown begins.</string>
+    <string name="howto_difficulty_title">DIFFICULTY &amp; LIVES</string>
+    <string name="howto_difficulty_body" formatted="false">Choose Easy, Medium or Hard in Settings. Easy needs 50% and gives 2 reserve lives; Medium needs 60% and gives 1; Hard needs 70% and gives none. A collision uses one reserve life. With no life left, a capture that takes the field above 80% can award one rescue life once per stage.</string>
+    <string name="howto_controls_title">CONTROL &amp; CAPTURE</string>
+    <string name="howto_controls_body">Swipe anywhere on the field up, down, left or right to change the spider direction. Start at a boundary, cross open space and reconnect with a boundary. Larger closed areas advance the goal faster and earn more points.</string>
+    <string name="howto_danger_title">WATCH THE MAMBA</string>
+    <string name="howto_danger_body">Keep the spider away from the head, body and tail of the Mamba. A direct collision costs a life. If the Mamba crosses the unfinished spider trail, that trail is cut and the planned capture is lost. Short, deliberate routes are safer.</string>
+    <string name="howto_pause_title">TWO WAYS TO PAUSE</string>
+    <string name="howto_pause_body">Double-tap with one finger to freeze both creatures instantly; the next swipe continues in its direction. Tap with two fingers to pause the whole game. Tap the pause screen and wait for the 3&#x2013;2&#x2013;1 countdown to resume.</string>
+    <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>
+    <string name="howto_stages_body">Choose Square, U-Shape or H-Shape in Settings. Cut-outs belong to the outside area and can be travelled through. Every passed stage makes movement faster. Use the short break and countdown before the next stage to get ready.</string>
+    <string name="howto_continue_title">SAVE &amp; CONTINUE</string>
+    <string name="howto_continue_body">Leaving a running game with the back button creates a Continue save with its stage, points, time, lives, shape and captured areas. Continue restores it from the start page. Starting New Game or selecting another stage shape removes the old Continue save.</string>
+    <string name="howto_highscore_title">POINTS &amp; HIGHSCORE</string>
+    <string name="howto_highscore_body">The &#x2211; display always shows the exact score. Capturing more area earns points, and strong progress in one move is especially valuable. At Game Over the result is stored for its difficulty and stage shape. Use the tabs and shape selector in Highscore to compare matching runs.</string>
+    <string name="howto_footer">QUICK REMINDER&#10;&#x2022; Watch Area and Goal at the top.&#10;&#x2022; Boundaries are your safest planning points.&#10;&#x2022; A calm short route is often better than one greedy move.</string>
+
     <string name="btn_newgame_page_l1">SUPER EASY</string>
     <string name="btn_newgame_page_l2">EASY</string>
     <string name="btn_newgame_page_l3">MEDIUM</string>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="howto_title">SPIELANLEITUNG</string>
+    <string name="howto_intro">Acht kurze Schritte erkl&#x00E4;ren alles, was du f&#x00FC;r deine erste erfolgreiche Runde brauchst.</string>
+    <string name="howto_goal_title">DAS ZIEL</string>
+    <string name="howto_goal_body">F&#x00FC;hre die Spinne von einem Rand zu einem anderen. Jeder geschlossene Weg erobert einen Teil des Spielfelds. Erreiche das oben angezeigte Ziel, um die aktuelle Stage zu gewinnen. Nach &quot;Stage completed&quot; beginnt der n&#x00E4;chste Countdown.</string>
+    <string name="howto_difficulty_title">SCHWIERIGKEIT &amp; LEBEN</string>
+    <string name="howto_difficulty_body" formatted="false">W&#x00E4;hle in den Settings Easy, Medium oder Hard. Easy verlangt 50% und gibt 2 Reserveleben, Medium verlangt 60% und gibt 1, Hard verlangt 70% und gibt keines. Eine Kollision verbraucht ein Reserveleben. Ohne Leben kann eine Eroberung &#x00FC;ber 80% einmal pro Stage ein Rettungsleben geben.</string>
+    <string name="howto_controls_title">STEUERUNG &amp; EROBERN</string>
+    <string name="howto_controls_body">Wische irgendwo auf dem Spielfeld nach oben, unten, links oder rechts, um die Richtung der Spinne zu &#x00E4;ndern. Starte an einem Rand, durchquere die freie Fl&#x00E4;che und verbinde dich wieder mit einem Rand. Gr&#x00F6;&#x00DF;ere geschlossene Fl&#x00E4;chen bringen mehr Fortschritt und Punkte.</string>
+    <string name="howto_danger_title">ACHTE AUF DIE MAMBA</string>
+    <string name="howto_danger_body">Halte die Spinne von Kopf, K&#x00F6;rper und Schwanz der Mamba fern. Eine direkte Kollision kostet ein Leben. Kreuzen Mamba oder Schwanz die unfertige Linie der Spinne, wird sie durchtrennt und die geplante Fl&#x00E4;che geht verloren. Kurze, gezielte Wege sind sicherer.</string>
+    <string name="howto_pause_title">ZWEI ARTEN ZU PAUSIEREN</string>
+    <string name="howto_pause_body">Tippe zweimal mit einem Finger, um beide Figuren sofort anzuhalten; mit dem n&#x00E4;chsten Wischen geht es in dieser Richtung weiter. Tippe mit zwei Fingern, um das ganze Spiel zu pausieren. Tippe auf den Pausebildschirm und warte den 3&#x2013;2&#x2013;1-Countdown ab.</string>
+    <string name="howto_stages_title">STAGE-FORMEN &amp; FORTSCHRITT</string>
+    <string name="howto_stages_body">W&#x00E4;hle in den Settings Square, U-Shape oder H-Shape. Aussparungen geh&#x00F6;ren zum Au&#x00DF;enbereich und k&#x00F6;nnen durchlaufen werden. Mit jeder gewonnenen Stage werden die Bewegungen schneller. Nutze die kurze Unterbrechung und den Countdown zur Vorbereitung.</string>
+    <string name="howto_continue_title">SPEICHERN &amp; FORTSETZEN</string>
+    <string name="howto_continue_body">Verl&#x00E4;sst du ein laufendes Spiel &#x00FC;ber den Zur&#x00FC;ck-Button, wird ein Continue-Spielstand mit Stage, Punkten, Zeit, Leben, Form und eroberten Fl&#x00E4;chen angelegt. Continue stellt ihn von der Startseite wieder her. New Game oder eine andere Stage-Form l&#x00F6;scht den alten Spielstand.</string>
+    <string name="howto_highscore_title">PUNKTE &amp; HIGHSCORE</string>
+    <string name="howto_highscore_body">Die &#x2211;-Anzeige zeigt immer die genaue Punktzahl. Eroberte Fl&#x00E4;che bringt Punkte; viel Fortschritt in einem Zug ist besonders wertvoll. Bei Game Over wird das Ergebnis f&#x00FC;r Schwierigkeit und Stage-Form gespeichert. &#x00DC;ber Tabs und Formauswahl vergleichst du passende Runden.</string>
+    <string name="howto_footer">KURZ GEMERKT&#10;&#x2022; Behalte Area und Goal oben im Blick.&#10;&#x2022; R&#x00E4;nder sind die sichersten Punkte zum Planen.&#10;&#x2022; Ein ruhiger kurzer Weg ist oft besser als ein gieriger Zug.</string>
+</resources>

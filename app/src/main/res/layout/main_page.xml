@@ -98,7 +98,6 @@
                 android:id="@+id/btn_howto"
                 style="@style/MainButton"
                 android:background="@drawable/mamba_button_paper"
-                android:enabled="false"
                 android:text="@string/btn_main_page_howto"
                 android:textColor="@color/mamba_ink"
                 android:visibility="visible" />
