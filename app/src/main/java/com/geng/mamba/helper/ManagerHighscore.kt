@@ -35,7 +35,7 @@ class ManagerHighscore(private val activity: Activity) {
     private var selectedPlayfieldType: PlayfieldType = PlayfieldType.SQUARE
 
     /**
-     * Baut die Highscore-Seite mit einem Tab je Schwierigkeitslevel auf.
+     * Baut die Highscore-Seite mit einem Tab je Schwierigkeitsstufe auf.
      */
     fun highscorePage(manager: Manager) {
         config.readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }

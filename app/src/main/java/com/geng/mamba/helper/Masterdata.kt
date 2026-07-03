@@ -52,7 +52,7 @@ object Masterdata {
     var occupiedAreaGoal: Double = 0.0
     var totalPoints: Int =0
     var remainingLives: Int = 0
-    var lifeBonusAwardedForCurrentLevel: Boolean = false
+    var lifeBonusAwardedForCurrentStage: Boolean = false
 
     // game stats
     private var gameStartedAtMillis: Long = 0L
@@ -122,7 +122,7 @@ object Masterdata {
     // --- time
 
     /**
-     * Setzt alle laufenden Netz- und Flaechenwerte fuer ein neues Level zurueck.
+     * Setzt alle laufenden Netz- und Flaechenwerte fuer eine neue Stage zurueck.
      */
     fun defaults(activity: Activity){
         synchronized(spiderStateLock) {
@@ -135,7 +135,7 @@ object Masterdata {
             occupiedAreaPixels = 0
         }
         occupiedAreaPercentage = 0.0
-        lifeBonusAwardedForCurrentLevel = false
+        lifeBonusAwardedForCurrentStage = false
     }
 
     /**
@@ -741,7 +741,7 @@ object Masterdata {
         occupiedAreaPercentageLast = 0.0
         totalPoints = 0
         remainingLives = 0
-        lifeBonusAwardedForCurrentLevel = false
+        lifeBonusAwardedForCurrentStage = false
         spiderPosition =  Point(0,0)
         mambaPosition = Point(0, 0)
         resetGameTimer()
@@ -884,14 +884,14 @@ object Masterdata {
     }
 
     /**
-     * Aktualisiert die Levelanzeige im Spielkopf.
+     * Aktualisiert die Stage-Anzeige im Spielkopf.
      */
-    fun updateLevelAreaText(activity: Activity, newLevel: String) {
-        val displayText = activity.getString(R.string.text_level)
+    fun updateStageAreaText(activity: Activity, newStage: String) {
+        val displayText = activity.getString(R.string.text_stage)
 
         activity.runOnUiThread {
-            val levelView = activity.findViewById<TextView>(R.id.text_level)
-            levelView?.text = displayText + newLevel
+            val stageView = activity.findViewById<TextView>(R.id.text_stage)
+            stageView?.text = displayText + newStage
         }
     }
 
@@ -943,12 +943,12 @@ object Masterdata {
     }
 
     fun grantLastLifeBonusIfEligible(activity: Activity) {
-        if (lifeBonusAwardedForCurrentLevel) {
+        if (lifeBonusAwardedForCurrentStage) {
             return
         }
         if (remainingLives == 0 && occupiedAreaPercentage > 80.0) {
             remainingLives += 1
-            lifeBonusAwardedForCurrentLevel = true
+            lifeBonusAwardedForCurrentStage = true
             updateLivesText(activity)
         }
     }

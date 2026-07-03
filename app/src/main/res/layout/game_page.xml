@@ -49,9 +49,9 @@
                 android:text="@string/text_occupied_area_goal_initial" />
 
             <TextView
-                android:id="@+id/text_level"
+                android:id="@+id/text_stage"
                 style="@style/MambaStat"
-                android:text="@string/text_level_initial" />
+                android:text="@string/text_stage_initial" />
         </LinearLayout>
 
         <LinearLayout

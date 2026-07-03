@@ -151,12 +151,12 @@ fun wordart(
 }
 
 /**
- * Zeigt den Gameover-Dialog mit Punkten, Level und Highscore-Platzierung.
+ * Zeigt den Gameover-Dialog mit Punkten, Stage und Highscore-Platzierung.
  */
 fun gameover(
     activity: Activity,
     points: Int,
-    level: Int,
+    stage: Int,
     highscorePlace: Int,
 ) {
     if (gameoverShown){
@@ -234,7 +234,7 @@ fun gameover(
             val summaryText1 = activity.getString(
                 R.string.text_dialog_gameover_summary1,
                 points,
-                level
+                stage
             )
             val summaryView1 = TextView(activity).apply {
                 text = summaryText1

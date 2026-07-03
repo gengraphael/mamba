@@ -30,10 +30,10 @@ class Gameplay(
     val activity: Activity,
     val mamba: Mamba,
     val spider: Spider,
-    levels: MutableList<Level>
+    stages: MutableList<Stage>
 ) {
-    var alllevels = levels
-    var currentlevel: Int = 0
+    var allStages = stages
+    var currentStageIndex: Int = 0
     @Volatile
     var active: Boolean = true
         private set
@@ -43,7 +43,7 @@ class Gameplay(
     @Volatile
     private var resumeCountdownRunning: Boolean = false
     private var pauseOverlayView: PauseOverlayView? = null
-    private val levelconfig = Levelconfig()
+    private val stageConfig = StageConfig()
     private var isHighscoreRecorded: Boolean = false
     private var lastHighscoreTimestamp: Long? = null
     private var isAmountGamesPlayedRecorded: Boolean = false
@@ -74,7 +74,7 @@ class Gameplay(
 
     val movementCallback = object : MovementCallback {
         /**
-         * Prueft nach einer Bewegung Kollisionen, Netzschnitte und Levelabschluss.
+         * Prueft nach einer Bewegung Kollisionen, Netzschnitte und Stage-Abschluss.
          */
         override fun movement(
             caller: CallbackCaller,
@@ -138,7 +138,7 @@ class Gameplay(
                         }
                     }
 
-                    // check if the spider occupied enough of the playfield to get the next level
+                    // check if the spider occupied enough of the playfield to get the next stage
                     if (active && !paused && isOccupiedCheckInProgress.compareAndSet(false, true)){
                         try {
                             Masterdata.grantLastLifeBonusIfEligible(activity)
@@ -275,10 +275,10 @@ class Gameplay(
         recordHighscore()
         recordAmountGamesPlayed()
         val points = Masterdata.totalPoints
-        val level = currentlevel + 1
+        val stage = currentStageIndex + 1
         val highscorePlace = getHighscorePlace(points, lastHighscoreTimestamp)
             .coerceAtLeast(1)
-        gameover(activity, points, level, highscorePlace)
+        gameover(activity, points, stage, highscorePlace)
         mamba.stopMamba()
         spider.stopSpider()
     }
@@ -451,7 +451,7 @@ class Gameplay(
     }
 
     /**
-     * Stoppt das aktuelle Level, laedt das naechste Level und startet den Countdown.
+     * Stoppt die aktuelle Stage, laedt die naechste Stage und startet den Countdown.
      */
     private fun handleOccupied() {
         if (!active) {
@@ -466,7 +466,7 @@ class Gameplay(
             }
             wordart(
                 activity,
-                arrayOf(activity.getString(R.string.wordart_level_passed)),
+                arrayOf(activity.getString(R.string.wordart_stage_passed)),
                 1_000,
                 1_000,
                 R.color.mamba_green_dark,
@@ -476,27 +476,27 @@ class Gameplay(
             }
 
             Masterdata.defaults(activity)
-            currentlevel += 1
-            val currentlevelText = (currentlevel + 1).toString()
-            val nextLevel = levelconfig.ensureLevel(alllevels, currentlevel)
+            currentStageIndex += 1
+            val currentStageText = (currentStageIndex + 1).toString()
+            val nextStage = stageConfig.ensureStage(allStages, currentStageIndex)
             activity.runOnUiThread(Runnable {
                 if (!active) {
                     return@Runnable
                 }
-                // init happend in listener of currentLevel in mamba & spider
-                mamba.currentLevel = nextLevel
-                spider.currentLevel = nextLevel
+                // init happens in the currentStage listeners of mamba and spider
+                mamba.currentStage = nextStage
+                spider.currentStage = nextStage
             })
             if (!active) {
                 return@Thread
             }
-            Masterdata.updateLevelAreaText(activity, currentlevelText)
+            Masterdata.updateStageAreaText(activity, currentStageText)
             Masterdata.updateOccupiedAreaText(activity)
 
             wordart(
                 activity,
                 arrayOf(
-                    activity.getString(R.string.wordart_level, currentlevelText),
+                    activity.getString(R.string.wordart_stage, currentStageText),
                     activity.getString(R.string.wordart_in),
                     "3",
                     "2",
@@ -515,7 +515,7 @@ class Gameplay(
     }
 
     /**
-     * Prueft, ob der besetzte Flaechenanteil das Levelziel erreicht hat.
+     * Prueft, ob der besetzte Flaechenanteil das Stage-Ziel erreicht hat.
      */
     private fun checkOccupied(): Boolean {
         return Masterdata.occupiedAreaPercentage > Masterdata.occupiedAreaGoal

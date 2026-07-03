@@ -155,6 +155,31 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
 
     /**
+     * Liefert den kleinsten Abstand eines Punkts zur kompletten Mamba-Koerperlinie.
+     */
+    fun distanceToBody(point: Point): Double {
+        val snapshot = pointsSnapshot()
+        if (snapshot.isEmpty()) {
+            return Double.POSITIVE_INFINITY
+        }
+        if (snapshot.size == 1) {
+            return point.distanceTo(snapshot.first().toPoint())
+        }
+
+        var minimumDistance = Double.POSITIVE_INFINITY
+        for (index in 0 until snapshot.size - 1) {
+            val distance = point.distanceToSegment(
+                snapshot[index].toPoint(),
+                snapshot[index + 1].toPoint()
+            )
+            if (distance < minimumDistance) {
+                minimumDistance = distance
+            }
+        }
+        return minimumDistance
+    }
+
+    /**
      * Fordert ein Neuzeichnen der Mamba-View an.
      */
     fun reDraw() {

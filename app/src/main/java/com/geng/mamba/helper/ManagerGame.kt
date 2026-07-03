@@ -5,7 +5,7 @@ import android.os.Looper
 import android.widget.ImageButton
 import com.geng.mamba.R
 import com.geng.mamba.game.Gameplay
-import com.geng.mamba.game.Levelconfig
+import com.geng.mamba.game.StageConfig
 import com.geng.mamba.game.Mamba
 import com.geng.mamba.game.Spider
 import com.geng.mamba.game.wordart
@@ -123,14 +123,14 @@ class ManagerGame(private val activity: Activity) {
      */
     fun gamePageCreated(){
         cancelStartupThread()
-        val levels = Levelconfig().getLevels()
+        val stages = StageConfig().getStages()
 
         Masterdata.reset(activity)
         Masterdata.playfieldType = ConfigMainHelper().readPlayfieldType(activity)
         Masterdata.initializeLives(activity, ConfigMainHelper().extraLivesForDifficulty(ConfigMainHelper().readDifficulty(activity)))
-        mamba = Mamba(activity, levels[0])
-        spider = Spider(activity, levels[0])
-        gp = Gameplay(activity, mamba, spider, levels)
+        mamba = Mamba(activity, stages[0])
+        spider = Spider(activity, stages[0], mamba)
+        gp = Gameplay(activity, mamba, spider, stages)
         Continue().allowSavingOnBack()
 
         // setup Game
@@ -213,8 +213,8 @@ class ManagerGame(private val activity: Activity) {
                 manager.mainPage()
                 return@post
             }
-            val levelconfig = Levelconfig()
-            val levels = levelconfig.getLevels()
+            val stageConfig = StageConfig()
+            val stages = stageConfig.getStages()
             val validatedState = Continue().readValidState(activity)
             if (validatedState == null) {
                 Continue().clear(activity)
@@ -222,14 +222,14 @@ class ManagerGame(private val activity: Activity) {
                 manager.mainPage()
                 return@post
             }
-            val currentLevel = levelconfig.ensureLevel(levels, validatedState.levelIndex)
+            val currentStage = stageConfig.ensureStage(stages, validatedState.stageIndex)
 
             Masterdata.reset(activity)
             Masterdata.playfieldType = validatedState.playfieldType
-            mamba = Mamba(activity, currentLevel)
-            spider = Spider(activity, currentLevel)
-            gp = Gameplay(activity, mamba, spider, levels)
-            gp.currentlevel = validatedState.levelIndex
+            mamba = Mamba(activity, currentStage)
+            spider = Spider(activity, currentStage, mamba)
+            gp = Gameplay(activity, mamba, spider, stages)
+            gp.currentStageIndex = validatedState.stageIndex
             Continue().allowSavingOnBack()
 
             activity.runOnUiThread(kotlinx.coroutines.Runnable {
@@ -262,6 +262,7 @@ class ManagerGame(private val activity: Activity) {
             Continue().applyState(activity, spider, validatedState)
             mamba.setPosition(Masterdata.mambaPosition)
             spider.setPosition(Masterdata.spiderPosition)
+            spider.ensureSafeDistanceFromMamba()
 
             startupThread = Thread {
                 wordart(

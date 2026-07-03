@@ -9,7 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 data class ContinueState(
-    val levelIndex: Int,
+    val stageIndex: Int,
     val playfieldType: PlayfieldType,
     val totalPoints: Int,
     val mambaPosition: Point,
@@ -21,12 +21,12 @@ data class ContinueState(
     val occupiedAreaPercentageLast: Double,
     val elapsedDurationMillis: Long,
     val remainingLives: Int,
-    val lifeBonusAwardedForCurrentLevel: Boolean
+    val lifeBonusAwardedForCurrentStage: Boolean
 )
 
 class Continue {
     companion object {
-        private const val continueVersion = 6
+        private const val continueVersion = 7
         private var allowSaveOnBack = true
     }
 
@@ -61,7 +61,7 @@ class Continue {
             return
         }
         val state = ContinueState(
-            levelIndex = gameplay.currentlevel,
+            stageIndex = gameplay.currentStageIndex,
             playfieldType = Masterdata.playfieldType,
             totalPoints = Masterdata.totalPoints,
             mambaPosition = Masterdata.mambaPosition.deepCopy(),
@@ -73,7 +73,7 @@ class Continue {
             occupiedAreaPercentageLast = Masterdata.occupiedAreaPercentageLast,
             elapsedDurationMillis = Masterdata.currentGameDurationMillis(),
             remainingLives = Masterdata.remainingLives,
-            lifeBonusAwardedForCurrentLevel = Masterdata.lifeBonusAwardedForCurrentLevel
+            lifeBonusAwardedForCurrentStage = Masterdata.lifeBonusAwardedForCurrentStage
         )
         saveState(activity, state)
     }
@@ -104,11 +104,11 @@ class Continue {
     }
 
     /**
-     * Liest einen Continue-Spielstand und verwirft ungueltige Levelindizes.
+     * Liest einen Continue-Spielstand und verwirft ungueltige Stage-Indizes.
      */
     fun readValidState(activity: Activity): ContinueState? {
         val state = readState(activity) ?: return null
-        if (state.levelIndex < 0) {
+        if (state.stageIndex < 0) {
             return null
         }
         return state
@@ -122,8 +122,8 @@ class Continue {
         spider: Spider,
         state: ContinueState
     ): ContinueState {
-        if (state.levelIndex < 0) {
-            throw IllegalArgumentException("Invalid continue level index.")
+        if (state.stageIndex < 0) {
+            throw IllegalArgumentException("Invalid continue stage index.")
         }
 
         Masterdata.defaults(activity)
@@ -131,7 +131,7 @@ class Continue {
         Masterdata.totalPoints = state.totalPoints
         Masterdata.occupiedAreaPercentageLast = state.occupiedAreaPercentageLast
         Masterdata.remainingLives = state.remainingLives.coerceAtLeast(0)
-        Masterdata.lifeBonusAwardedForCurrentLevel = state.lifeBonusAwardedForCurrentLevel
+        Masterdata.lifeBonusAwardedForCurrentStage = state.lifeBonusAwardedForCurrentStage
         Masterdata.mambaPosition = state.mambaPosition.deepCopy()
         Masterdata.spiderPosition = state.spiderPosition.deepCopy()
         Masterdata.replaceSpiderWayPoints(state.spiderWayPoints)
@@ -145,7 +145,7 @@ class Continue {
         Masterdata.updatePointsText(activity, Masterdata.totalPoints)
         Masterdata.updateLivesText(activity)
         Masterdata.updateOccupiedAreaText(activity)
-        Masterdata.updateLevelAreaText(activity, (state.levelIndex + 1).toString())
+        Masterdata.updateStageAreaText(activity, (state.stageIndex + 1).toString())
 
         spider.ensureSpiderNetsView()
         spider.ensureSpiderWayLine()
@@ -159,7 +159,7 @@ class Continue {
     private fun saveState(activity: Activity, state: ContinueState) {
         val json = JSONObject().apply {
             put("version", continueVersion)
-            put("levelIndex", state.levelIndex)
+            put("stageIndex", state.stageIndex)
             put("playfieldType", state.playfieldType.storageValue)
             put("totalPoints", state.totalPoints)
             put("mambaPosition", encodePoint(state.mambaPosition))
@@ -171,7 +171,7 @@ class Continue {
             put("occupiedAreaPercentageLast", state.occupiedAreaPercentageLast)
             put("elapsedDurationMillis", state.elapsedDurationMillis)
             put("remainingLives", state.remainingLives)
-            put("lifeBonusAwardedForCurrentLevel", state.lifeBonusAwardedForCurrentLevel)
+            put("lifeBonusAwardedForCurrentStage", state.lifeBonusAwardedForCurrentStage)
         }
         ConfigMainHelper().writeContinueValues(activity, json.toString())
         ConfigMainHelper().writeContinue(activity, true)
@@ -187,7 +187,11 @@ class Continue {
             if (version !in 2..continueVersion) {
                 return null
             }
-            val levelIndex = json.getInt("levelIndex")
+            val stageIndex = if (json.has("stageIndex")) {
+                json.getInt("stageIndex")
+            } else {
+                json.getInt("levelIndex")
+            }
             val playfieldType = if (version >= 6) {
                 PlayfieldType.fromStorageValue(json.optString("playfieldType"))
             } else {
@@ -207,9 +211,13 @@ class Continue {
             val occupiedAreaPercentageLast = json.optDouble("occupiedAreaPercentageLast", 0.0)
             val elapsedDurationMillis = json.optLong("elapsedDurationMillis", 0L)
             val remainingLives = json.optInt("remainingLives", 0)
-            val lifeBonusAwardedForCurrentLevel = json.optBoolean("lifeBonusAwardedForCurrentLevel", false)
+            val lifeBonusAwardedForCurrentStage = if (json.has("lifeBonusAwardedForCurrentStage")) {
+                json.optBoolean("lifeBonusAwardedForCurrentStage", false)
+            } else {
+                json.optBoolean("lifeBonusAwardedForCurrentLevel", false)
+            }
             ContinueState(
-                levelIndex = levelIndex,
+                stageIndex = stageIndex,
                 playfieldType = playfieldType,
                 totalPoints = totalPoints,
                 mambaPosition = mambaPosition,
@@ -221,7 +229,7 @@ class Continue {
                 occupiedAreaPercentageLast = occupiedAreaPercentageLast,
                 elapsedDurationMillis = elapsedDurationMillis,
                 remainingLives = remainingLives,
-                lifeBonusAwardedForCurrentLevel = lifeBonusAwardedForCurrentLevel
+                lifeBonusAwardedForCurrentStage = lifeBonusAwardedForCurrentStage
             )
         } catch (e: Exception) {
             null

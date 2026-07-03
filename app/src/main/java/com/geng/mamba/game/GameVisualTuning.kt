@@ -10,6 +10,8 @@ object GameVisualTuning {
 
     private const val creatureSizeRatioOfShortSide = 0.04f
     private const val minimumCreatureSizePx = 24f
+    private const val spawnSafetyDistanceRatioOfShortSide = 0.20f
+    private const val spawnSafetyCollisionMultiplier = 4f
 
     fun spiderSizePx(): Float {
         return creatureBaseSizePx() * spiderVisualScale
@@ -21,6 +23,16 @@ object GameVisualTuning {
 
     fun collisionBoxPx(): Float {
         return maxOf(spiderSizePx(), mambaSizePx()) * 1.15f
+    }
+
+    /**
+     * Mindestabstand eines Spinnen-Spawns zur gesamten Mamba-Koerperlinie.
+     */
+    fun spawnSafetyDistancePx(): Float {
+        return maxOf(
+            playfieldShortSidePx() * spawnSafetyDistanceRatioOfShortSide,
+            collisionBoxPx() * spawnSafetyCollisionMultiplier
+        )
     }
 
     private fun creatureBaseSizePx(): Float {

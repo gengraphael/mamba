@@ -2,7 +2,7 @@ package com.geng.mamba.game
 
 import kotlin.math.pow
 
-class Levelconfig {
+class StageConfig {
     private val baseSpeed = 10000
     private val minimumMambaSpeed = 180
     private val minimumSpiderSpeed = 260
@@ -10,53 +10,53 @@ class Levelconfig {
     private val incrementsMamba =  listOf(5,11,17,23,29,31,34,37,41,46,52,58,65,67,69,71,73,75,77,79,81,83,84,85,86)
 
     /**
-     * Erstellt die initiale Level-Liste mit dem Startlevel.
+     * Erstellt die initiale Stage-Liste mit der Startstage.
      */
-    fun getLevels(): MutableList<Level> {
-        return mutableListOf(createLevel(0))
+    fun getStages(): MutableList<Stage> {
+        return mutableListOf(createStage(0))
     }
 
     /**
-     * Stellt sicher, dass ein Level fuer den gewuenschten Index existiert.
+     * Stellt sicher, dass eine Stage fuer den gewuenschten Index existiert.
      */
-    fun ensureLevel(levels: MutableList<Level>, levelIndex: Int): Level {
-        require(levelIndex >= 0) { "Level index must not be negative." }
-        while (levels.size <= levelIndex) {
-            levels.add(createLevel(levels.size))
+    fun ensureStage(stages: MutableList<Stage>, stageIndex: Int): Stage {
+        require(stageIndex >= 0) { "Stage index must not be negative." }
+        while (stages.size <= stageIndex) {
+            stages.add(createStage(stages.size))
         }
-        return levels[levelIndex]
+        return stages[stageIndex]
     }
 
     /**
-     * Baut die Geschwindigkeitskonfiguration fuer ein einzelnes Level.
+     * Baut die Geschwindigkeitskonfiguration fuer eine einzelne Stage.
      */
-    private fun createLevel(levelIndex: Int): Level {
-        if (levelIndex == 0) {
-            return Level(mambaspeed = baseSpeed, mambaamount = 1, spiderspeed = baseSpeed + 300)
+    private fun createStage(stageIndex: Int): Stage {
+        if (stageIndex == 0) {
+            return Stage(mambaspeed = baseSpeed, mambaamount = 1, spiderspeed = baseSpeed + 300)
         }
 
-        return Level(
-            mambaspeed = speedFromIncrement(levelIndex, incrementsMamba, minimumMambaSpeed),
+        return Stage(
+            mambaspeed = speedFromIncrement(stageIndex, incrementsMamba, minimumMambaSpeed),
             mambaamount = 1,
-            spiderspeed = speedFromIncrement(levelIndex, incrementsSpider, minimumSpiderSpeed)
+            spiderspeed = speedFromIncrement(stageIndex, incrementsSpider, minimumSpiderSpeed)
         )
     }
 
     /**
-     * Berechnet aus einem prozentualen Fortschritt die Bewegungszeit pro Level.
+     * Berechnet aus einem prozentualen Fortschritt die Bewegungszeit pro Stage.
      */
-    private fun speedFromIncrement(levelIndex: Int, increments: List<Int>, minimumSpeed: Int): Int {
-        val increment = if (levelIndex <= increments.size) {
-            increments[levelIndex - 1].toDouble()
+    private fun speedFromIncrement(stageIndex: Int, increments: List<Int>, minimumSpeed: Int): Int {
+        val increment = if (stageIndex <= increments.size) {
+            increments[stageIndex - 1].toDouble()
         } else {
-            val extraLevels = levelIndex - increments.size
-            100.0 - ((100.0 - increments.last()) * 0.90.pow(extraLevels.toDouble()))
+            val extraStages = stageIndex - increments.size
+            100.0 - ((100.0 - increments.last()) * 0.90.pow(extraStages.toDouble()))
         }
 
         return ((1.0 - (increment / 100.0)) * baseSpeed).toInt().coerceAtLeast(minimumSpeed)
     }
 }
 
-class Level(val mambaspeed: Int, val mambaamount: Int, val spiderspeed: Int) {
+class Stage(val mambaspeed: Int, val mambaamount: Int, val spiderspeed: Int) {
 
 }

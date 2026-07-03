@@ -9,6 +9,8 @@ import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
 import kotlin.random.Random
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.properties.Delegates
@@ -16,7 +18,11 @@ import kotlin.properties.Delegates
 
 enum class BorderSide { LEFT, RIGHT, TOP, BOTTOM, NONE }
 
-class Spider(val activity: Activity, currentLevel: Level) {
+class Spider(
+    val activity: Activity,
+    currentStage: Stage,
+    private val mamba: Mamba
+) {
     private val layoutParams = RelativeLayout.LayoutParams(
         RelativeLayout.LayoutParams.MATCH_PARENT,
         RelativeLayout.LayoutParams.MATCH_PARENT
@@ -46,7 +52,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
     var pauseGameCallback: (() -> Unit)? = null
     var linkedMambaPauseCallback: ((Boolean) -> Unit)? = null
 
-    var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
+    var currentStage: Stage by Delegates.observable(currentStage) { _, _, _ ->
         Masterdata.occupiedAreaPercentageLast=0.0
         resetSpider()
     }
@@ -55,33 +61,82 @@ class Spider(val activity: Activity, currentLevel: Level) {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
     }
 
-    private fun randomBoundarySpawn(): Pair<Point, Masterdata.MoveDirection> {
+    private data class BoundarySpawnCandidate(
+        val position: Point,
+        val outwardDirection: Masterdata.MoveDirection,
+        val distanceToMamba: Double
+    )
+
+    /**
+     * Waehlt nur Randpunkte, die ausreichend weit vom gesamten Mamba-Koerper entfernt sind.
+     */
+    private fun safeRandomBoundarySpawn(): Pair<Point, Masterdata.MoveDirection> {
         val segments = Masterdata.playableBoundarySegmentsSnapshot()
         if (segments.isEmpty()) {
             return Point(minimalXSpider, minimalYSpider) to Masterdata.MoveDirection.NORTH
         }
-        val (start, end) = segments[Random.nextInt(segments.size)]
-        val position = Point(
-            getRandomValue(minOf(start.x, end.x), maxOf(start.x, end.x)),
-            getRandomValue(minOf(start.y, end.y), maxOf(start.y, end.y))
-        )
+
+        val candidates = mutableListOf<BoundarySpawnCandidate>()
+        val sampleSpacing = (GameVisualTuning.spiderSizePx() / 2f)
+            .roundToInt()
+            .coerceAtLeast(1)
+        segments.forEach { (start, end) ->
+            val segmentLength = hypot(
+                (end.x - start.x).toDouble(),
+                (end.y - start.y).toDouble()
+            )
+            val sampleCount = ceil(segmentLength / sampleSpacing).toInt().coerceAtLeast(1)
+            val outwardDirection = boundaryOutwardDirection(start, end)
+            for (sampleIndex in 0..sampleCount) {
+                val fraction = sampleIndex.toDouble() / sampleCount.toDouble()
+                val position = Point(
+                    (start.x + ((end.x - start.x) * fraction)).roundToInt(),
+                    (start.y + ((end.y - start.y) * fraction)).roundToInt()
+                )
+                candidates.add(
+                    BoundarySpawnCandidate(
+                        position = position,
+                        outwardDirection = outwardDirection,
+                        distanceToMamba = mamba.distanceToBody(position)
+                    )
+                )
+            }
+        }
+
+        val minimumSafeDistance = GameVisualTuning.spawnSafetyDistancePx().toDouble()
+        val safeCandidates = candidates.filter { candidate ->
+            candidate.distanceToMamba >= minimumSafeDistance
+        }
+        val candidatePool = if (safeCandidates.isNotEmpty()) {
+            safeCandidates
+        } else {
+            val maximumDistance = candidates.maxOf { it.distanceToMamba }
+            candidates.filter { it.distanceToMamba >= maximumDistance - 0.5 }
+        }
+        val selected = candidatePool[Random.nextInt(candidatePool.size)]
+        return selected.position.deepCopy() to selected.outwardDirection
+    }
+
+    private fun boundaryOutwardDirection(
+        start: Point,
+        end: Point
+    ): Masterdata.MoveDirection {
         val deltaX = end.x - start.x
         val deltaY = end.y - start.y
-        val outwardDirection = if (abs(deltaX) >= abs(deltaY)) {
+        return if (abs(deltaX) >= abs(deltaY)) {
             if (deltaX >= 0) Masterdata.MoveDirection.NORTH else Masterdata.MoveDirection.SOUTH
         } else {
             if (deltaY >= 0) Masterdata.MoveDirection.EAST else Masterdata.MoveDirection.WEST
         }
-        return position to outwardDirection
     }
 
     /**
-     * Setzt Spinne, Netzlinie und Startbewegung fuer ein neues Level zurueck.
+     * Setzt Spinne, Netzlinie und Startbewegung fuer eine neue Stage zurueck.
      */
     fun resetSpider(){
         resetSpiderNets()
         resetSpiderWayLine()
-        val (spawnPosition, outwardDirection) = randomBoundarySpawn()
+        val (spawnPosition, outwardDirection) = safeRandomBoundarySpawn()
         Masterdata.spiderPosition = spawnPosition
         spiderMovementDirection = outwardDirection
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
@@ -98,7 +153,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         resetSpiderWayLine()
         Masterdata.clearSpiderWayPoints()
         Masterdata.setSpiderWayLineUnbiten(true)
-        val (spawnPosition, outwardDirection) = randomBoundarySpawn()
+        val (spawnPosition, outwardDirection) = safeRandomBoundarySpawn()
         Masterdata.spiderPosition = spawnPosition
         spiderMovementDirection = outwardDirection
         addPoint2SpiderWay(Masterdata.spiderPosition)
@@ -115,6 +170,15 @@ class Spider(val activity: Activity, currentLevel: Level) {
             spiderView.reDraw()
             spiderView.bringToFront()
             ensureSpiderNetsView()
+        }
+    }
+
+    /**
+     * Verschiebt einen zu nah gespeicherten Continue-Spawn auf einen sicheren Randpunkt.
+     */
+    fun ensureSafeDistanceFromMamba() {
+        if (mamba.distanceToBody(Masterdata.spiderPosition) < GameVisualTuning.spawnSafetyDistancePx()) {
+            respawnOnRandomBorder()
         }
     }
 
@@ -264,7 +328,7 @@ class Spider(val activity: Activity, currentLevel: Level) {
         if (!moving || !this::spiderView.isInitialized) {
             return
         }
-        val (speed:Long, distance:Int) = MoveUtil.speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.spiderspeed)
+        val (speed:Long, distance:Int) = MoveUtil.speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentStage.spiderspeed)
 
         var isBoundary = false
         var isBoundaryPrevious = false
@@ -438,12 +502,12 @@ class Spider(val activity: Activity, currentLevel: Level) {
     private fun updatePoints() {
         val currentOccupiedAreaPercentage = Masterdata.occupiedAreaPercentage
         val deltaOccupiedArea = (currentOccupiedAreaPercentage - Masterdata.occupiedAreaPercentageLast).coerceAtLeast(0.0)
-        val levelMultiplier = 1.0 + (ln(currentLevel.spiderspeed.toDouble() + 1.0) / 5.0)
+        val stageMultiplier = 1.0 + (ln(currentStage.spiderspeed.toDouble() + 1.0) / 5.0)
         val progressMultiplier = 1.0 + (currentOccupiedAreaPercentage / 100.0)
         val stepMultiplier = 1.0 + (deltaOccupiedArea / 10.0)
 
         val earnedPoints = if (deltaOccupiedArea > 0.0) {
-            (deltaOccupiedArea * 10.0 * levelMultiplier * progressMultiplier * stepMultiplier)
+            (deltaOccupiedArea * 10.0 * stageMultiplier * progressMultiplier * stepMultiplier)
         } else {
             0.0
         }

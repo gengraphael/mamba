@@ -48,7 +48,7 @@ fun getRandomValue(min: Int, max: Int): Int {
     return Random.nextInt(min, max + 1)
 }
 
-class Mamba(val activity: Activity, currentLevel: Level) {
+class Mamba(val activity: Activity, currentStage: Stage) {
 
     private val layoutParams = RelativeLayout.LayoutParams(
         RelativeLayout.LayoutParams.MATCH_PARENT,
@@ -84,8 +84,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
     private var boarderdistance: Double = Double.POSITIVE_INFINITY
 
 
-    //var currentLevel = level
-    var currentLevel: Level by Delegates.observable(currentLevel) { property, oldValue, newValue ->
+    var currentStage: Stage by Delegates.observable(currentStage) { _, _, _ ->
         resetMamba()
     }
     private fun getLayout(): RelativeLayout? {
@@ -245,6 +244,16 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         return mambapoint.isPointNearTail(position, hitRadius)
     }
 
+    /**
+     * Berechnet den Abstand eines Punkts zum gesamten sichtbaren Mamba-Koerper.
+     */
+    fun distanceToBody(position: Point): Double {
+        if (!this::mambapoint.isInitialized) {
+            return position.distanceTo(Masterdata.mambaPosition)
+        }
+        return mambapoint.distanceToBody(position)
+    }
+
 
     /**
      * Bewegt die Mamba fortlaufend in zufaelligen, gueltigen Abschnitten.
@@ -278,7 +287,7 @@ class Mamba(val activity: Activity, currentLevel: Level) {
         if (!moving || !this::mambapoint.isInitialized) {
             return
         }
-        val (speed:Long, distance:Int) = MoveUtil.speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentLevel.mambaspeed)
+        val (speed:Long, distance:Int) = MoveUtil.speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentStage.mambaspeed)
         var finished = false
         var distanceWalked = 0
 
