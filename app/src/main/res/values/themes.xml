@@ -3,6 +3,7 @@
     <style name="Theme.Sudoku" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:fontFamily">casual</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@drawable/app_launch_screen</item>
         <item name="android:navigationBarColor">@color/mamba_paper</item>
         <item name="colorAccent">@color/mamba_green_dark</item>
     </style>
