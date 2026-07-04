@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Meander</string>
+    <string name="app_name" translatable="false">Trapora</string>
     <string name="btn_main_page_newgame">NEW GAME</string>
     <string name="btn_main_page_continue">CONTINUE</string>
     <string name="btn_main_page_settings" translatable="false">SETTINGS</string>

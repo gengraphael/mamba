@@ -88,4 +88,25 @@
         <item name="android:paddingStart">6dp</item>
         <item name="android:paddingEnd">6dp</item>
     </style>
+
+    <style name="AppBrandLogo" parent="MambaText">
+        <item name="android:fontFamily">casual</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/mamba_green_dark</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">24sp</item>
+        <item name="android:autoSizeMaxTextSize">48sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:shadowColor">@color/mamba_shadow</item>
+        <item name="android:shadowDx">2</item>
+        <item name="android:shadowDy">3</item>
+        <item name="android:shadowRadius">1</item>
+    </style>
+
+    <style name="AppBrandLogo.Large" parent="AppBrandLogo">
+        <item name="android:autoSizeMinTextSize">36sp</item>
+        <item name="android:autoSizeMaxTextSize">72sp</item>
+    </style>
 </resources>
