@@ -144,7 +144,6 @@ class Spider(
         addPoint2SpiderWay(Masterdata.spiderPosition)
         spiderView.setMovementVector(0f, 0f)
         spiderView.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
-        spiderView.reDraw()
         //drawSpiderWayLine()
         startSpider()
     }
@@ -167,8 +166,6 @@ class Spider(
                 Masterdata.spiderPosition.x.toFloat(),
                 Masterdata.spiderPosition.y.toFloat()
             )
-            spiderView.reDraw()
-            spiderView.bringToFront()
             ensureSpiderNetsView()
         }
     }
@@ -303,8 +300,6 @@ class Spider(
                 Masterdata.spiderPosition.x.toFloat(),
                 Masterdata.spiderPosition.y.toFloat()
             )
-            spiderView.reDraw()
-            spiderView.bringToFront()
         }
     }
 
@@ -467,7 +462,6 @@ class Spider(
                         currentSpiderPosition.x.toFloat(),
                         currentSpiderPosition.y.toFloat()
                     )
-                    spiderView.reDraw()
                     drawSpiderWayLine()
                 })
 

@@ -40,8 +40,10 @@ class HowToIllustrationView(
     private val orange = color(R.color.mamba_orange)
     private val red = color(R.color.game_red)
     private val pink = color(R.color.mamba_pink)
-    private val mambaBody = color(R.color.mamba_body)
     private val mambaHead = color(R.color.mamba_head)
+    private val mambaHighlight = color(R.color.mamba_highlight)
+    private val white = color(R.color.white)
+    private val spiderBody = 0xFF303034.toInt()
     private val casualTypeface = Typeface.create("casual", Typeface.BOLD)
 
     override fun onDraw(canvas: Canvas) {
@@ -277,26 +279,116 @@ class HowToIllustrationView(
                 bounds.centerY()
             )
         }
-        canvas.drawPath(path, stroke(mambaBody, line(0.035f)))
-        canvas.drawCircle(bounds.right, bounds.centerY(), size(0.052f), fill(mambaHead))
-        canvas.drawCircle(bounds.right + size(0.012f), bounds.centerY() - size(0.014f), size(0.007f), fill(yellow))
+        canvas.drawPath(path, stroke(ink, line(0.050f)))
+        canvas.drawPath(path, stroke(mambaHead, line(0.037f)))
+        canvas.drawPath(path, stroke(mambaHighlight, line(0.013f)))
+
+        val headX = bounds.right
+        val headY = bounds.centerY()
+        val headRadius = size(0.058f)
+        val headLength = headRadius * 1.65f
+        val headWidth = headRadius * 1.18f
+        val headShape = Path().apply {
+            moveTo(-headLength * 0.20f, 0f)
+            cubicTo(
+                -headLength * 0.10f, -headWidth * 0.24f,
+                headLength * 0.05f, -headWidth * 0.47f,
+                headLength * 0.28f, -headWidth * 0.56f
+            )
+            cubicTo(
+                headLength * 0.55f, -headWidth * 0.64f,
+                headLength * 0.86f, -headWidth * 0.45f,
+                headLength * 0.98f, -headWidth * 0.23f
+            )
+            quadTo(headLength * 1.08f, 0f, headLength * 0.98f, headWidth * 0.23f)
+            cubicTo(
+                headLength * 0.86f, headWidth * 0.45f,
+                headLength * 0.55f, headWidth * 0.64f,
+                headLength * 0.28f, headWidth * 0.56f
+            )
+            cubicTo(
+                headLength * 0.05f, headWidth * 0.47f,
+                -headLength * 0.10f, headWidth * 0.24f,
+                -headLength * 0.20f, 0f
+            )
+            close()
+        }
+        canvas.save()
+        canvas.translate(headX, headY)
+        canvas.drawPath(headShape, fill(ink))
+        canvas.save()
+        canvas.scale(0.91f, 0.84f, headLength * 0.34f, 0f)
+        canvas.drawPath(headShape, fill(mambaHead))
+        canvas.restore()
+
+        val snout = Path().apply {
+            moveTo(headLength * 0.48f, -headWidth * 0.28f)
+            cubicTo(headLength * 0.70f, -headWidth * 0.31f, headLength * 0.91f, -headWidth * 0.22f, headLength * 0.98f, 0f)
+            cubicTo(headLength * 0.91f, headWidth * 0.22f, headLength * 0.70f, headWidth * 0.31f, headLength * 0.48f, headWidth * 0.28f)
+            quadTo(headLength * 0.56f, 0f, headLength * 0.48f, -headWidth * 0.28f)
+            close()
+        }
+        canvas.drawPath(snout, fill(green))
+
+        val eyeX = headLength * 0.46f
+        val eyeOffset = headWidth * 0.39f
+        val eyeRadiusX = headLength * 0.105f
+        val eyeRadiusY = headWidth * 0.125f
+        for (direction in listOf(-1f, 1f)) {
+            val eyeY = direction * eyeOffset
+            canvas.drawOval(
+                RectF(eyeX - eyeRadiusX, eyeY - eyeRadiusY, eyeX + eyeRadiusX, eyeY + eyeRadiusY),
+                fill(white)
+            )
+            canvas.drawCircle(eyeX + eyeRadiusX * 0.18f, eyeY, eyeRadiusY * 0.58f, fill(ink))
+            canvas.drawCircle(eyeX, eyeY - eyeRadiusY * 0.20f, eyeRadiusY * 0.14f, fill(white))
+        }
+        val nostrilRadius = headWidth * 0.04f
+        canvas.drawCircle(headLength * 0.88f, -headWidth * 0.15f, nostrilRadius, fill(ink))
+        canvas.drawCircle(headLength * 0.88f, headWidth * 0.15f, nostrilRadius, fill(ink))
+
+        val tongueStart = headLength * 0.94f
+        val tongueEnd = headLength * 1.40f
+        canvas.drawLine(tongueStart, 0f, tongueEnd, 0f, stroke(pink, line(0.009f)))
+        canvas.drawLine(tongueEnd, 0f, tongueEnd + headRadius * 0.28f, -headRadius * 0.18f, stroke(pink, line(0.007f)))
+        canvas.drawLine(tongueEnd, 0f, tongueEnd + headRadius * 0.28f, headRadius * 0.18f, stroke(pink, line(0.007f)))
+        canvas.restore()
     }
 
     private fun drawSpider(canvas: Canvas, centerX: Float, centerY: Float, radius: Float) {
         val legPaint = stroke(ink, (radius * 0.16f).coerceAtLeast(2f))
         for (direction in listOf(-1f, 1f)) {
-            for (offset in listOf(-0.65f, -0.20f, 0.20f, 0.65f)) {
+            for (offset in listOf(-0.66f, -0.22f, 0.22f, 0.66f)) {
+                val kneeX = centerX + direction * radius * 1.08f
+                val kneeY = centerY + offset * radius * 1.05f
                 canvas.drawLine(
-                    centerX + direction * radius * 0.45f,
-                    centerY + offset * radius,
-                    centerX + direction * radius * 1.35f,
-                    centerY + offset * radius * 1.35f,
+                    centerX + direction * radius * 0.68f,
+                    centerY + offset * radius * 0.70f,
+                    kneeX,
+                    kneeY,
+                    legPaint
+                )
+                canvas.drawLine(
+                    kneeX,
+                    kneeY,
+                    centerX + direction * radius * 1.55f,
+                    centerY + offset * radius * 1.55f,
                     legPaint
                 )
             }
         }
-        canvas.drawCircle(centerX, centerY, radius, fill(ink))
-        canvas.drawCircle(centerX + radius * 0.25f, centerY - radius * 0.20f, radius * 0.13f, fill(yellow))
+        canvas.drawCircle(centerX, centerY, radius * 1.10f, fill(ink))
+        canvas.drawCircle(centerX, centerY, radius, fill(spiderBody))
+        val eyeRadius = radius * 0.30f
+        for (direction in listOf(-1f, 1f)) {
+            val eyeX = centerX + direction * radius * 0.31f
+            val eyeY = centerY - radius * 0.12f
+            canvas.drawCircle(eyeX, eyeY, eyeRadius, fill(white))
+            canvas.drawCircle(eyeX, eyeY, eyeRadius * 0.48f, fill(ink))
+            canvas.drawCircle(eyeX - eyeRadius * 0.15f, eyeY - eyeRadius * 0.18f, eyeRadius * 0.14f, fill(white))
+        }
+        canvas.drawCircle(centerX - radius * 0.57f, centerY + radius * 0.31f, radius * 0.10f, fill(pink))
+        canvas.drawCircle(centerX + radius * 0.57f, centerY + radius * 0.31f, radius * 0.10f, fill(pink))
     }
 
     private fun drawArrow(

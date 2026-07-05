@@ -131,7 +131,6 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             PointF(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat()),
             PointF(1f, 0f)
         )
-        mambapoint.reDraw()
         startMamba()
 
 //        if(false){
@@ -231,8 +230,6 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 Masterdata.mambaPosition.x.toFloat(),
                 Masterdata.mambaPosition.y.toFloat()
             )
-            mambapoint.reDraw()
-            mambapoint.bringToFront()
         }
     }
 
@@ -348,8 +345,6 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                     }
                     //movedots(mambapoint.circleX-distance, mambapoint.circleY)
                     mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
-                    mambapoint.reDraw()
-                    mambapoint.bringToFront()
                 })
 
                 if (moving && this::callback.isInitialized) {

@@ -4,9 +4,11 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
-import kotlin.math.PI
+import androidx.core.content.ContextCompat
+import com.geng.mamba.R
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.min
@@ -27,9 +29,23 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
     private var movementAngle: Float = 0f
     private var movementStrength: Float = 0f
 
+    private val highlightRect = RectF()
+    private val fangPath = Path()
+
+    private val bodyOutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFF101010.toInt()
+    }
+
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0xFF1B1B1B.toInt()
+        color = 0xFF303034.toInt()
+    }
+
+    private val bodyHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFF4A4A50.toInt()
+        alpha = 190
     }
 
     private val eyeWhitePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -42,6 +58,20 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         color = 0xFF000000.toInt()
     }
 
+    private val eyeGlintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFFFFFFFF.toInt()
+    }
+
+    private val cheekPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+
+    private val fangPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFFFFFFFF.toInt()
+    }
+
     private val legPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         color = 0xFF1B1B1B.toInt()
@@ -49,7 +79,7 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
     }
 
     init {
-        setLayerType(LAYER_TYPE_HARDWARE, null)
+        cheekPaint.color = ContextCompat.getColor(context, R.color.mamba_pink)
     }
 
     /**
@@ -58,62 +88,44 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val bodyRadius = radius
-        val spikeRadius = radius * 1.15f
-        val spikeCount = 24
-
-        val bodyPath = Path()
-        for (i in 0 until spikeCount) {
-            val angle = (2.0 * PI * i / spikeCount).toFloat()
-            val localRadius = if (i % 2 == 0) spikeRadius else bodyRadius
-            val x = centerX + cos(angle) * localRadius
-            val y = centerY + sin(angle) * localRadius
-            if (i == 0) {
-                bodyPath.moveTo(x, y)
-            } else {
-                bodyPath.lineTo(x, y)
-            }
-        }
-        bodyPath.close()
-        canvas.drawPath(bodyPath, bodyPaint)
-
         drawLegs(canvas, bodyRadius)
+        canvas.drawCircle(centerX, centerY, bodyRadius * 1.08f, bodyOutlinePaint)
+        canvas.drawCircle(centerX, centerY, bodyRadius, bodyPaint)
+        highlightRect.set(
+            centerX - bodyRadius * 0.58f,
+            centerY - bodyRadius * 0.62f,
+            centerX + bodyRadius * 0.22f,
+            centerY - bodyRadius * 0.08f
+        )
+        canvas.drawOval(highlightRect, bodyHighlightPaint)
         drawEyes(canvas, bodyRadius)
+        drawCheeksAndFangs(canvas, bodyRadius)
     }
 
     /**
      * Zeichnet die Beine mit leichter Bewegung anhand der aktuellen Laufrichtung.
      */
     private fun drawLegs(canvas: Canvas, bodyRadius: Float) {
-        val legLength = bodyRadius * 1.25f
-        val legWidth = maxOf(4f, bodyRadius * 0.15f)
+        val legWidth = maxOf(2.5f, bodyRadius * 0.18f)
         legPaint.strokeWidth = legWidth
 
-        val baseAngles = listOf(
-            315f, 340f, 365f, 390f,
-            150f, 175f, 200f, 225f
-        )
-
-        baseAngles.forEachIndexed { index, baseAngle ->
-            val angleRad = Math.toRadians(baseAngle.toDouble()).toFloat()
-            val swing = if (moving) sin(legPhase + index) * 0.35f else 0.08f
-            val tilt = (movementStrength * 0.1f) * cos(movementAngle - angleRad)
-            val finalAngle = angleRad + swing + tilt
-
-            val anchorX = centerX + cos(angleRad) * (bodyRadius * 0.85f)
-            val anchorY = centerY + sin(angleRad) * (bodyRadius * 0.85f)
-
-            val midX = anchorX + cos(finalAngle) * (legLength * 0.5f)
-            val midY = anchorY + sin(finalAngle) * (legLength * 0.5f)
-            val endX = anchorX + cos(finalAngle) * legLength
-            val endY = anchorY + sin(finalAngle) * legLength
-
-            val controlX = midX + cos(finalAngle + 0.9f) * (legLength * 0.2f)
-            val controlY = midY + sin(finalAngle + 0.9f) * (legLength * 0.2f)
-
-            val path = Path()
-            path.moveTo(anchorX, anchorY)
-            path.quadTo(controlX, controlY, endX, endY)
-            canvas.drawPath(path, legPaint)
+        var legIndex = 0
+        for (sideIndex in 0..1) {
+            val side = if (sideIndex == 0) -1f else 1f
+            for (leg in 0..3) {
+                val vertical = (leg - 1.5f) * 0.44f
+                val walkSwing = if (moving) sin(legPhase + legIndex * 0.85f) * bodyRadius * 0.20f else 0f
+                val directionTilt = movementStrength * sin(movementAngle) * bodyRadius * 0.10f
+                val anchorX = centerX + side * bodyRadius * 0.72f
+                val anchorY = centerY + vertical * bodyRadius * 0.72f
+                val kneeX = centerX + side * bodyRadius * 1.28f
+                val kneeY = centerY + vertical * bodyRadius * 1.12f - walkSwing * 0.45f
+                val footX = centerX + side * bodyRadius * 1.68f
+                val footY = centerY + vertical * bodyRadius * 1.58f + walkSwing + directionTilt
+                canvas.drawLine(anchorX, anchorY, kneeX, kneeY, legPaint)
+                canvas.drawLine(kneeX, kneeY, footX, footY, legPaint)
+                legIndex++
+            }
         }
     }
 
@@ -121,10 +133,10 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
      * Zeichnet Augen und Pupillen mit Blickrichtung zur aktuellen Bewegung.
      */
     private fun drawEyes(canvas: Canvas, bodyRadius: Float) {
-        val eyeRadius = bodyRadius * 0.28f
-        val pupilRadius = eyeRadius * 0.45f
-        val eyeOffsetX = bodyRadius * 0.35f
-        val eyeOffsetY = bodyRadius * -0.1f
+        val eyeRadius = bodyRadius * 0.30f
+        val pupilRadius = eyeRadius * 0.48f
+        val eyeOffsetX = bodyRadius * 0.31f
+        val eyeOffsetY = bodyRadius * -0.12f
 
         val leftEyeX = centerX - eyeOffsetX
         val rightEyeX = centerX + eyeOffsetX
@@ -133,11 +145,37 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         canvas.drawCircle(leftEyeX, eyeY, eyeRadius, eyeWhitePaint)
         canvas.drawCircle(rightEyeX, eyeY, eyeRadius, eyeWhitePaint)
 
-        val pupilShiftX = movementStrength * 0.2f * cos(movementAngle)
-        val pupilShiftY = movementStrength * 0.2f * sin(movementAngle)
+        val pupilShiftX = bodyRadius * 0.12f * movementStrength * cos(movementAngle)
+        val pupilShiftY = bodyRadius * 0.12f * movementStrength * sin(movementAngle)
 
         canvas.drawCircle(leftEyeX + pupilShiftX, eyeY + pupilShiftY, pupilRadius, pupilPaint)
         canvas.drawCircle(rightEyeX + pupilShiftX, eyeY + pupilShiftY, pupilRadius, pupilPaint)
+        val glintRadius = pupilRadius * 0.28f
+        canvas.drawCircle(leftEyeX + pupilShiftX - pupilRadius * 0.20f, eyeY + pupilShiftY - pupilRadius * 0.20f, glintRadius, eyeGlintPaint)
+        canvas.drawCircle(rightEyeX + pupilShiftX - pupilRadius * 0.20f, eyeY + pupilShiftY - pupilRadius * 0.20f, glintRadius, eyeGlintPaint)
+    }
+
+    private fun drawCheeksAndFangs(canvas: Canvas, bodyRadius: Float) {
+        val cheekY = centerY + bodyRadius * 0.31f
+        val cheekOffset = bodyRadius * 0.57f
+        val cheekRadius = maxOf(1.2f, bodyRadius * 0.10f)
+        canvas.drawCircle(centerX - cheekOffset, cheekY, cheekRadius, cheekPaint)
+        canvas.drawCircle(centerX + cheekOffset, cheekY, cheekRadius, cheekPaint)
+
+        val fangTop = centerY + bodyRadius * 0.39f
+        val fangBottom = centerY + bodyRadius * 0.67f
+        val fangHalfWidth = bodyRadius * 0.12f
+        val fangOffset = bodyRadius * 0.19f
+        fangPath.rewind()
+        fangPath.moveTo(centerX - fangOffset - fangHalfWidth, fangTop)
+        fangPath.lineTo(centerX - fangOffset + fangHalfWidth, fangTop)
+        fangPath.lineTo(centerX - fangOffset, fangBottom)
+        fangPath.close()
+        fangPath.moveTo(centerX + fangOffset - fangHalfWidth, fangTop)
+        fangPath.lineTo(centerX + fangOffset + fangHalfWidth, fangTop)
+        fangPath.lineTo(centerX + fangOffset, fangBottom)
+        fangPath.close()
+        canvas.drawPath(fangPath, fangPaint)
     }
 
     fun setLimits(_limitxmin: Float, _limitxmax: Float, _limitymin: Float, _limitymax: Float) {
@@ -150,10 +188,12 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
 
     fun setSize(size: Float) {
         radius = size / 2f
+        invalidate()
     }
 
     fun setMoving(isMoving: Boolean) {
         moving = isMoving
+        invalidate()
     }
 
     /**
@@ -191,6 +231,7 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         if (moving) {
             legPhase = (legPhase + 0.35f) % (2f * Math.PI.toFloat())
         }
+        invalidate()
     }
 
     /**
@@ -219,4 +260,5 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
     private fun floatEquals(a: Float, b: Float, epsilon: Float = 1e-6f): Boolean {
         return kotlin.math.abs(a - b) < epsilon
     }
+
 }

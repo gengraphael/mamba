@@ -13,7 +13,6 @@ import com.geng.mamba.R
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.min
-import kotlin.math.roundToInt
 import kotlin.math.sin
 
 class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
@@ -37,6 +36,18 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private var limitymax = 0f
     private var limits = false
 
+    private val bodyPath = Path()
+    private val tonguePath = Path()
+    private val tongueForkPath = Path()
+    private val headShapePath = Path()
+    private val snoutShapePath = Path()
+    private val eyeRect = RectF()
+
+    private val bodyOutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
     private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -48,6 +59,12 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         strokeJoin = Paint.Join.ROUND
     }
     private val headPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val headOutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val muzzlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
     private val tonguePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -62,12 +79,17 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val pupilPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val eyeGlintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val faceDetailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
     private var tonguePhase = 0f
     private var lastMovement = 0f
     private var moving = true
 
     init {
-        setLayerType(LAYER_TYPE_HARDWARE, null)
         updatePaints()
     }
 
@@ -132,51 +154,58 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             } else {
                 0f
             }
+            if (moving && lastMovement > 0f) {
+                tonguePhase = (tonguePhase + 0.08f + (lastMovement * 0.0025f)) %
+                    (2f * Math.PI.toFloat())
+            }
             trimToLength()
         }
         invalidate()
     }
 
     fun isPointNearTail(point: Point, hitRadius: Float): Boolean {
-        val snapshot = pointsSnapshot()
-        if (snapshot.size < 4) {
-            return false
-        }
-        val hitPoint = point.deepCopy()
-        val tailStartIndex = 2
-        for (index in tailStartIndex until snapshot.size - 1) {
-            val start = snapshot[index].toPoint()
-            val end = snapshot[index + 1].toPoint()
-            if (hitPoint.distanceToSegment(start, end) <= hitRadius) {
-                return true
+        return synchronized(pointsLock) {
+            if (points.size < 4) {
+                return@synchronized false
             }
+            for (index in 2 until points.size - 1) {
+                if (distanceToSegment(point.x.toFloat(), point.y.toFloat(), points[index], points[index + 1]) <= hitRadius) {
+                    return@synchronized true
+                }
+            }
+            false
         }
-        return false
     }
 
     /**
      * Liefert den kleinsten Abstand eines Punkts zur kompletten Mamba-Koerperlinie.
      */
     fun distanceToBody(point: Point): Double {
-        val snapshot = pointsSnapshot()
-        if (snapshot.isEmpty()) {
-            return Double.POSITIVE_INFINITY
-        }
-        if (snapshot.size == 1) {
-            return point.distanceTo(snapshot.first().toPoint())
-        }
-
-        var minimumDistance = Double.POSITIVE_INFINITY
-        for (index in 0 until snapshot.size - 1) {
-            val distance = point.distanceToSegment(
-                snapshot[index].toPoint(),
-                snapshot[index + 1].toPoint()
-            )
-            if (distance < minimumDistance) {
-                minimumDistance = distance
+        return synchronized(pointsLock) {
+            if (points.isEmpty()) {
+                return@synchronized Double.POSITIVE_INFINITY
             }
+            if (points.size == 1) {
+                return@synchronized hypot(
+                    (point.x - points[0].x).toDouble(),
+                    (point.y - points[0].y).toDouble()
+                )
+            }
+
+            var minimumDistance = Double.POSITIVE_INFINITY
+            for (index in 0 until points.size - 1) {
+                val distance = distanceToSegment(
+                    point.x.toFloat(),
+                    point.y.toFloat(),
+                    points[index],
+                    points[index + 1]
+                ).toDouble()
+                if (distance < minimumDistance) {
+                    minimumDistance = distance
+                }
+            }
+            minimumDistance
         }
-        return minimumDistance
     }
 
     /**
@@ -199,47 +228,132 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
      */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val snapshot = pointsSnapshot()
-        if (snapshot.size < 2) {
-            return
+        var headX = 0f
+        var headY = 0f
+        var nextX = 0f
+        var nextY = 0f
+        bodyPath.rewind()
+        synchronized(pointsLock) {
+            if (points.size < 2) {
+                return
+            }
+            headX = points[0].x
+            headY = points[0].y
+            nextX = points[1].x
+            nextY = points[1].y
+            bodyPath.moveTo(headX, headY)
+            for (index in 1 until points.size) {
+                bodyPath.lineTo(points[index].x, points[index].y)
+            }
         }
 
-        val bodyPath = Path()
-        bodyPath.moveTo(snapshot[0].x, snapshot[0].y)
-        for (i in 1 until snapshot.size) {
-            bodyPath.lineTo(snapshot[i].x, snapshot[i].y)
-        }
-
+        canvas.drawPath(bodyPath, bodyOutlinePaint)
         canvas.drawPath(bodyPath, bodyPaint)
         canvas.drawPath(bodyPath, bodyHighlightPaint)
-        drawHead(canvas, snapshot)
+        drawHead(canvas, headX, headY, nextX, nextY)
     }
 
     /**
      * Zeichnet den Kopf in Bewegungsrichtung inklusive Augen und Zunge.
      */
-    private fun drawHead(canvas: Canvas, snapshot: List<PointF>) {
-        val head = snapshot[0]
-        val next = snapshot.getOrNull(1) ?: head
-        val angle = atan2(head.y - next.y, head.x - next.x)
-        val headWidth = config.bodyWidth * 1.25f
-        val headLength = config.headLength
+    private fun drawHead(canvas: Canvas, headX: Float, headY: Float, nextX: Float, nextY: Float) {
+        val angle = atan2(headY - nextY, headX - nextX)
+        val headWidth = config.bodyWidth * 1.55f
+        val headLength = config.headLength * 1.08f
         canvas.save()
-        canvas.translate(head.x, head.y)
+        canvas.translate(headX, headY)
         canvas.rotate(Math.toDegrees(angle.toDouble()).toFloat())
-        val headRect = RectF(0f, -headWidth / 2f, headLength, headWidth / 2f)
-        canvas.drawOval(headRect, headPaint)
+
+        configureHeadShape(headShapePath, headLength, headWidth)
+        canvas.drawPath(headShapePath, headOutlinePaint)
+        canvas.save()
+        canvas.scale(0.91f, 0.84f, headLength * 0.34f, 0f)
+        canvas.drawPath(headShapePath, headPaint)
+        canvas.restore()
+
+        configureSnoutPatch(snoutShapePath, headLength, headWidth)
+        canvas.drawPath(snoutShapePath, muzzlePaint)
         drawTongue(canvas, headLength, headWidth)
 
-        val eyeOffsetX = headLength * 0.65f
-        val eyeOffsetY = headWidth * 0.22f
-        val eyeRadius = headWidth * 0.14f
-        val pupilRadius = eyeRadius * 0.5f
-        canvas.drawCircle(eyeOffsetX, -eyeOffsetY, eyeRadius, eyePaint)
-        canvas.drawCircle(eyeOffsetX, eyeOffsetY, eyeRadius, eyePaint)
-        canvas.drawCircle(eyeOffsetX, -eyeOffsetY, pupilRadius, pupilPaint)
-        canvas.drawCircle(eyeOffsetX, eyeOffsetY, pupilRadius, pupilPaint)
+        val eyeOffsetX = headLength * 0.46f
+        val eyeOffsetY = headWidth * 0.39f
+        val eyeRadiusX = headLength * 0.105f
+        val eyeRadiusY = headWidth * 0.125f
+        val pupilRadius = eyeRadiusY * 0.58f
+        val pupilShift = eyeRadiusX * 0.18f
+        drawEye(canvas, eyeOffsetX, -eyeOffsetY, eyeRadiusX, eyeRadiusY, pupilRadius, pupilShift)
+        drawEye(canvas, eyeOffsetX, eyeOffsetY, eyeRadiusX, eyeRadiusY, pupilRadius, pupilShift)
+
+        val nostrilX = headLength * 0.88f
+        val nostrilOffset = headWidth * 0.15f
+        val nostrilRadius = maxOf(1.0f, headWidth * 0.040f)
+        canvas.drawCircle(nostrilX, -nostrilOffset, nostrilRadius, faceDetailPaint)
+        canvas.drawCircle(nostrilX, nostrilOffset, nostrilRadius, faceDetailPaint)
         canvas.restore()
+    }
+
+    private fun drawEye(
+        canvas: Canvas,
+        centerX: Float,
+        centerY: Float,
+        radiusX: Float,
+        radiusY: Float,
+        pupilRadius: Float,
+        pupilShift: Float
+    ) {
+        eyeRect.set(centerX - radiusX, centerY - radiusY, centerX + radiusX, centerY + radiusY)
+        canvas.drawOval(eyeRect, eyePaint)
+        canvas.drawCircle(centerX + pupilShift, centerY, pupilRadius, pupilPaint)
+        canvas.drawCircle(
+            centerX + pupilShift * 0.55f,
+            centerY - pupilRadius * 0.30f,
+            pupilRadius * 0.25f,
+            eyeGlintPaint
+        )
+    }
+
+    private fun configureHeadShape(path: Path, headLength: Float, headWidth: Float) {
+        path.rewind()
+        path.moveTo(-headLength * 0.20f, 0f)
+        path.cubicTo(
+            -headLength * 0.10f, -headWidth * 0.24f,
+            headLength * 0.05f, -headWidth * 0.47f,
+            headLength * 0.28f, -headWidth * 0.56f
+        )
+        path.cubicTo(
+            headLength * 0.55f, -headWidth * 0.64f,
+            headLength * 0.86f, -headWidth * 0.45f,
+            headLength * 0.98f, -headWidth * 0.23f
+        )
+        path.quadTo(headLength * 1.08f, 0f, headLength * 0.98f, headWidth * 0.23f)
+        path.cubicTo(
+            headLength * 0.86f, headWidth * 0.45f,
+            headLength * 0.55f, headWidth * 0.64f,
+            headLength * 0.28f, headWidth * 0.56f
+        )
+        path.cubicTo(
+            headLength * 0.05f, headWidth * 0.47f,
+            -headLength * 0.10f, headWidth * 0.24f,
+            -headLength * 0.20f, 0f
+        )
+        path.close()
+    }
+
+    private fun configureSnoutPatch(path: Path, headLength: Float, headWidth: Float) {
+        path.rewind()
+        path.moveTo(headLength * 0.48f, -headWidth * 0.28f)
+        path.cubicTo(
+            headLength * 0.70f, -headWidth * 0.31f,
+            headLength * 0.91f, -headWidth * 0.22f,
+            headLength * 0.98f, 0f
+        )
+        path.cubicTo(
+            headLength * 0.91f, headWidth * 0.22f,
+            headLength * 0.70f, headWidth * 0.31f,
+            headLength * 0.48f, headWidth * 0.28f
+        )
+        path.quadTo(headLength * 0.56f, 0f, headLength * 0.48f, -headWidth * 0.28f)
+        path.close()
     }
 
     /**
@@ -253,21 +367,24 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         val baseOffset = 0f
         val wiggle = sin(tonguePhase) * headWidth * 0.16f * movementFactor
 
-        val path = Path().apply {
-            moveTo(headLength * 0.92f, baseOffset)
-            quadTo(
-                headLength + tongueLength * 0.35f,
-                baseOffset + wiggle,
-                headLength + tongueLength,
-                baseOffset
-            )
-        }
-        canvas.drawPath(path, tonguePaint)
+        val tongueEndX = headLength + tongueLength
+        tonguePath.rewind()
+        tonguePath.moveTo(headLength * 0.92f, baseOffset)
+        tonguePath.quadTo(
+            headLength + tongueLength * 0.35f,
+            baseOffset + wiggle,
+            tongueEndX,
+            baseOffset
+        )
+        canvas.drawPath(tonguePath, tonguePaint)
 
-        if (moving && lastMovement > 0f) {
-            tonguePhase = (tonguePhase + 0.08f + (lastMovement * 0.0025f)) % (2f * Math.PI.toFloat())
-            postInvalidateOnAnimation()
-        }
+        val forkLength = tongueLength * 0.28f
+        tongueForkPath.rewind()
+        tongueForkPath.moveTo(tongueEndX, baseOffset)
+        tongueForkPath.lineTo(tongueEndX + forkLength, baseOffset - forkLength * 0.55f)
+        tongueForkPath.moveTo(tongueEndX, baseOffset)
+        tongueForkPath.lineTo(tongueEndX + forkLength, baseOffset + forkLength * 0.55f)
+        canvas.drawPath(tongueForkPath, tonguePaint)
     }
 
     /**
@@ -293,10 +410,10 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
                     current.x + (next.x - current.x) * ratio,
                     current.y + (next.y - current.y) * ratio
                 )
-                val keep = points.subList(0, index + 1).toMutableList()
-                keep.add(newTail)
-                points.clear()
-                points.addAll(keep)
+                points[index + 1] = newTail
+                if (index + 2 < points.size) {
+                    points.subList(index + 2, points.size).clear()
+                }
                 return
             }
         }
@@ -306,13 +423,20 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
      * Aktualisiert alle Paint-Objekte anhand der aktuellen View-Konfiguration.
      */
     private fun updatePaints() {
+        bodyOutlinePaint.strokeWidth = config.bodyWidth * 1.34f
+        bodyOutlinePaint.color = ContextCompat.getColor(context, R.color.mamba_ink)
         bodyPaint.strokeWidth = config.bodyWidth
-        bodyPaint.color = ContextCompat.getColor(context, R.color.mamba_body)
-        bodyHighlightPaint.strokeWidth = config.bodyWidth * 0.55f
+        bodyPaint.color = ContextCompat.getColor(context, R.color.mamba_head)
+        bodyHighlightPaint.strokeWidth = config.bodyWidth * 0.38f
         bodyHighlightPaint.color = ContextCompat.getColor(context, R.color.mamba_highlight)
+        bodyHighlightPaint.alpha = 210
+        headOutlinePaint.color = ContextCompat.getColor(context, R.color.mamba_ink)
         headPaint.color = ContextCompat.getColor(context, R.color.mamba_head)
-        eyePaint.color = ContextCompat.getColor(context, R.color.mamba_eye)
+        muzzlePaint.color = ContextCompat.getColor(context, R.color.mamba_green)
+        eyePaint.color = ContextCompat.getColor(context, R.color.white)
         pupilPaint.color = ContextCompat.getColor(context, R.color.mamba_pupil)
+        eyeGlintPaint.color = ContextCompat.getColor(context, R.color.white)
+        faceDetailPaint.color = ContextCompat.getColor(context, R.color.mamba_ink)
     }
 
     /**
@@ -328,13 +452,17 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         )
     }
 
-    private fun pointsSnapshot(): List<PointF> {
-        return synchronized(pointsLock) {
-            points.map { PointF(it.x, it.y) }
+    private fun distanceToSegment(pointX: Float, pointY: Float, start: PointF, end: PointF): Float {
+        val dx = end.x - start.x
+        val dy = end.y - start.y
+        val lengthSquared = dx * dx + dy * dy
+        if (lengthSquared <= 0f) {
+            return hypot(pointX - start.x, pointY - start.y)
         }
-    }
-
-    private fun PointF.toPoint(): Point {
-        return Point(x.roundToInt(), y.roundToInt())
+        val projection = (((pointX - start.x) * dx + (pointY - start.y) * dy) / lengthSquared)
+            .coerceIn(0f, 1f)
+        val closestX = start.x + projection * dx
+        val closestY = start.y + projection * dy
+        return hypot(pointX - closestX, pointY - closestY)
     }
 }
