@@ -43,12 +43,49 @@ class PlayfieldTypeTest {
     }
 
     @Test
+    fun plusShape_keepsOnlyTheCentralHorizontalAndVerticalArms() {
+        val polygon = createPlayfieldPolygon(PlayfieldType.PLUS_SHAPE, 0, 1000, 0, 1000)
+
+        assertTrue(isPointInsidePolygon(Point(500, 100), polygon))
+        assertTrue(isPointInsidePolygon(Point(100, 500), polygon))
+        assertFalse(isPointInsidePolygon(Point(100, 100), polygon))
+        assertEquals(510_000.0, areaOf(polygon), 0.0)
+    }
+
+    @Test
+    fun eShape_opensBothGapsToTheRight() {
+        val polygon = createPlayfieldPolygon(PlayfieldType.E_SHAPE, 0, 1000, 0, 1000)
+
+        assertTrue(isPointInsidePolygon(Point(900, 100), polygon))
+        assertFalse(isPointInsidePolygon(Point(900, 300), polygon))
+        assertTrue(isPointInsidePolygon(Point(700, 500), polygon))
+        assertFalse(isPointInsidePolygon(Point(900, 500), polygon))
+        assertTrue(isPointInsidePolygon(Point(900, 900), polygon))
+        assertEquals(700_000.0, areaOf(polygon), 0.0)
+    }
+
+    @Test
+    fun zigzagShape_connectsOffsetTopAndBottomBars() {
+        val polygon = createPlayfieldPolygon(PlayfieldType.ZIGZAG_SHAPE, 0, 1000, 0, 1000)
+
+        assertTrue(isPointInsidePolygon(Point(100, 100), polygon))
+        assertFalse(isPointInsidePolygon(Point(900, 100), polygon))
+        assertTrue(isPointInsidePolygon(Point(500, 500), polygon))
+        assertFalse(isPointInsidePolygon(Point(100, 900), polygon))
+        assertTrue(isPointInsidePolygon(Point(900, 900), polygon))
+        assertEquals(707_500.0, areaOf(polygon), 0.0)
+    }
+
+    @Test
     fun storedNames_areNormalizedAndUnknownValuesRemainSquare() {
         PlayfieldType.entries.forEach { type ->
             assertEquals(type, PlayfieldType.fromStorageValue(type.storageValue))
         }
         assertEquals(PlayfieldType.U_SHAPE, PlayfieldType.fromStorageValue("U-Shape"))
         assertEquals(PlayfieldType.H_SHAPE, PlayfieldType.fromStorageValue("hshape"))
+        assertEquals(PlayfieldType.PLUS_SHAPE, PlayfieldType.fromStorageValue("plus"))
+        assertEquals(PlayfieldType.E_SHAPE, PlayfieldType.fromStorageValue("eshape"))
+        assertEquals(PlayfieldType.ZIGZAG_SHAPE, PlayfieldType.fromStorageValue("zshape"))
         assertEquals(PlayfieldType.SQUARE, PlayfieldType.fromStorageValue("unknown"))
     }
 

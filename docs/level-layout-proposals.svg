@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
+  <defs>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <rect width="22" height="22" fill="#B9DDF6"/>
+      <path d="M22 0H0V22" fill="none" stroke="#7FCAF5" stroke-width="2" opacity="0.72"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#202020" flood-opacity="0.20"/>
+    </filter>
+    <style>
+      .title { font: 700 45px sans-serif; fill: #202020; }
+      .subtitle { font: 24px sans-serif; fill: #505050; }
+      .card-title { font: 700 29px sans-serif; fill: #202020; }
+      .card-note { font: 21px sans-serif; fill: #505050; }
+      .shape { fill: url(#grid); stroke: #202020; stroke-width: 8; stroke-linejoin: round; }
+      .badge { fill: #A7D85B; stroke: #202020; stroke-width: 5; }
+      .badge-text { font: 700 25px sans-serif; fill: #202020; text-anchor: middle; dominant-baseline: central; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="1500" fill="#FFF9DF"/>
+  <text x="60" y="62" class="title">Neue Stage-Formen f?r Trapora</text>
+  <text x="60" y="105" class="subtitle">Blau = spielbare Fl?che ? Creme = Au?enbereich / durchlaufbare Aussparung</text>
+
+  <g transform="translate(60 145)">
+    <rect width="520" height="290" rx="28" fill="#FFFFF3" stroke="#F3E8B9" stroke-width="4" filter="url(#shadow)"/>
+    <circle cx="45" cy="43" r="27" class="badge"/><text x="45" y="43" class="badge-text">1</text>
+    <text x="86" y="52" class="card-title">L-Shape</text>
+    <path d="M100 82H225V182H420V245H100Z" class="shape"/>
+    <text x="100" y="275" class="card-note">Asymmetrisch, offene lange Flanke</text>
+  </g>
+
+  <g transform="translate(620 145)">
+    <rect width="520" height="290" rx="28" fill="#FFFFF3" stroke="#F3E8B9" stroke-width="4" filter="url(#shadow)"/>
+    <circle cx="45" cy="43" r="27" class="badge"/><text x="45" y="43" class="badge-text">2</text>
+    <text x="86" y="52" class="card-title">T-Shape</text>
+    <path d="M100 82H420V142H305V245H215V142H100Z" class="shape"/>
+    <text x="100" y="275" class="card-note">Breiter Kopf, schmaler Mittelweg</text>
+  </g>
+
+  <g transform="translate(60 470)">
+    <rect width="520" height="290" rx="28" fill="#FFFFF3" stroke="#F3E8B9" stroke-width="4" filter="url(#shadow)"/>
+    <circle cx="45" cy="43" r="27" class="badge"/><text x="45" y="43" class="badge-text">3</text>
+    <text x="86" y="52" class="card-title">C-Shape</text>
+    <path d="M100 82H420V137H225V190H420V245H100Z" class="shape"/>
+    <text x="100" y="275" class="card-note">Tiefe seitliche Bucht als Au?enraum</text>
+  </g>
+
+  <g transform="translate(620 470)">
+    <rect width="520" height="290" rx="28" fill="#FFFFF3" stroke="#F3E8B9" stroke-width="4" filter="url(#shadow)"/>
+    <circle cx="45" cy="43" r="27" class="badge"/><text x="45" y="43" class="badge-text">4</text>
+    <text x="86" y="52" class="card-title">Plus-Shape</text>
+    <path d="M220 82H300V132H420V195H300V245H220V195H100V132H220Z" class="shape"/>
+    <text x="100" y="275" class="card-note">Vier Arme, taktisches Zentrum</text>
+  </g>
+
+  <g transform="translate(60 795)">
+    <rect width="520" height="290" rx="28" fill="#FFFFF3" stroke="#F3E8B9" stroke-width="4" filter="url(#shadow)"/>
+    <circle cx="45" cy="43" r="27" class="badge"/><text x="45" y="43" class="badge-text">5</text>
+    <text x="86" y="52" class="card-title">E-Shape</text>
+    <path d="M100 82H420V125H220V145H365V182H220V202H420V245H100Z" class="shape"/>
+    <text x="100" y="275" class="card-note">Zwei Buchten, drei lange Arme</text>
+  </g>
+
+  <g transform="translate(620 795)">
+    <rect width="520" height="290" rx="28" fill="#FFFFF3" stroke="#F3E8B9" stroke-width="4" filter="url(#shadow)"/>
+    <circle cx="45" cy="43" r="27" class="badge"/><text x="45" y="43" class="badge-text">6</text>
+    <text x="86" y="52" class="card-title">Zigzag-Shape</text>
+    <path d="M100 82H350V190H420V245H170V137H100Z" class="shape"/>
+    <text x="100" y="275" class="card-note">Versetzte Engstellen und Richtungswechsel</text>
+  </g>
+
+  <g transform="translate(60 1120)">
+    <rect width="520" height="290" rx="28" fill="#FFFFF3" stroke="#F3E8B9" stroke-width="4" filter="url(#shadow)"/>
+    <circle cx="45" cy="43" r="27" class="badge"/><text x="45" y="43" class="badge-text">7</text>
+    <text x="86" y="52" class="card-title">I-Shape</text>
+    <path d="M100 82H420V137H315V190H420V245H100V190H205V137H100Z" class="shape"/>
+    <text x="100" y="275" class="card-note">Zwei breite Zonen mit schmaler Br?cke</text>
+  </g>
+
+  <g transform="translate(620 1120)">
+    <rect width="520" height="290" rx="28" fill="#FFFFF3" stroke="#F3E8B9" stroke-width="4" filter="url(#shadow)"/>
+    <circle cx="45" cy="43" r="27" class="badge"/><text x="45" y="43" class="badge-text">8</text>
+    <text x="86" y="52" class="card-title">Castle-Shape</text>
+    <path d="M100 132H155V82H215V132H305V82H365V132H420V245H100Z" class="shape"/>
+    <text x="100" y="275" class="card-note">Mehrere obere Buchten, breiter Unterbau</text>
+  </g>
+</svg>

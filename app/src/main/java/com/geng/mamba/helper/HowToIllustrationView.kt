@@ -179,19 +179,29 @@ class HowToIllustrationView(
     }
 
     private fun drawStages(canvas: Canvas) {
-        val centers = listOf(0.18f, 0.50f, 0.82f)
-        centers.forEachIndexed { index, center ->
-            val rect = RectF(x(center - 0.12f), y(0.20f), x(center + 0.12f), y(0.78f))
+        val centersX = listOf(0.18f, 0.50f, 0.82f)
+        val centersY = listOf(0.30f, 0.72f)
+        val colors = listOf(green, blue, yellow, orange, pink, gridBlue)
+        repeat(6) { index ->
+            val centerX = centersX[index % centersX.size]
+            val centerY = centersY[index / centersX.size]
+            val rect = RectF(
+                x(centerX - 0.105f),
+                y(centerY - 0.16f),
+                x(centerX + 0.105f),
+                y(centerY + 0.16f)
+            )
             val path = when (index) {
                 0 -> Path().apply { addRect(rect, Path.Direction.CW) }
                 1 -> uShape(rect)
-                else -> hShape(rect)
+                2 -> hShape(rect)
+                3 -> plusShape(rect)
+                4 -> eShape(rect)
+                else -> zigzagShape(rect)
             }
-            canvas.drawPath(path, fill(listOf(green, blue, yellow)[index], 100))
+            canvas.drawPath(path, fill(colors[index], 100))
             canvas.drawPath(path, stroke(ink, line(0.008f)))
         }
-        drawArrow(canvas, x(0.25f), y(0.90f), x(0.75f), y(0.90f), greenDark)
-        drawText(canvas, "+", x(0.50f), y(0.90f), size(0.060f), ink)
     }
 
     private fun drawContinue(canvas: Canvas) {
@@ -490,6 +500,70 @@ class HowToIllustrationView(
             lineTo(insetLeft, bottomInsetTop)
             lineTo(insetLeft, rect.bottom)
             lineTo(rect.left, rect.bottom)
+            close()
+        }
+    }
+
+    private fun plusShape(rect: RectF): Path {
+        val left = rect.left + rect.width() * 0.35f
+        val right = rect.left + rect.width() * 0.65f
+        val top = rect.top + rect.height() * 0.35f
+        val bottom = rect.top + rect.height() * 0.65f
+        return Path().apply {
+            moveTo(left, rect.top)
+            lineTo(right, rect.top)
+            lineTo(right, top)
+            lineTo(rect.right, top)
+            lineTo(rect.right, bottom)
+            lineTo(right, bottom)
+            lineTo(right, rect.bottom)
+            lineTo(left, rect.bottom)
+            lineTo(left, bottom)
+            lineTo(rect.left, bottom)
+            lineTo(rect.left, top)
+            lineTo(left, top)
+            close()
+        }
+    }
+
+    private fun eShape(rect: RectF): Path {
+        val spineRight = rect.left + rect.width() * 0.35f
+        val middleRight = rect.left + rect.width() * 0.80f
+        val topBarBottom = rect.top + rect.height() * 0.20f
+        val middleBarTop = rect.top + rect.height() * 0.40f
+        val middleBarBottom = rect.top + rect.height() * 0.60f
+        val bottomBarTop = rect.top + rect.height() * 0.80f
+        return Path().apply {
+            moveTo(rect.left, rect.top)
+            lineTo(rect.right, rect.top)
+            lineTo(rect.right, topBarBottom)
+            lineTo(spineRight, topBarBottom)
+            lineTo(spineRight, middleBarTop)
+            lineTo(middleRight, middleBarTop)
+            lineTo(middleRight, middleBarBottom)
+            lineTo(spineRight, middleBarBottom)
+            lineTo(spineRight, bottomBarTop)
+            lineTo(rect.right, bottomBarTop)
+            lineTo(rect.right, rect.bottom)
+            lineTo(rect.left, rect.bottom)
+            close()
+        }
+    }
+
+    private fun zigzagShape(rect: RectF): Path {
+        val topRight = rect.left + rect.width() * 0.75f
+        val bottomLeft = rect.left + rect.width() * 0.20f
+        val topBarBottom = rect.top + rect.height() * 0.35f
+        val bottomBarTop = rect.top + rect.height() * 0.65f
+        return Path().apply {
+            moveTo(rect.left, rect.top)
+            lineTo(topRight, rect.top)
+            lineTo(topRight, bottomBarTop)
+            lineTo(rect.right, bottomBarTop)
+            lineTo(rect.right, rect.bottom)
+            lineTo(bottomLeft, rect.bottom)
+            lineTo(bottomLeft, topBarBottom)
+            lineTo(rect.left, topBarBottom)
             close()
         }
     }

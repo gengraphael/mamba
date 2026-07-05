@@ -41,6 +41,15 @@ enum class PlayfieldType(
                 bottomDepthRatio = 0.30f
             )
         }
+    },
+    PLUS_SHAPE("plus-shape", R.string.playfield_plus_shape) {
+        override fun createPolygon(bounds: PlayfieldBounds): MutableList<Point> = plusPolygon(bounds)
+    },
+    E_SHAPE("e-shape", R.string.playfield_e_shape) {
+        override fun createPolygon(bounds: PlayfieldBounds): MutableList<Point> = ePolygon(bounds)
+    },
+    ZIGZAG_SHAPE("zigzag-shape", R.string.playfield_zigzag_shape) {
+        override fun createPolygon(bounds: PlayfieldBounds): MutableList<Point> = zigzagPolygon(bounds)
     };
 
     abstract fun createPolygon(bounds: PlayfieldBounds): MutableList<Point>
@@ -52,6 +61,9 @@ enum class PlayfieldType(
                 ?: when (normalizedValue) {
                     "u", "ushape" -> U_SHAPE
                     "h", "hshape" -> H_SHAPE
+                    "plus", "plusshape" -> PLUS_SHAPE
+                    "e", "eshape" -> E_SHAPE
+                    "zigzag", "zigzagshape", "zshape" -> ZIGZAG_SHAPE
                     else -> SQUARE
                 }
         }
@@ -110,6 +122,53 @@ private fun centeredNotchPolygon(
     points.add(Point(bounds.minX, bounds.maxY))
     return points
 }
+
+private fun plusPolygon(bounds: PlayfieldBounds): MutableList<Point> {
+    val left = bounds.xAt(0.35f)
+    val right = bounds.xAt(0.65f)
+    val top = bounds.yAt(0.35f)
+    val bottom = bounds.yAt(0.65f)
+    return mutableListOf(
+        Point(left, bounds.minY), Point(right, bounds.minY), Point(right, top),
+        Point(bounds.maxX, top), Point(bounds.maxX, bottom), Point(right, bottom),
+        Point(right, bounds.maxY), Point(left, bounds.maxY), Point(left, bottom),
+        Point(bounds.minX, bottom), Point(bounds.minX, top), Point(left, top)
+    )
+}
+
+private fun ePolygon(bounds: PlayfieldBounds): MutableList<Point> {
+    val spineRight = bounds.xAt(0.35f)
+    val middleRight = bounds.xAt(0.80f)
+    val topBarBottom = bounds.yAt(0.20f)
+    val middleBarTop = bounds.yAt(0.40f)
+    val middleBarBottom = bounds.yAt(0.60f)
+    val bottomBarTop = bounds.yAt(0.80f)
+    return mutableListOf(
+        Point(bounds.minX, bounds.minY), Point(bounds.maxX, bounds.minY),
+        Point(bounds.maxX, topBarBottom), Point(spineRight, topBarBottom),
+        Point(spineRight, middleBarTop), Point(middleRight, middleBarTop),
+        Point(middleRight, middleBarBottom), Point(spineRight, middleBarBottom),
+        Point(spineRight, bottomBarTop), Point(bounds.maxX, bottomBarTop),
+        Point(bounds.maxX, bounds.maxY), Point(bounds.minX, bounds.maxY)
+    )
+}
+
+private fun zigzagPolygon(bounds: PlayfieldBounds): MutableList<Point> {
+    val topRight = bounds.xAt(0.75f)
+    val bottomLeft = bounds.xAt(0.20f)
+    val topBarBottom = bounds.yAt(0.35f)
+    val bottomBarTop = bounds.yAt(0.65f)
+    return mutableListOf(
+        Point(bounds.minX, bounds.minY), Point(topRight, bounds.minY),
+        Point(topRight, bottomBarTop), Point(bounds.maxX, bottomBarTop),
+        Point(bounds.maxX, bounds.maxY), Point(bottomLeft, bounds.maxY),
+        Point(bottomLeft, topBarBottom), Point(bounds.minX, topBarBottom)
+    )
+}
+
+private fun PlayfieldBounds.xAt(ratio: Float): Int = minX + (width * ratio).roundToInt()
+
+private fun PlayfieldBounds.yAt(ratio: Float): Int = minY + (height * ratio).roundToInt()
 
 fun createPlayfieldPolygon(
     type: PlayfieldType,
