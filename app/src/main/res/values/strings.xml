@@ -15,7 +15,7 @@
     <string name="howto_controls_title">CONTROL &amp; CAPTURE</string>
     <string name="howto_controls_body">Swipe anywhere on the field up, down, left or right to change the spider direction. Start at a boundary, cross open space and reconnect with a boundary. Larger closed areas advance the goal faster and earn more points.</string>
     <string name="howto_danger_title">WATCH THE MAMBA</string>
-    <string name="howto_danger_body">Keep the spider away from the head, body and tail of the Mamba. A direct collision costs a life. If the Mamba crosses the unfinished spider trail, that trail is cut and the planned capture is lost. Short, deliberate routes are safer.</string>
+    <string name="howto_danger_body">The spider is safe from direct Mamba collisions while it is on a boundary. Away from it, keep clear of the head, body and tail: the Mamba usually roams naturally but occasionally searches in the spider\'s direction. A collision costs a life. If the Mamba crosses the unfinished spider trail, that trail is cut and the planned capture is lost. Short, deliberate routes are safer.</string>
     <string name="howto_pause_title">TWO WAYS TO PAUSE</string>
     <string name="howto_pause_body">Double-tap with one finger to freeze both creatures instantly; the next swipe continues in its direction. Tap with two fingers to pause the whole game. Tap the pause screen and wait for the 3&#x2013;2&#x2013;1 countdown to resume.</string>
     <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>

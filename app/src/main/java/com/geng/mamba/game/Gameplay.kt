@@ -561,12 +561,17 @@ class Gameplay(
     private fun checkCatched(positionMamba: Point, positionSpider: Point): Boolean {
         val size = GameVisualTuning.collisionBoxPx().toInt()
 
-        if (mamba.isTailHitBy(positionSpider)) {
-            return true
+        if (
+            isSpiderProtectedByBoundary(
+                positionSpider,
+                Masterdata.closureBoundarySegmentsSnapshot()
+            )
+        ) {
+            return false
         }
 
-        if (isSpiderAtSideBorder(positionSpider)) {
-            return false
+        if (mamba.isTailHitBy(positionSpider)) {
+            return true
         }
 
         val dx = positionSpider.x - positionMamba.x
@@ -575,14 +580,6 @@ class Gameplay(
             return true
         }
         return false
-    }
-
-    /**
-     * Erkennt, ob die Spinne gerade auf einem seitlichen Rand steht.
-     */
-    private fun isSpiderAtSideBorder(position: Point): Boolean {
-        return position.x <= Masterdata.minimalX ||
-            position.x >= Masterdata.maximalX
     }
 
     /**

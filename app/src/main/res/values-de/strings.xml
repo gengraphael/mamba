@@ -9,7 +9,7 @@
     <string name="howto_controls_title">STEUERUNG &amp; EROBERN</string>
     <string name="howto_controls_body">Wische irgendwo auf dem Spielfeld nach oben, unten, links oder rechts, um die Richtung der Spinne zu &#x00E4;ndern. Starte an einem Rand, durchquere die freie Fl&#x00E4;che und verbinde dich wieder mit einem Rand. Gr&#x00F6;&#x00DF;ere geschlossene Fl&#x00E4;chen bringen mehr Fortschritt und Punkte.</string>
     <string name="howto_danger_title">ACHTE AUF DIE MAMBA</string>
-    <string name="howto_danger_body">Halte die Spinne von Kopf, K&#x00F6;rper und Schwanz der Mamba fern. Eine direkte Kollision kostet ein Leben. Kreuzen Mamba oder Schwanz die unfertige Linie der Spinne, wird sie durchtrennt und die geplante Fl&#x00E4;che geht verloren. Kurze, gezielte Wege sind sicherer.</string>
+    <string name="howto_danger_body">Auf einem Rand ist die Spinne vor direkten Mamba-Kollisionen gesch&#x00FC;tzt. Abseits davon halte Abstand zu Kopf, K&#x00F6;rper und Schwanz: Die Mamba bewegt sich meist frei, sucht aber gelegentlich leicht in Richtung der Spinne. Eine Kollision kostet ein Leben. Kreuzen Mamba oder Schwanz die unfertige Linie, wird sie durchtrennt und die geplante Fl&#x00E4;che geht verloren. Kurze, gezielte Wege sind sicherer.</string>
     <string name="howto_pause_title">ZWEI ARTEN ZU PAUSIEREN</string>
     <string name="howto_pause_body">Tippe zweimal mit einem Finger, um beide Figuren sofort anzuhalten; mit dem n&#x00E4;chsten Wischen geht es in dieser Richtung weiter. Tippe mit zwei Fingern, um das ganze Spiel zu pausieren. Tippe auf den Pausebildschirm und warte den 3&#x2013;2&#x2013;1-Countdown ab.</string>
     <string name="howto_stages_title">STAGE-FORMEN &amp; FORTSCHRITT</string>

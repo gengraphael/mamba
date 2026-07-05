@@ -13,35 +13,6 @@ import kotlin.random.Random
 
 
 /**
- * Waehlt eine zufaellige Richtung und vermeidet direkte Umkehrbewegungen.
- */
-fun getRandomDirection(oldDirection: Masterdata.MoveDirection?): Masterdata.MoveDirection {
-    //if (Masterdata.writelog){
-    //    Log.d("Mamba", "gp - Mamba: getRandomDirection ${java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
-    //}
-    var forbidden: Masterdata.MoveDirection? = null
-    if (oldDirection != null){
-        when (oldDirection) {
-            Masterdata.MoveDirection.NORTH -> forbidden = Masterdata.MoveDirection.SOUTH
-            Masterdata.MoveDirection.SOUTH -> forbidden = Masterdata.MoveDirection.NORTH
-            Masterdata.MoveDirection.EAST -> forbidden = Masterdata.MoveDirection.WEST
-            Masterdata.MoveDirection.WEST -> forbidden = Masterdata.MoveDirection.EAST
-        }
-    }
-    val directions = Masterdata.MoveDirection.entries.toTypedArray()
-    val newDirection = directions[Random.nextInt(directions.size)]
-
-    if (forbidden == null){
-        return newDirection
-    } else {
-        if (forbidden == newDirection){
-            return getRandomDirection(oldDirection)
-        }
-        return newDirection
-    }
-}
-
-/**
  * Liefert einen zufaelligen ganzzahligen Wert innerhalb der angegebenen Grenzen.
  */
 fun getRandomValue(min: Int, max: Int): Int {
@@ -82,6 +53,10 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     @Volatile
     private var pausedBySpider: Boolean = false
     private var boarderdistance: Double = Double.POSITIVE_INFINITY
+    private var configuredBodyLength: Float = 0f
+    private var configuredBodyClearance: Double = 2.0
+    @Volatile
+    private var initialDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.EAST
 
 
     var currentStage: Stage by Delegates.observable(currentStage) { _, _, _ ->
@@ -98,24 +73,29 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         if (!this::mambapoint.isInitialized) {
             return
         }
-        val xRange = maxxMamba - minxMamba
-        val yRange = maxyMamba - minyMamba
-        val minX = minxMamba + (xRange * 0.25).toInt()
-        val maxX = maxxMamba - (xRange * 0.25).toInt()
-        val minY = minyMamba + (yRange * 0.25).toInt()
-        val maxY = maxyMamba - (yRange * 0.25).toInt()
-        var startPosition = Point((minxMamba + maxxMamba) / 2, (minyMamba + maxyMamba) / 2)
-        for (attempt in 0 until 100) {
-            val candidate = Point(getRandomValue(minX, maxX), getRandomValue(minY, maxY))
-            if (
-                Masterdata.isPointInsidePlayableArea(candidate) &&
-                distanceToPolygonEdges(candidate, Masterdata.playableArea) >= minDistance
-            ) {
-                startPosition = candidate
+        val bounds = PlayfieldBounds(minxMamba, maxxMamba, minyMamba, maxyMamba)
+        val clearances = listOf(
+            minDistance.toDouble(),
+            minDistance * 0.70,
+            configuredBodyClearance
+        ).distinct()
+        var spawn: MambaSpawn? = null
+        for (clearance in clearances) {
+            spawn = findMambaSpawn(
+                polygon = Masterdata.playableArea,
+                bounds = bounds,
+                bodyLength = configuredBodyLength,
+                clearance = clearance
+            )
+            if (spawn != null) {
                 break
             }
         }
-        Masterdata.mambaPosition = startPosition
+        val safeSpawn = spawn ?: return
+        val startPosition = safeSpawn.position
+        initialDirection = safeSpawn.direction
+        boarderdistance = Double.POSITIVE_INFINITY
+        Masterdata.mambaPosition = startPosition.deepCopy()
         Masterdata.mambaPositionPrevious = startPosition.deepCopy()
         //Masterdata.mambaPosition = Point(mambapoint.circleX.toInt(), mambapoint.circleY.toInt())
 
@@ -127,9 +107,10 @@ class Mamba(val activity: Activity, currentStage: Stage) {
 //        mambapoint.reDraw()
 //        mambapoint.elevation = Masterdata.elevation_mamba
 
+        val (directionX, directionY) = safeSpawn.direction.unitVector()
         mambapoint.reset(
             PointF(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat()),
-            PointF(1f, 0f)
+            PointF(directionX.toFloat(), directionY.toFloat())
         )
         startMamba()
 
@@ -204,6 +185,8 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 tailLength = bodyWidth * 1.4f * mambaLengthRatio,
                 bodyWidth = bodyWidth * mambaConfigRatio
             )
+            configuredBodyLength = config.totalLength
+            configuredBodyClearance = config.bodyWidth / 2.0 + 3.0
             mambapoint.setConfig(config)
             mambapoint.elevation = Masterdata.elevation_mamba
             getLayout()?.addView(mambapoint, layoutParams)
@@ -220,15 +203,39 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         if (!this::mambapoint.isInitialized) {
             return
         }
+        val preferredDirections = listOf(initialDirection) +
+            Masterdata.MoveDirection.entries.filterNot { it == initialDirection }
+        val restoredDirection = preferredDirections.firstOrNull { direction ->
+            isMambaSpawnInside(
+                head = position,
+                direction = direction,
+                polygon = Masterdata.playableArea,
+                bodyLength = configuredBodyLength,
+                clearance = configuredBodyClearance
+            )
+        }
+        val restoredSpawn = restoredDirection?.let { MambaSpawn(position.deepCopy(), it) }
+            ?: findMambaSpawn(
+                polygon = Masterdata.playableArea,
+                bounds = PlayfieldBounds(minxMamba, maxxMamba, minyMamba, maxyMamba),
+                bodyLength = configuredBodyLength,
+                clearance = configuredBodyClearance
+            )
+            ?: return
         Masterdata.mambaPositionPrevious = Masterdata.mambaPosition.deepCopy()
-        Masterdata.mambaPosition = position.deepCopy()
+        Masterdata.mambaPosition = restoredSpawn.position.deepCopy()
+        initialDirection = restoredSpawn.direction
+        val (directionX, directionY) = restoredSpawn.direction.unitVector()
         activity.runOnUiThread {
             if (!moving || !this::mambapoint.isInitialized) {
                 return@runOnUiThread
             }
-            mambapoint.updatePosition(
-                Masterdata.mambaPosition.x.toFloat(),
-                Masterdata.mambaPosition.y.toFloat()
+            mambapoint.reset(
+                PointF(
+                    Masterdata.mambaPosition.x.toFloat(),
+                    Masterdata.mambaPosition.y.toFloat()
+                ),
+                PointF(directionX.toFloat(), directionY.toFloat())
             )
         }
     }
@@ -253,27 +260,36 @@ class Mamba(val activity: Activity, currentStage: Stage) {
 
 
     /**
-     * Bewegt die Mamba fortlaufend in zufaelligen, gueltigen Abschnitten.
+     * Bewegt die Mamba fortlaufend in natuerlich gewichteten, gueltigen Abschnitten.
      */
     @SuppressLint("ClickableViewAccessibility")
     fun walk() {
-        var newDirection = getRandomDirection(null)
+        var currentDirection: Masterdata.MoveDirection? = initialDirection
         while (moving){
             if (waitWhilePaused()) {
                 continue
             }
-            // decide direction
-            newDirection = getRandomDirection(newDirection)
-
-            // decide distance
-            val togoDistance = getDistance(newDirection)
-
-
-            // go & check after each step if nothing in the way
-            if(togoDistance>0){
+            val options = Masterdata.MoveDirection.entries.map { direction ->
+                MambaDirectionOption(direction, getClearDistance(direction))
+            }
+            val newDirection = chooseMambaDirection(
+                currentDirection = currentDirection,
+                mambaPosition = Masterdata.mambaPosition.deepCopy(),
+                spiderPosition = Masterdata.spiderPosition.deepCopy(),
+                options = options,
+                seekSpider = Random.nextDouble() < SPIDER_SEARCH_CHANCE,
+                randomUnit = Random.nextDouble()
+            )
+            if (newDirection == null) {
+                Thread.sleep(16)
+                continue
+            }
+            currentDirection = newDirection
+            val clearDistance = options.first { it.direction == newDirection }.clearDistance
+            val togoDistance = naturalTravelDistance(clearDistance)
+            if (togoDistance > 0) {
                 move(newDirection, togoDistance)
             }
-            //reactGestures(dot)
         }
     }
 
@@ -400,20 +416,63 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         //    Log.d("Mamba", "gp - Mamba: getDistance ${java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
         //}
 
-        var maxDistance: Int = 0
-
-        when (newDirection) {
-            Masterdata.MoveDirection.NORTH -> maxDistance = Masterdata.mambaPosition.y - minyMamba
-            Masterdata.MoveDirection.SOUTH -> maxDistance = maxyMamba - Masterdata.mambaPosition.y
-            Masterdata.MoveDirection.EAST -> maxDistance = maxxMamba - Masterdata.mambaPosition.x
-            Masterdata.MoveDirection.WEST -> maxDistance = Masterdata.mambaPosition.x - minxMamba
-        }
+        val maxDistance = getMaximumDistance(newDirection)
 
         if (maxDistance < minDistance){
             return 0
         }
 
         return getRandomValue(minDistance, maxDistance)
+    }
+
+    private fun getClearDistance(direction: Masterdata.MoveDirection): Int {
+        val maximumDistance = getMaximumDistance(direction)
+        if (maximumDistance <= 0) {
+            return 0
+        }
+        val probeStep = MoveUtil.speedCalculation(
+            Masterdata.totalWidth,
+            Masterdata.totalHeight,
+            currentStage.mambaspeed
+        ).second.coerceAtLeast(1)
+        val (directionX, directionY) = direction.unitVector()
+        var clearDistance = 0
+        while (clearDistance + probeStep <= maximumDistance) {
+            val nextDistance = clearDistance + probeStep
+            val candidate = Point(
+                Masterdata.mambaPosition.x + directionX * nextDistance,
+                Masterdata.mambaPosition.y + directionY * nextDistance
+            )
+            val obstacleDistance = calcMambaDistance(candidate)
+            if (!obstacleDistance.isFinite() || obstacleDistance <= MOVEMENT_CLEARANCE_PX) {
+                break
+            }
+            clearDistance = nextDistance
+        }
+        return clearDistance
+    }
+
+    private fun naturalTravelDistance(clearDistance: Int): Int {
+        if (clearDistance <= 0) {
+            return 0
+        }
+        val shortSide = minOf(
+            maxxMamba - minxMamba,
+            maxyMamba - minyMamba
+        )
+        val minimum = minOf(minDistance, clearDistance)
+        val preferredMaximum = (shortSide * 0.32).toInt().coerceAtLeast(minimum)
+        val maximum = minOf(clearDistance, preferredMaximum)
+        return if (minimum >= maximum) maximum else getRandomValue(minimum, maximum)
+    }
+
+    private fun getMaximumDistance(direction: Masterdata.MoveDirection): Int {
+        return when (direction) {
+            Masterdata.MoveDirection.NORTH -> Masterdata.mambaPosition.y - minyMamba
+            Masterdata.MoveDirection.SOUTH -> maxyMamba - Masterdata.mambaPosition.y
+            Masterdata.MoveDirection.EAST -> maxxMamba - Masterdata.mambaPosition.x
+            Masterdata.MoveDirection.WEST -> Masterdata.mambaPosition.x - minxMamba
+        }.coerceAtLeast(0)
     }
 
     /**
@@ -529,5 +588,10 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 mambapoint.setMoving(isMoving)
             }
         }
+    }
+
+    private companion object {
+        const val SPIDER_SEARCH_CHANCE = 0.16
+        const val MOVEMENT_CLEARANCE_PX = 10.0
     }
 }
