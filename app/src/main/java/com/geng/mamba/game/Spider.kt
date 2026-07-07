@@ -431,8 +431,22 @@ class Spider(
                     Masterdata.clearSpiderWayPoints()
                 }
 
+                val mayCloseNetOnThisMove = Masterdata.isSpiderWayLineUnbiten() &&
+                    Masterdata.hasSpiderWayPoints() &&
+                    isBoundary &&
+                    !isBoundaryPrevious
+                val reservesNetClosure = mayCloseNetOnThisMove &&
+                    moving &&
+                    this::callback.isInitialized &&
+                    callback.tryReserveSpiderNetClosure(
+                        previousSpiderPosition,
+                        currentSpiderPosition
+                    )
+                val canTryCloseNetOnThisMove = mayCloseNetOnThisMove &&
+                    (!this::callback.isInitialized || reservesNetClosure)
+
                 // callback e.g. check clash of spider and mamba
-                if (moving && this::callback.isInitialized) {
+                if (moving && this::callback.isInitialized && !reservesNetClosure) {
                     callback.movement(
                         CallbackCaller.Spider,
                         previousSpiderPosition,
@@ -468,11 +482,31 @@ class Spider(
 
 
                 // check if spider is again at the border and then fill the polygone
-                if (Masterdata.spiderWayPointCount() > 1 && isBoundary && !isBoundaryPrevious) {
-                    if (fillSpiderNet()) {
-                        updatePoints()
-                        Masterdata.setSpiderWayLineUnbiten(true)
-                        Masterdata.drawBoarder(activity)
+                if (canTryCloseNetOnThisMove) {
+                    var closedNet = false
+                    try {
+                        if (
+                            Masterdata.spiderWayPointCount() > 1 &&
+                            moving &&
+                            Masterdata.isSpiderWayLineUnbiten() &&
+                            fillSpiderNet()
+                        ) {
+                            closedNet = true
+                            updatePoints()
+                            Masterdata.setSpiderWayLineUnbiten(true)
+                            Masterdata.drawBoarder(activity)
+                        }
+                    } finally {
+                        if (reservesNetClosure && this::callback.isInitialized) {
+                            callback.completeSpiderNetClosure(closedNet)
+                        }
+                    }
+                    if (reservesNetClosure && moving && this::callback.isInitialized) {
+                        callback.movement(
+                            CallbackCaller.Spider,
+                            previousSpiderPosition,
+                            currentSpiderPosition
+                        )
                     }
                 }
             }

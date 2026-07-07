@@ -190,10 +190,13 @@ fun gameover(
             val exitIconTint = Color.WHITE
             // Editable setting: exit button size in dp
             val exitButtonSizeDp = 52f
+            // Editable setting: exit button width in dp
+            val exitButtonWidthDp = 92f
             val paddingPx = MambaStyle.dp(activity, dialogPaddingDp, scale)
             val minWidthPx = MambaStyle.dp(activity, dialogMinWidthDp, scale)
             val gapHeightPx = MambaStyle.dp(activity, gapHeightDp, scale)
             val exitButtonSizePx = MambaStyle.dp(activity, exitButtonSizeDp, scale)
+            val exitButtonWidthPx = MambaStyle.dp(activity, exitButtonWidthDp, scale)
             val exitButtonPaddingPx = MambaStyle.dp(activity, 12f, scale)
 
             val layout = LinearLayout(activity).apply {
@@ -281,7 +284,7 @@ fun gameover(
                 setColorFilter(exitIconTint)
                 contentDescription = activity.getString(R.string.text_btn_finish)
                 layoutParams = ViewGroup.LayoutParams(
-                    exitButtonSizePx,
+                    exitButtonWidthPx,
                     exitButtonSizePx
                 )
                 setPadding(exitButtonPaddingPx, exitButtonPaddingPx, exitButtonPaddingPx, exitButtonPaddingPx)
@@ -313,6 +316,8 @@ fun gameover(
 
             builder.setView(layout)
             dialog = builder.create()
+            dialog?.setCanceledOnTouchOutside(false)
+            dialog?.setCancelable(false)
             dialog.show()
             dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         })

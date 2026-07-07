@@ -24,6 +24,16 @@ interface MovementCallback{
      * Wird von bewegten Spielfiguren aufgerufen, nachdem sich ihre Position geaendert hat.
      */
     fun movement(caller: CallbackCaller, previousPosition: Point, currentPosition: Point)
+
+    /**
+     * Reserviert einen Netzabschluss als exklusives Spielereignis fuer diesen Bewegungsschritt.
+     */
+    fun tryReserveSpiderNetClosure(previousPosition: Point, currentPosition: Point): Boolean = true
+
+    /**
+     * Gibt die exklusive Netzabschluss-Phase wieder frei.
+     */
+    fun completeSpiderNetClosure(closed: Boolean) {}
 }
 
 class Gameplay(
@@ -51,6 +61,8 @@ class Gameplay(
     private val isOccupiedCheckInProgress = AtomicBoolean(false)
     private val isCatchedCheckInProgress = AtomicBoolean(false)
     private val movementCheckScheduled = AtomicBoolean(false)
+    private val spiderNetClosureInProgress = AtomicBoolean(false)
+    private val mambaCollisionResolving = AtomicBoolean(false)
     private val movementExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "mamba-gameplay-checks").apply {
             isDaemon = true
@@ -81,7 +93,7 @@ class Gameplay(
             previousPosition: Point,
             currentPosition: Point
         ) {
-            if (!active || paused) {
+            if (!active || paused || mambaCollisionResolving.get()) {
                 return
             }
             val mambaPositionForChecks = if (caller == CallbackCaller.Mamba) {
@@ -99,7 +111,7 @@ class Gameplay(
                 val movementEnd = currentPosition.deepCopy()
                 try {
                     movementExecutor.execute {
-                        if (!active || paused) {
+                        if (!active || paused || mambaCollisionResolving.get() || spiderNetClosureInProgress.get()) {
                             return@execute
                         }
                         if (isCutCheckInProgress.compareAndSet(false, true)) {
@@ -120,11 +132,12 @@ class Gameplay(
             try {
                 movementExecutor.execute {
                 try {
-                    if (!active || paused) {
+                    if (!active || paused || mambaCollisionResolving.get()) {
                         return@execute
                     }
+                    val netClosureActive = spiderNetClosureInProgress.get()
                     // check if the mamba catched the spider
-                    if(active && !paused && isCatchedCheckInProgress.compareAndSet(false, true)){
+                    if(!netClosureActive && active && !paused && isCatchedCheckInProgress.compareAndSet(false, true)){
                         try {
                             if (checkCatched(mambaPositionForChecks, spiderPositionForChecks)) {
                                 val currentMambaPosition = Masterdata.mambaPosition.deepCopy()
@@ -139,7 +152,7 @@ class Gameplay(
                     }
 
                     // check if the spider occupied enough of the playfield to get the next stage
-                    if (active && !paused && isOccupiedCheckInProgress.compareAndSet(false, true)){
+                    if (!netClosureActive && active && !paused && isOccupiedCheckInProgress.compareAndSet(false, true)){
                         try {
                             Masterdata.grantLastLifeBonusIfEligible(activity)
                             if(checkOccupied()){
@@ -158,6 +171,30 @@ class Gameplay(
             } catch (e: RejectedExecutionException) {
                 movementCheckScheduled.set(false)
                 return
+            }
+        }
+
+        override fun tryReserveSpiderNetClosure(
+            previousPosition: Point,
+            currentPosition: Point
+        ): Boolean {
+            if (!active || paused || resumeCountdownRunning || mambaCollisionResolving.get()) {
+                return false
+            }
+            if (!spiderNetClosureInProgress.compareAndSet(false, true)) {
+                return false
+            }
+            if (!active || paused || resumeCountdownRunning || mambaCollisionResolving.get()) {
+                spiderNetClosureInProgress.set(false)
+                return false
+            }
+            return true
+        }
+
+        override fun completeSpiderNetClosure(closed: Boolean) {
+            spiderNetClosureInProgress.set(false)
+            if (closed) {
+                movementCheckScheduled.set(false)
             }
         }
     }
@@ -237,7 +274,14 @@ class Gameplay(
     }
 
     private fun handleMambaSpiderCollision() {
-        if (!active || paused || resumeCountdownRunning) {
+        if (!active || paused || resumeCountdownRunning || spiderNetClosureInProgress.get()) {
+            return
+        }
+        if (!mambaCollisionResolving.compareAndSet(false, true)) {
+            return
+        }
+        if (!active || paused || resumeCountdownRunning || spiderNetClosureInProgress.get()) {
+            mambaCollisionResolving.set(false)
             return
         }
         if (!Masterdata.spendLife(activity)) {
@@ -253,16 +297,20 @@ class Gameplay(
         spider.respawnOnRandomBorder()
 
         Thread {
-            wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.mamba_green_dark) {
-                active && paused
+            try {
+                wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.mamba_green_dark) {
+                    active && paused
+                }
+                if (active) {
+                    paused = false
+                    Masterdata.resumeGameTimer(activity)
+                    mamba.resumeAfterGamePause()
+                    spider.resumeAfterGamePause()
+                }
+            } finally {
+                resumeCountdownRunning = false
+                mambaCollisionResolving.set(false)
             }
-            if (active) {
-                paused = false
-                Masterdata.resumeGameTimer(activity)
-                mamba.resumeAfterGamePause()
-                spider.resumeAfterGamePause()
-            }
-            resumeCountdownRunning = false
         }.start()
     }
 
