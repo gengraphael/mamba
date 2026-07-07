@@ -3,7 +3,7 @@
     <string-array name="languages_array">
         <item>Deutsch</item>
         <item>English</item>
-        <item>Français</item>
-        <item>Español</item>
+        <item>Fran&#x00E7;ais</item>
+        <item>Espa&#x00F1;ol</item>
     </string-array>
 </resources>

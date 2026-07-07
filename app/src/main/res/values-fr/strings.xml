@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="btn_main_page_newgame">NOUVELLE PARTIE</string>
+    <string name="btn_main_page_continue">CONTINUER</string>
+    <string name="btn_main_page_highscore">CLASSEMENT</string>
+    <string name="btn_main_page_howto">MODE D&#x2019;EMPLOI</string>
+
+    <string name="howto_title">COMMENT JOUER</string>
+    <string name="howto_intro">Huit courtes &#x00E9;tapes expliquent tout ce qu&#x2019;il faut pour r&#x00E9;ussir votre premi&#x00E8;re partie.</string>
+    <string name="howto_goal_title">LE BUT</string>
+    <string name="howto_goal_body">Guidez l&#x2019;araign&#x00E9;e d&#x2019;une bordure &#x00E0; une autre. Chaque trajet ferm&#x00E9; capture une partie du terrain. Atteignez l&#x2019;objectif affich&#x00E9; en haut pour terminer la stage actuelle. Apr&#x00E8;s &quot;Stage r&#x00E9;ussie&quot;, le compte &#x00E0; rebours suivant commence.</string>
+    <string name="howto_difficulty_title">DIFFICULT&#x00C9; ET VIES</string>
+    <string name="howto_difficulty_body" formatted="false">Choisissez Easy, Medium ou Hard dans les Settings. Easy demande 50% et donne 2 vies de r&#x00E9;serve, Medium demande 60% et en donne 1, Hard demande 70% et n&#x2019;en donne aucune. Une collision consomme une vie. Sans vie restante, une capture qui d&#x00E9;passe 80% peut accorder une vie de secours une fois par stage.</string>
+    <string name="howto_controls_title">CONTR&#x00D4;LE ET CAPTURE</string>
+    <string name="howto_controls_body">Balayez le terrain vers le haut, le bas, la gauche ou la droite pour changer la direction de l&#x2019;araign&#x00E9;e. Partez d&#x2019;une bordure, traversez la zone libre puis rejoignez une bordure. Les grandes zones ferm&#x00E9;es font progresser plus vite et rapportent davantage de points.</string>
+    <string name="howto_danger_title">SURVEILLEZ LE MAMBA</string>
+    <string name="howto_danger_body">Sur une bordure, l&#x2019;araign&#x00E9;e est prot&#x00E9;g&#x00E9;e des collisions directes avec le Mamba. Ailleurs, &#x00E9;vitez sa t&#x00EA;te, son corps et sa queue : il se d&#x00E9;place librement mais cherche parfois l&#x00E9;g&#x00E8;rement dans la direction de l&#x2019;araign&#x00E9;e. Une collision co&#x00FB;te une vie. Si le Mamba coupe la ligne inachev&#x00E9;e, la capture pr&#x00E9;vue est perdue. Des trajets courts sont plus s&#x00FB;rs.</string>
+    <string name="howto_pause_title">DEUX FA&#x00C7;ONS DE PAUSER</string>
+    <string name="howto_pause_body">Touchez deux fois avec un doigt pour immobiliser aussit&#x00F4;t les deux cr&#x00E9;atures ; le balayage suivant reprend dans cette direction. Touchez avec deux doigts pour mettre tout le jeu en pause. Touchez l&#x2019;&#x00E9;cran de pause et attendez le compte &#x00E0; rebours 3&#x2013;2&#x2013;1.</string>
+    <string name="howto_stages_title">FORMES ET PROGRESSION</string>
+    <string name="howto_stages_body">Choisissez Carr&#x00E9;, Forme U, Forme H, Forme Plus, Forme E ou Zigzag dans les Settings. Les d&#x00E9;coupes appartiennent &#x00E0; la zone ext&#x00E9;rieure et peuvent &#x00EA;tre travers&#x00E9;es. Chaque stage r&#x00E9;ussie acc&#x00E9;l&#x00E8;re les mouvements. Profitez de la courte pause et du compte &#x00E0; rebours pour vous pr&#x00E9;parer.</string>
+    <string name="howto_continue_title">SAUVEGARDE ET REPRISE</string>
+    <string name="howto_continue_body">Quitter une partie en cours avec le bouton retour cr&#x00E9;e une sauvegarde contenant la stage, les points, le temps, les vies, la forme et les zones captur&#x00E9;es. Continuer la restaure depuis l&#x2019;accueil. Une nouvelle partie ou une autre forme supprime l&#x2019;ancienne sauvegarde.</string>
+    <string name="howto_highscore_title">POINTS ET CLASSEMENT</string>
+    <string name="howto_highscore_body">L&#x2019;affichage &#x2211; montre toujours le score exact. Capturer plus de surface rapporte des points et une forte progression en un seul trajet est particuli&#x00E8;rement avantageuse. &#x00C0; la fin, le r&#x00E9;sultat est enregistr&#x00E9; pour sa difficult&#x00E9; et sa forme. Utilisez les onglets et le s&#x00E9;lecteur pour comparer les parties correspondantes.</string>
+    <string name="howto_footer">RAPPEL RAPIDE&#10;&#x2022; Surveillez la zone et l&#x2019;objectif en haut.&#10;&#x2022; Les bordures sont les endroits les plus s&#x00FB;rs pour planifier.&#10;&#x2022; Un trajet court et calme vaut souvent mieux qu&#x2019;un mouvement trop ambitieux.</string>
+
+    <string name="btn_newgame_page_l1">TR&#x00C8;S FACILE</string>
+    <string name="btn_newgame_page_l2">FACILE</string>
+    <string name="btn_newgame_page_l3">MOYEN</string>
+    <string name="btn_newgame_page_l4">DIFFICILE</string>
+    <string name="btn_newgame_page_l5">TR&#x00C8;S DIFFICILE</string>
+    <string name="text_settings_language">LANGUE</string>
+    <string name="text_settings_difficultie">DIFFICULT&#x00C9;</string>
+    <string name="text_settings_playfield_type">FORME DE STAGE</string>
+    <string name="playfield_square">Carr&#x00E9;</string>
+    <string name="playfield_u_shape">Forme U</string>
+    <string name="playfield_h_shape">Forme H</string>
+    <string name="playfield_plus_shape">Forme Plus</string>
+    <string name="playfield_e_shape">Forme E</string>
+    <string name="playfield_zigzag_shape">Zigzag</string>
+    <string name="text_settings_addfree">SANS PUBLICIT&#x00C9;</string>
+    <string name="text_settings_addfree_sub">Merci de jouer &#x00E0; mon application.\nVous pouvez d&#x00E9;sactiver la banni&#x00E8;re publicitaire jusqu&#x2019;au prochain d&#x00E9;marrage.</string>
+    <string name="text_settings_addfree_off">AVEC PUBLICIT&#x00C9;</string>
+    <string name="text_settings_addfree_on">SANS PUBLICIT&#x00C9;</string>
+    <string name="wordart_stage">STAGE %1$s</string>
+    <string name="wordart_stage_passed">Stage r&#x00E9;ussie</string>
+    <string name="wordart_in">DANS</string>
+    <string name="wordart_start">D&#x00C9;PART</string>
+    <string name="wordart_continue">CONTINUER</string>
+
+    <string name="text_dialog_gameover">Partie termin&#x00E9;e.\n\n</string>
+    <string name="text_dialog_gameover_heading">PARTIE TERMIN&#x00C9;E</string>
+    <string name="text_dialog_gameover_summary1">Vous terminez avec %1$d points &#x00E0; la stage %2$d !</string>
+    <string name="text_dialog_gameover_summary2">Vous &#x00EA;tes num&#x00E9;ro %1$d de votre classement personnel !</string>
+    <string name="text_dialog_nohelp">La fonction d&#x2019;aide n&#x2019;est pas activ&#x00E9;e.\n\nElle peut &#x00EA;tre activ&#x00E9;e dans &quot;Settings&quot; -&gt; &quot;Aide&quot;.\n\n</string>
+    <string name="text_btn_finish">OK</string>
+    <string name="text_meta_stage">Stage</string>
+    <string name="text_meta_mistakes">Erreurs</string>
+    <string name="text_meta_time">Temps</string>
+    <string name="text_meta_open">Libre</string>
+    <string name="text_occupied_area_percentage">Zone : %1$s%%</string>
+    <string name="text_occupied_area_percentage_initial">Zone : 0.0%</string>
+    <string name="text_occupied_area_goal">Objectif : %1$s%%</string>
+    <string name="text_occupied_area_goal_initial">Objectif : 0%</string>
+    <string name="text_stage_initial">Stage : 1</string>
+    <string name="text_stage">Stage : </string>
+    <string name="text_lives">Vies : %1$d</string>
+    <string name="text_lives_initial">Vies : 0</string>
+    <string name="text_duration_initial">Temps : 00:00</string>
+    <string name="text_duration">Temps : %1$s</string>
+    <string name="text_highscore_title">CLASSEMENT</string>
+    <string name="text_highscore_empty">Aucun score pour le moment.</string>
+    <string name="text_highscore_datetime">Date/Heure</string>
+    <string name="text_highscore_points_header">Points</string>
+    <string name="text_highscore_easy">FACILE</string>
+    <string name="text_highscore_medium">MOYEN</string>
+    <string name="text_highscore_difficult">DIFFICILE</string>
+    <string name="adfree_1">Payer 0,20 &#x20AC; pour retirer la publicit&#x00E9;</string>
+    <string name="adfree_2">Payer 0,50 &#x20AC; pour retirer la publicit&#x00E9;</string>
+    <string name="adfree_3">Payer 1,00 &#x20AC; pour retirer la publicit&#x00E9;</string>
+    <string name="adfree_4">Payer 2,00 &#x20AC; pour retirer la publicit&#x00E9;</string>
+    <string name="adfree_5">Payer 5,00 &#x20AC; pour retirer la publicit&#x00E9;</string>
+    <string name="adfree_6">Payer 10,00 &#x20AC; pour retirer la publicit&#x00E9;</string>
+</resources>

@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="btn_main_page_newgame">NEUES SPIEL</string>
+    <string name="btn_main_page_continue">FORTSETZEN</string>
+    <string name="btn_main_page_highscore">BESTENLISTE</string>
+    <string name="btn_main_page_howto">ANLEITUNG</string>
+
     <string name="howto_title">SPIELANLEITUNG</string>
     <string name="howto_intro">Acht kurze Schritte erkl&#x00E4;ren alles, was du f&#x00FC;r deine erste erfolgreiche Runde brauchst.</string>
     <string name="howto_goal_title">DAS ZIEL</string>
-    <string name="howto_goal_body">F&#x00FC;hre die Spinne von einem Rand zu einem anderen. Jeder geschlossene Weg erobert einen Teil des Spielfelds. Erreiche das oben angezeigte Ziel, um die aktuelle Stage zu gewinnen. Nach &quot;Stage completed&quot; beginnt der n&#x00E4;chste Countdown.</string>
+    <string name="howto_goal_body">F&#x00FC;hre die Spinne von einem Rand zu einem anderen. Jeder geschlossene Weg erobert einen Teil des Spielfelds. Erreiche das oben angezeigte Ziel, um die aktuelle Stage zu gewinnen. Nach &quot;Stage bestanden&quot; beginnt der n&#x00E4;chste Countdown.</string>
     <string name="howto_difficulty_title">SCHWIERIGKEIT &amp; LEBEN</string>
     <string name="howto_difficulty_body" formatted="false">W&#x00E4;hle in den Settings Easy, Medium oder Hard. Easy verlangt 50% und gibt 2 Reserveleben, Medium verlangt 60% und gibt 1, Hard verlangt 70% und gibt keines. Eine Kollision verbraucht ein Reserveleben. Ohne Leben kann eine Eroberung &#x00FC;ber 80% einmal pro Stage ein Rettungsleben geben.</string>
     <string name="howto_controls_title">STEUERUNG &amp; EROBERN</string>
@@ -13,10 +18,68 @@
     <string name="howto_pause_title">ZWEI ARTEN ZU PAUSIEREN</string>
     <string name="howto_pause_body">Tippe zweimal mit einem Finger, um beide Figuren sofort anzuhalten; mit dem n&#x00E4;chsten Wischen geht es in dieser Richtung weiter. Tippe mit zwei Fingern, um das ganze Spiel zu pausieren. Tippe auf den Pausebildschirm und warte den 3&#x2013;2&#x2013;1-Countdown ab.</string>
     <string name="howto_stages_title">STAGE-FORMEN &amp; FORTSCHRITT</string>
-    <string name="howto_stages_body">W&#x00E4;hle in den Settings Square, U-Shape, H-Shape, Plus-Shape, E-Shape oder Zigzag-Shape. Aussparungen geh&#x00F6;ren zum Au&#x00DF;enbereich und k&#x00F6;nnen durchlaufen werden. Mit jeder gewonnenen Stage werden die Bewegungen schneller. Nutze die kurze Unterbrechung und den Countdown zur Vorbereitung.</string>
+    <string name="howto_stages_body">W&#x00E4;hle in den Settings Quadrat, U-Form, H-Form, Plus-Form, E-Form oder Zickzack-Form. Aussparungen geh&#x00F6;ren zum Au&#x00DF;enbereich und k&#x00F6;nnen durchlaufen werden. Mit jeder gewonnenen Stage werden die Bewegungen schneller. Nutze die kurze Unterbrechung und den Countdown zur Vorbereitung.</string>
     <string name="howto_continue_title">SPEICHERN &amp; FORTSETZEN</string>
-    <string name="howto_continue_body">Verl&#x00E4;sst du ein laufendes Spiel &#x00FC;ber den Zur&#x00FC;ck-Button, wird ein Continue-Spielstand mit Stage, Punkten, Zeit, Leben, Form und eroberten Fl&#x00E4;chen angelegt. Continue stellt ihn von der Startseite wieder her. New Game oder eine andere Stage-Form l&#x00F6;scht den alten Spielstand.</string>
-    <string name="howto_highscore_title">PUNKTE &amp; HIGHSCORE</string>
-    <string name="howto_highscore_body">Die &#x2211;-Anzeige zeigt immer die genaue Punktzahl. Eroberte Fl&#x00E4;che bringt Punkte; viel Fortschritt in einem Zug ist besonders wertvoll. Bei Game Over wird das Ergebnis f&#x00FC;r Schwierigkeit und Stage-Form gespeichert. &#x00DC;ber Tabs und Formauswahl vergleichst du passende Runden.</string>
-    <string name="howto_footer">KURZ GEMERKT&#10;&#x2022; Behalte Area und Goal oben im Blick.&#10;&#x2022; R&#x00E4;nder sind die sichersten Punkte zum Planen.&#10;&#x2022; Ein ruhiger kurzer Weg ist oft besser als ein gieriger Zug.</string>
+    <string name="howto_continue_body">Verl&#x00E4;sst du ein laufendes Spiel &#x00FC;ber den Zur&#x00FC;ck-Button, wird ein Spielstand mit Stage, Punkten, Zeit, Leben, Form und eroberten Fl&#x00E4;chen angelegt. Fortsetzen stellt ihn von der Startseite wieder her. Ein neues Spiel oder eine andere Stage-Form l&#x00F6;scht den alten Spielstand.</string>
+    <string name="howto_highscore_title">PUNKTE &amp; BESTENLISTE</string>
+    <string name="howto_highscore_body">Die &#x2211;-Anzeige zeigt immer die genaue Punktzahl. Eroberte Fl&#x00E4;che bringt Punkte; viel Fortschritt in einem Zug ist besonders wertvoll. Bei Spielende wird das Ergebnis f&#x00FC;r Schwierigkeit und Stage-Form gespeichert. &#x00DC;ber Tabs und Formauswahl vergleichst du passende Runden.</string>
+    <string name="howto_footer">KURZ GEMERKT&#10;&#x2022; Behalte Fl&#x00E4;che und Ziel oben im Blick.&#10;&#x2022; R&#x00E4;nder sind die sichersten Punkte zum Planen.&#10;&#x2022; Ein ruhiger kurzer Weg ist oft besser als ein gieriger Zug.</string>
+
+    <string name="btn_newgame_page_l1">SUPER LEICHT</string>
+    <string name="btn_newgame_page_l2">LEICHT</string>
+    <string name="btn_newgame_page_l3">MITTEL</string>
+    <string name="btn_newgame_page_l4">SCHWER</string>
+    <string name="btn_newgame_page_l5">SUPER SCHWER</string>
+    <string name="text_settings_language">SPRACHE</string>
+    <string name="text_settings_difficultie">SCHWIERIGKEIT</string>
+    <string name="text_settings_playfield_type">STAGE-FORM</string>
+    <string name="playfield_square">Quadrat</string>
+    <string name="playfield_u_shape">U-Form</string>
+    <string name="playfield_h_shape">H-Form</string>
+    <string name="playfield_plus_shape">Plus-Form</string>
+    <string name="playfield_e_shape">E-Form</string>
+    <string name="playfield_zigzag_shape">Zickzack-Form</string>
+    <string name="text_settings_addfree">WERBEFREI</string>
+    <string name="text_settings_addfree_sub">Danke, dass du meine App spielst.\nHier kannst du das Werbebanner bis zum n&#x00E4;chsten App-Start deaktivieren.</string>
+    <string name="text_settings_addfree_off">MIT WERBUNG</string>
+    <string name="text_settings_addfree_on">WERBEFREI</string>
+    <string name="wordart_stage">STAGE %1$s</string>
+    <string name="wordart_stage_passed">Stage bestanden</string>
+    <string name="wordart_in">IN</string>
+    <string name="wordart_start">START</string>
+    <string name="wordart_continue">FORTSETZEN</string>
+
+    <string name="text_dialog_gameover">Spiel beendet.\n\n</string>
+    <string name="text_dialog_gameover_heading">SPIEL BEENDET</string>
+    <string name="text_dialog_gameover_summary1">Du hast das Spiel mit %1$d Punkten in der %2$d. Stage beendet!</string>
+    <string name="text_dialog_gameover_summary2">Das ist Platz %1$d in deiner pers&#x00F6;nlichen Bestenliste!</string>
+    <string name="text_dialog_nohelp">Die Hilfefunktion ist nicht aktiviert!\n\nDu kannst sie unter &quot;Settings&quot; -&gt; &quot;Hilfe&quot; einschalten.\n\n</string>
+    <string name="text_btn_finish">OK</string>
+    <string name="text_meta_stage">Stage</string>
+    <string name="text_meta_mistakes">Fehler</string>
+    <string name="text_meta_time">Zeit</string>
+    <string name="text_meta_open">Offen</string>
+    <string name="text_occupied_area_percentage">Fl&#x00E4;che: %1$s%%</string>
+    <string name="text_occupied_area_percentage_initial">Fl&#x00E4;che: 0.0%</string>
+    <string name="text_occupied_area_goal">Ziel: %1$s%%</string>
+    <string name="text_occupied_area_goal_initial">Ziel: 0%</string>
+    <string name="text_stage_initial">Stage: 1</string>
+    <string name="text_stage">Stage: </string>
+    <string name="text_lives">Leben: %1$d</string>
+    <string name="text_lives_initial">Leben: 0</string>
+    <string name="text_duration_initial">Zeit: 00:00</string>
+    <string name="text_duration">Zeit: %1$s</string>
+    <string name="text_highscore_title">BESTENLISTE</string>
+    <string name="text_highscore_empty">Noch keine Ergebnisse.</string>
+    <string name="text_highscore_datetime">Datum/Zeit</string>
+    <string name="text_highscore_points_header">Punkte</string>
+    <string name="text_highscore_easy">LEICHT</string>
+    <string name="text_highscore_medium">MITTEL</string>
+    <string name="text_highscore_difficult">SCHWER</string>
+    <string name="adfree_1">0,20 &#x20AC; f&#x00FC;r Werbefreiheit zahlen</string>
+    <string name="adfree_2">0,50 &#x20AC; f&#x00FC;r Werbefreiheit zahlen</string>
+    <string name="adfree_3">1,00 &#x20AC; f&#x00FC;r Werbefreiheit zahlen</string>
+    <string name="adfree_4">2,00 &#x20AC; f&#x00FC;r Werbefreiheit zahlen</string>
+    <string name="adfree_5">5,00 &#x20AC; f&#x00FC;r Werbefreiheit zahlen</string>
+    <string name="adfree_6">10,00 &#x20AC; f&#x00FC;r Werbefreiheit zahlen</string>
 </resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="difficulties_array">
+        <item>F&#x00E1;cil</item>
+        <item>Medio</item>
+        <item>Dif&#x00ED;cil</item>
+    </string-array>
+</resources>

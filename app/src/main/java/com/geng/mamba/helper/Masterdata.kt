@@ -89,7 +89,7 @@ object Masterdata {
     private var spiderOccupiedRegion: Region? = null
     private var occupiedAreaPixels: Int = 0
     var outerGameLine: GameLine? = null
-    val elevation_spider = 70f
+    val elevation_spider = 90f
     val elevation_mamba = 80f
     val elevation_border = 50f
     val elevation_spider_line = 45f

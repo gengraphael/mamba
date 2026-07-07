@@ -20,6 +20,7 @@ class MainActivity : AppCompatActivity() {
      */
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
+        ConfigMainHelper().readLanguage(this)?.let { LanguageHelper().changeLanguage(it) }
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 
@@ -28,8 +29,6 @@ class MainActivity : AppCompatActivity() {
         (SystemApplication.instance as SystemApplication).context = this
         (SystemApplication.instance as SystemApplication).density = resources.displayMetrics.density
 
-        // init Language
-        ConfigMainHelper().readLanguage(this)?.let { LanguageHelper().changeLanguage(it) }
         val difficulty = ConfigMainHelper().readDifficulty(this)
         Masterdata.occupiedAreaGoal = ConfigMainHelper().occupiedAreaGoalForDifficulty(difficulty)
 

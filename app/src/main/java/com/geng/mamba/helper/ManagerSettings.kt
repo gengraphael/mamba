@@ -15,6 +15,8 @@ import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.ToggleButton
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
 import com.geng.mamba.R
 import com.geng.mamba.game.PlayfieldType
 import com.geng.mamba.isAdfree
@@ -31,9 +33,33 @@ class ManagerSettings(private val activity: Activity){
         activity.setContentView(R.layout.settings_page)
         MambaStyle.applyToTree(activity.window.decorView)
 
+        val config = ConfigMainHelper()
+        val selectedLanguageAtOpen = normalizedLanguageName(
+            config.readLanguage(activity) ?: getDefaultLanguage()
+        )
+        var pendingLanguage = selectedLanguageAtOpen
+        var systemBackCallback: OnBackPressedCallback? = null
+        fun leaveSettings() {
+            systemBackCallback?.remove()
+            config.writeLanguage(activity, pendingLanguage)
+            if (!LanguageHelper().changeLanguage(pendingLanguage)) {
+                manager.mainPage()
+            }
+        }
         val btnBack: ImageButton = activity.findViewById(R.id.btn_back)
         btnBack.setOnClickListener {
-            manager.mainPage()
+            leaveSettings()
+        }
+        (activity as? AppCompatActivity)?.let { appCompatActivity ->
+            systemBackCallback = object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    leaveSettings()
+                }
+            }
+            appCompatActivity.onBackPressedDispatcher.addCallback(
+                appCompatActivity,
+                systemBackCallback!!
+            )
         }
 
         val scale = MambaStyle.screenScale(activity)
@@ -46,10 +72,7 @@ class ManagerSettings(private val activity: Activity){
         languageSpinner.adapter = languageAdapter
         languageSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
-                val selectedlanguageBySpinner = parent.getItemAtPosition(position).toString()
-                ConfigMainHelper().writeLanguage(activity, selectedlanguageBySpinner)
-                LanguageHelper().changeLanguage(selectedlanguageBySpinner)
-                ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+                pendingLanguage = parent.getItemAtPosition(position).toString()
             }
 
             override fun onNothingSelected(parent: AdapterView<*>) {
@@ -57,16 +80,18 @@ class ManagerSettings(private val activity: Activity){
             }
         }
 
-        val selectedLanguage = ConfigMainHelper().readLanguage(activity)
-        val position = languageAdapter.getPosition(selectedLanguage)
-        languageSpinner.setSelection(position)
+        val position = languageAdapter.getPosition(selectedLanguageAtOpen)
+        if (position >= 0) {
+            languageSpinner.setSelection(position)
+        }
 
         val difficultySpinner: Spinner = activity.findViewById(R.id.difficulty_spinner)
         val difficultyAdapter = responsiveSpinnerAdapter(R.array.difficulties_array, spinnerTextSize, scale)
+        val difficultyIds = listOf("easy", "medium", "hard")
         difficultySpinner.adapter = difficultyAdapter
         difficultySpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View, position: Int, id: Long) {
-                val selectedDifficulty = parent.getItemAtPosition(position).toString()
+                val selectedDifficulty = difficultyIds.getOrElse(position) { "medium" }
                 ConfigMainHelper().writeDifficulty(activity, selectedDifficulty)
                 Masterdata.occupiedAreaGoal = ConfigMainHelper().occupiedAreaGoalForDifficulty(selectedDifficulty)
             }
@@ -76,8 +101,10 @@ class ManagerSettings(private val activity: Activity){
             }
         }
 
-        val selectedDifficulty = ConfigMainHelper().readDifficulty(activity)
-        val difficultyPosition = difficultyAdapter.getPosition(selectedDifficulty)
+        val selectedDifficulty = ConfigMainHelper().normalizeDifficulty(
+            ConfigMainHelper().readDifficulty(activity)
+        )
+        val difficultyPosition = difficultyIds.indexOf(selectedDifficulty)
         if (difficultyPosition >= 0) {
             difficultySpinner.setSelection(difficultyPosition)
         }
