@@ -207,6 +207,7 @@ class Spider(
                     { Masterdata.spiderOccupiedRegionSnapshot() },
                     { Masterdata.spiderClosedNetRegionsSnapshot() },
                     { Masterdata.spiderNetSegmentsSnapshot() },
+                    { Masterdata.spiderNetRenderRevision() },
                     R.color.mamba_green
                 ).apply {
                     elevation = Masterdata.elevation_spider_net
@@ -662,6 +663,7 @@ class Spider(
                         { Masterdata.spiderOccupiedRegionSnapshot() },
                         { Masterdata.spiderClosedNetRegionsSnapshot() },
                         { Masterdata.spiderNetSegmentsSnapshot() },
+                        { Masterdata.spiderNetRenderRevision() },
                         R.color.mamba_green
                     ).apply {
                         elevation = Masterdata.elevation_spider_net

@@ -27,6 +27,35 @@ import kotlin.math.roundToInt
 
 object Masterdata {
     private const val OCCUPIED_REGION_CELL_SIZE = 4
+    private data class OccupiedRegionGridCache(
+        val playfieldType: PlayfieldType,
+        val cellSize: Int,
+        val playMinX: Int,
+        val playMaxX: Int,
+        val playMinY: Int,
+        val playMaxY: Int,
+        val gridWidth: Int,
+        val gridHeight: Int,
+        val baseBlocked: BooleanArray
+    ) {
+        val cellCount: Int = gridWidth * gridHeight
+
+        fun matches(
+            playfieldType: PlayfieldType,
+            cellSize: Int,
+            playMinX: Int,
+            playMaxX: Int,
+            playMinY: Int,
+            playMaxY: Int
+        ): Boolean {
+            return this.playfieldType == playfieldType &&
+                this.cellSize == cellSize &&
+                this.playMinX == playMinX &&
+                this.playMaxX == playMaxX &&
+                this.playMinY == playMinY &&
+                this.playMaxY == playMaxY
+        }
+    }
 
     // ads
     var isFullScreenAfterGameover = false
@@ -47,6 +76,9 @@ object Masterdata {
     private var spiderWayLineUnbiten: Boolean = true
     private val spiderNetsList = mutableListOf<MutableList<Point>>()
     private val spiderClosedNetRegions = mutableListOf<Region>()
+    @Volatile
+    private var occupiedRegionGridCache: OccupiedRegionGridCache? = null
+    private var spiderNetRenderRevision: Long = 0L
     var occupiedAreaPercentage: Double = 0.0
     var occupiedAreaPercentageLast: Double = 0.0
     var occupiedAreaGoal: Double = 0.0
@@ -133,9 +165,20 @@ object Masterdata {
             spiderClosedNetRegions.clear()
             spiderOccupiedRegion = null
             occupiedAreaPixels = 0
+            bumpSpiderNetRenderRevisionLocked()
         }
         occupiedAreaPercentage = 0.0
         lifeBonusAwardedForCurrentStage = false
+    }
+
+    private fun bumpSpiderNetRenderRevisionLocked() {
+        spiderNetRenderRevision++
+    }
+
+    fun spiderNetRenderRevision(): Long {
+        return synchronized(spiderStateLock) {
+            spiderNetRenderRevision
+        }
     }
 
     /**
@@ -215,6 +258,7 @@ object Masterdata {
             spiderClosedNetRegions.clear()
             spiderOccupiedRegion = null
             occupiedAreaPixels = 0
+            bumpSpiderNetRenderRevisionLocked()
         }
 
         restoredSegments.forEach { segment ->
@@ -430,6 +474,7 @@ object Masterdata {
                 }
                 spiderOccupiedRegion = oldRegion
                 occupiedAreaPixels = oldOccupiedPixels
+                bumpSpiderNetRenderRevisionLocked()
             }
             updateOccupiedAreaPercentage(activity)
             return false
@@ -456,6 +501,7 @@ object Masterdata {
         }
         synchronized(spiderStateLock) {
             spiderClosedNetRegions.add(Region(addedRegion))
+            bumpSpiderNetRenderRevisionLocked()
         }
     }
 
@@ -555,8 +601,83 @@ object Masterdata {
                 occupiedAreaPixels += calculateRegionArea(addedArea)
                 occupiedRegion.op(region, Region.Op.UNION)
             }
+            bumpSpiderNetRenderRevisionLocked()
         }
         updateOccupiedAreaPercentage(activity)
+    }
+
+    private fun occupiedRegionGridCacheFor(
+        cellSize: Int,
+        playMinX: Int,
+        playMaxX: Int,
+        playMinY: Int,
+        playMaxY: Int,
+        gridWidth: Int,
+        gridHeight: Int
+    ): OccupiedRegionGridCache {
+        occupiedRegionGridCache
+            ?.takeIf { cache ->
+                cache.gridWidth == gridWidth &&
+                    cache.gridHeight == gridHeight &&
+                    cache.matches(playfieldType, cellSize, playMinX, playMaxX, playMinY, playMaxY)
+            }
+            ?.let { return it }
+
+        val baseBlocked = BooleanArray(gridWidth * gridHeight)
+        fun indexOf(cellX: Int, cellY: Int): Int = cellY * gridWidth + cellX
+
+        for (cellY in 0 until gridHeight) {
+            for (cellX in 0 until gridWidth) {
+                val centerX = (playMinX + cellX * cellSize + cellSize / 2)
+                    .coerceAtMost(playMaxX)
+                val centerY = (playMinY + cellY * cellSize + cellSize / 2)
+                    .coerceAtMost(playMaxY)
+                if (!isPointInsidePlayableArea(Point(centerX, centerY))) {
+                    baseBlocked[indexOf(cellX, cellY)] = true
+                }
+            }
+        }
+
+        return OccupiedRegionGridCache(
+            playfieldType = playfieldType,
+            cellSize = cellSize,
+            playMinX = playMinX,
+            playMaxX = playMaxX,
+            playMinY = playMinY,
+            playMaxY = playMaxY,
+            gridWidth = gridWidth,
+            gridHeight = gridHeight,
+            baseBlocked = baseBlocked
+        ).also { cache ->
+            occupiedRegionGridCache = cache
+        }
+    }
+
+    private fun warmOccupiedRegionGridCache() {
+        if (totalWidth <= 0 || totalHeight <= 0 || minimalX >= maximalX || minimalY >= maximalY) {
+            return
+        }
+
+        val cellSize = OCCUPIED_REGION_CELL_SIZE.coerceAtLeast(1)
+        val playMinX = minimalX.coerceAtLeast(0)
+        val playMaxX = maximalX.coerceAtMost(totalWidth)
+        val playMinY = minimalY.coerceAtLeast(0)
+        val playMaxY = maximalY.coerceAtMost(totalHeight)
+        val gridWidth = ((playMaxX - playMinX) / cellSize) + 1
+        val gridHeight = ((playMaxY - playMinY) / cellSize) + 1
+        if (gridWidth <= 0 || gridHeight <= 0) {
+            return
+        }
+
+        occupiedRegionGridCacheFor(
+            cellSize = cellSize,
+            playMinX = playMinX,
+            playMaxX = playMaxX,
+            playMinY = playMinY,
+            playMaxY = playMaxY,
+            gridWidth = gridWidth,
+            gridHeight = gridHeight
+        )
     }
 
     /**
@@ -578,8 +699,17 @@ object Masterdata {
             return
         }
 
-        val cellCount = gridWidth * gridHeight
-        val blocked = BooleanArray(cellCount)
+        val gridCache = occupiedRegionGridCacheFor(
+            cellSize = cellSize,
+            playMinX = playMinX,
+            playMaxX = playMaxX,
+            playMinY = playMinY,
+            playMaxY = playMaxY,
+            gridWidth = gridWidth,
+            gridHeight = gridHeight
+        )
+        val cellCount = gridCache.cellCount
+        val blocked = gridCache.baseBlocked.copyOf()
         val visited = BooleanArray(cellCount)
 
         fun indexOf(cellX: Int, cellY: Int): Int = cellY * gridWidth + cellX
@@ -646,18 +776,6 @@ object Masterdata {
                 }
             }
             return null
-        }
-
-        for (cellY in 0 until gridHeight) {
-            for (cellX in 0 until gridWidth) {
-                val centerX = (playMinX + cellX * cellSize + cellSize / 2)
-                    .coerceAtMost(playMaxX)
-                val centerY = (playMinY + cellY * cellSize + cellSize / 2)
-                    .coerceAtMost(playMaxY)
-                if (!isPointInsidePlayableArea(Point(centerX, centerY))) {
-                    blocked[indexOf(cellX, cellY)] = true
-                }
-            }
         }
 
         closureBoundarySegmentsSnapshot().forEach { (start, end) ->
@@ -730,6 +848,7 @@ object Masterdata {
         synchronized(spiderStateLock) {
             spiderOccupiedRegion = newRegion
             occupiedAreaPixels = newOccupiedPixels
+            bumpSpiderNetRenderRevisionLocked()
         }
         updateOccupiedAreaPercentage(activity)
     }
@@ -752,6 +871,7 @@ object Masterdata {
         totalWidth = 0
         totalHeight = 0
         totalArea = 0.0
+        occupiedRegionGridCache = null
         edgeLeftUpper = Point(0, 0)
         edgeRightUpper = Point(0, 0)
         edgeLeftLower = Point(0, 0)
@@ -1106,7 +1226,9 @@ object Masterdata {
             minimalY,
             maximalY
         )
+        occupiedRegionGridCache = null
         totalArea = playableAreaSize()
+        warmOccupiedRegionGridCache()
 
         // spielfeld
         var layoutParams = RelativeLayout.LayoutParams(

@@ -24,9 +24,20 @@ class SpiderNetsView(
     private val regionProvider: () -> Region?,
     private val closedNetRegionsProvider: () -> List<Region>,
     private val segmentsProvider: () -> List<List<Point>>,
+    private val revisionProvider: () -> Long,
     fillColor: Int
 ) : View(context) {
-    private data class NetClip(val path: Path, val bounds: RectF, val seed: Int)
+    private data class NetClip(val clipPath: Path, val webPath: Path, val webStrokeWidth: Float)
+
+    private data class DrawCache(
+        val revision: Long,
+        val occupiedRects: List<Rect>,
+        val closedClips: List<NetClip>,
+        val legacyPolygons: List<NetClip>,
+        val segmentPaths: List<Path>
+    )
+
+    private data class WebPattern(val path: Path, val strokeWidth: Float)
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, fillColor)
@@ -47,35 +58,68 @@ class SpiderNetsView(
         strokeJoin = Paint.Join.ROUND
     }
 
+    private var drawCache: DrawCache? = null
+
     /**
      * Zeichnet die besetzte Netzflaeche, ein eigenes Muster je geschlossenem Netz
-     * und danach die dauerhaft sichtbaren Netzsegmente.
+     * und danach die dauerhaft sichtbaren Netzsegmente. Die teuren Pfade werden nur
+     * neu aufgebaut, wenn sich die Netzdaten wirklich geaendert haben.
      */
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        drawOccupiedRegion(canvas)
-        val clips = drawClosedNetRegions()
-        clips.addAll(drawLegacyPolygons(canvas))
-        clips.forEach { clip -> drawWebPattern(canvas, clip) }
-        drawNetSegments(canvas)
-    }
+        val cache = currentDrawCache()
 
-    private fun drawOccupiedRegion(canvas: Canvas) {
-        val region = regionProvider() ?: return
-        val iterator = RegionIterator(region)
-        val rect = Rect()
-
-        while (iterator.next(rect)) {
+        cache.occupiedRects.forEach { rect ->
             canvas.drawRect(rect, paint)
         }
+        cache.legacyPolygons.forEach { polygon ->
+            canvas.drawPath(polygon.clipPath, paint)
+        }
+
+        val alpha = GameVisualTuning.spiderNetPatternAlpha.coerceIn(0, 255)
+        if (alpha > 0) {
+            webPaint.alpha = alpha
+            cache.closedClips.forEach { clip -> drawWebPattern(canvas, clip) }
+            cache.legacyPolygons.forEach { clip -> drawWebPattern(canvas, clip) }
+        }
+
+        cache.segmentPaths.forEach { path ->
+            canvas.drawPath(path, segmentPaint)
+        }
     }
 
-    private fun drawClosedNetRegions(): MutableList<NetClip> {
-        val clips = mutableListOf<NetClip>()
-        closedNetRegionsProvider().forEachIndexed { index, region ->
-            clipForRegion(region, index)?.let { clips.add(it) }
+    private fun currentDrawCache(): DrawCache {
+        val revision = revisionProvider()
+        drawCache?.takeIf { it.revision == revision }?.let { return it }
+        return rebuildDrawCache(revision).also { drawCache = it }
+    }
+
+    private fun rebuildDrawCache(revision: Long): DrawCache {
+        return DrawCache(
+            revision = revision,
+            occupiedRects = rectsForRegion(regionProvider()),
+            closedClips = clipsForClosedRegions(),
+            legacyPolygons = clipsForLegacyPolygons(),
+            segmentPaths = pathsForSegments()
+        )
+    }
+
+    private fun rectsForRegion(region: Region?): List<Rect> {
+        if (region == null) return emptyList()
+
+        val iterator = RegionIterator(region)
+        val rect = Rect()
+        val rects = mutableListOf<Rect>()
+        while (iterator.next(rect)) {
+            rects.add(Rect(rect))
         }
-        return clips
+        return rects
+    }
+
+    private fun clipsForClosedRegions(): List<NetClip> {
+        return closedNetRegionsProvider().mapIndexedNotNull { index, region ->
+            clipForRegion(region, index)
+        }
     }
 
     private fun clipForRegion(region: Region, index: Int): NetClip? {
@@ -93,16 +137,16 @@ class SpiderNetsView(
             return null
         }
         val boundsF = RectF(bounds)
-        return NetClip(path, boundsF, seedFor(boundsF, index))
+        val webPattern = buildWebPattern(boundsF, seedFor(boundsF, index))
+        return NetClip(path, webPattern.path, webPattern.strokeWidth)
     }
 
-    private fun drawLegacyPolygons(canvas: Canvas): List<NetClip> {
+    private fun clipsForLegacyPolygons(): List<NetClip> {
         val polygons = polygonsProvider()
         if (polygons.isEmpty()) return emptyList()
 
-        val clips = mutableListOf<NetClip>()
-        polygons.forEachIndexed { index, points ->
-            if (points.size < 3) return@forEachIndexed
+        return polygons.mapIndexedNotNull { index, points ->
+            if (points.size < 3) return@mapIndexedNotNull null
             val path = Path().apply {
                 moveTo(points[0].x.toFloat(), points[0].y.toFloat())
                 for (i in 1 until points.size) {
@@ -111,24 +155,36 @@ class SpiderNetsView(
                 close()
             }
             val bounds = boundsFor(points)
-            canvas.drawPath(path, paint)
-            clips.add(NetClip(path, bounds, seedFor(points, index)))
+            val webPattern = buildWebPattern(bounds, seedFor(points, index))
+            NetClip(path, webPattern.path, webPattern.strokeWidth)
         }
-        return clips
+    }
+
+    private fun pathsForSegments(): List<Path> {
+        return segmentsProvider().mapNotNull { points ->
+            if (points.size < 2) return@mapNotNull null
+            Path().apply {
+                moveTo(points[0].x.toFloat(), points[0].y.toFloat())
+                for (index in 1 until points.size) {
+                    lineTo(points[index].x.toFloat(), points[index].y.toFloat())
+                }
+            }
+        }
     }
 
     private fun drawWebPattern(canvas: Canvas, clip: NetClip) {
-        val alpha = GameVisualTuning.spiderNetPatternAlpha.coerceIn(0, 255)
-        if (alpha <= 0) return
+        canvas.save()
+        canvas.clipPath(clip.clipPath)
+        webPaint.strokeWidth = clip.webStrokeWidth
+        canvas.drawPath(clip.webPath, webPaint)
+        canvas.restore()
+    }
 
-        val bounds = clip.bounds
+    private fun buildWebPattern(bounds: RectF, seed: Int): WebPattern {
         val smallerSide = min(bounds.width(), bounds.height())
-        if (smallerSide < 12f) return
+        if (smallerSide < 12f) return WebPattern(Path(), 1f)
 
-        webPaint.alpha = alpha
-        webPaint.strokeWidth = (smallerSide * 0.006f).coerceIn(1f, 3f)
-
-        val seed = clip.seed
+        val strokeWidth = (smallerSide * 0.006f).coerceIn(1f, 3f)
         val density = 0.82f + (((seed ushr 4) and 0x07).toFloat() * 0.07f)
         val spokeCount = (9f * density).roundToInt().coerceIn(7, 16)
         val ringCount = (4f * density + (smallerSide / 220f)).roundToInt().coerceIn(3, 8)
@@ -140,19 +196,18 @@ class SpiderNetsView(
         val farY = maxOf(abs(centerY - bounds.top), abs(bounds.bottom - centerY))
         val maxRadius = hypot(farX, farY) * 1.08f
         val angleOffset = (((seed ushr 12) and 0xFF).toFloat() / 255f) * TWO_PI
+        val webPath = Path()
 
-        canvas.save()
-        canvas.clipPath(clip.path)
         for (index in 0 until spokeCount) {
             val angle = angleOffset + (TWO_PI * index / spokeCount)
             val endX = centerX + cos(angle.toDouble()).toFloat() * maxRadius
             val endY = centerY + sin(angle.toDouble()).toFloat() * maxRadius
-            canvas.drawLine(centerX, centerY, endX, endY, webPaint)
+            webPath.moveTo(centerX, centerY)
+            webPath.lineTo(endX, endY)
         }
 
         for (ringIndex in 1..ringCount) {
             val ringRatio = ringIndex.toFloat() / (ringCount + 1f)
-            val ringPath = Path()
             for (pointIndex in 0..spokeCount) {
                 val angle = angleOffset + (TWO_PI * pointIndex / spokeCount)
                 val wobbleSeed = (seed + ringIndex * 31 + pointIndex * 17) and 0x0F
@@ -161,27 +216,14 @@ class SpiderNetsView(
                 val x = centerX + cos(angle.toDouble()).toFloat() * radius
                 val y = centerY + sin(angle.toDouble()).toFloat() * radius
                 if (pointIndex == 0) {
-                    ringPath.moveTo(x, y)
+                    webPath.moveTo(x, y)
                 } else {
-                    ringPath.lineTo(x, y)
+                    webPath.lineTo(x, y)
                 }
             }
-            canvas.drawPath(ringPath, webPaint)
         }
-        canvas.restore()
-    }
 
-    private fun drawNetSegments(canvas: Canvas) {
-        segmentsProvider().forEach { points ->
-            if (points.size < 2) return@forEach
-            val path = Path().apply {
-                moveTo(points[0].x.toFloat(), points[0].y.toFloat())
-                for (index in 1 until points.size) {
-                    lineTo(points[index].x.toFloat(), points[index].y.toFloat())
-                }
-            }
-            canvas.drawPath(path, segmentPaint)
-        }
+        return WebPattern(webPath, strokeWidth)
     }
 
     private fun boundsFor(points: List<Point>): RectF {
@@ -199,6 +241,7 @@ class SpiderNetsView(
         }
         return RectF(left, top, right, bottom)
     }
+
     private fun seedFor(bounds: RectF, extra: Int): Int {
         val raw = bounds.left.roundToInt() * 73_856_093 xor
             bounds.top.roundToInt() * 19_349_663 xor
