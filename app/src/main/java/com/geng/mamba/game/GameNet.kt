@@ -22,11 +22,11 @@ class GameNet(
     }
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.mamba_grid_blue)
-        strokeWidth = 1.4f
+        strokeWidth = GameVisualTuning.notebookGridStrokePx()
     }
     private val marginPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.mamba_grid_red)
-        strokeWidth = 2.2f
+        strokeWidth = GameVisualTuning.notebookMarginStrokePx()
     }
 
     /**
@@ -54,7 +54,7 @@ class GameNet(
     }
 
     private fun drawNotebookGrid(canvas: Canvas, bounds: RectF) {
-        val gridSize = 32f
+        val gridSize = GameVisualTuning.notebookGridSizePx()
         var x = bounds.left - (bounds.left % gridSize)
         while (x <= bounds.right) {
             canvas.drawLine(x, bounds.top, x, bounds.bottom, gridPaint)
@@ -67,7 +67,7 @@ class GameNet(
             y += gridSize
         }
 
-        val marginX = bounds.left + minOf(44f, bounds.width() * 0.12f)
+        val marginX = bounds.left + GameVisualTuning.notebookMarginOffsetPx(bounds.width())
         canvas.drawLine(marginX, bounds.top, marginX, bounds.bottom, marginPaint)
     }
 }

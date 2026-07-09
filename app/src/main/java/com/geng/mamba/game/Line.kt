@@ -16,12 +16,13 @@ class Line(context: Context, val linecolor:Int) : View(context) {
     var y1: Float = 0f
     var x2: Float = 0f
     var y2: Float = 0f
-    var linestroke: Float = 4f
+    var linestroke: Float = GameVisualTuning.lineStrokePx()
 
-    private val paint  = Paint().apply {
+    private val paint  = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color  = ContextCompat.getColor(context, linecolor)
         strokeWidth = linestroke
         style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
     }
 
     /**
@@ -44,5 +45,7 @@ class Line(context: Context, val linecolor:Int) : View(context) {
 
     fun setLineStroke(_linestroke: Float) {
         linestroke = _linestroke
+        paint.strokeWidth = linestroke
+        invalidate()
     }
 }

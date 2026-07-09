@@ -52,7 +52,7 @@ class SpiderNetsView(
     }
     private val segmentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.black)
-        strokeWidth = 4f
+        strokeWidth = GameVisualTuning.netSegmentStrokePx()
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
@@ -184,7 +184,7 @@ class SpiderNetsView(
         val smallerSide = min(bounds.width(), bounds.height())
         if (smallerSide < 12f) return WebPattern(Path(), 1f)
 
-        val strokeWidth = (smallerSide * 0.006f).coerceIn(1f, 3f)
+        val strokeWidth = GameVisualTuning.netPatternStrokePx(smallerSide)
         val density = 0.82f + (((seed ushr 4) and 0x07).toFloat() * 0.07f)
         val spokeCount = (9f * density).roundToInt().coerceIn(7, 16)
         val ringCount = (4f * density + (smallerSide / 220f)).roundToInt().coerceIn(3, 8)

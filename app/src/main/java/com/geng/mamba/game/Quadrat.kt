@@ -23,7 +23,7 @@ class GameQuadrat(context: Context, val bgcolor:Int, val bordercolor:Int) : View
     }
     private val borderPaint = Paint().apply {
         color = ContextCompat.getColor(context, bordercolor)
-        strokeWidth = 4f
+        strokeWidth = GameVisualTuning.borderStrokePx()
         style = Paint.Style.STROKE
     }
 

@@ -2,7 +2,12 @@ package com.geng.mamba.helper
 
 import android.app.Activity
 import android.os.Looper
+import android.util.TypedValue
+import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.widget.TextViewCompat
 import com.geng.mamba.R
 import com.geng.mamba.game.Gameplay
 import com.geng.mamba.game.StageConfig
@@ -14,6 +19,7 @@ import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
 import kotlinx.coroutines.*
 import com.geng.mamba.isAdfree
+import kotlin.math.roundToInt
 
 
 class ManagerGame(private val activity: Activity) {
@@ -44,6 +50,7 @@ class ManagerGame(private val activity: Activity) {
         // game page
         activity.setContentView(R.layout.game_page)
         MambaStyle.applyToTree(activity.window.decorView)
+        configureResponsiveGameChrome()
 
         // listener back button
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
@@ -73,6 +80,43 @@ class ManagerGame(private val activity: Activity) {
             }
         }
 
+    }
+
+    private fun configureResponsiveGameChrome() {
+        val scale = MambaStyle.screenScale(activity)
+        val statsPanel: LinearLayout = activity.findViewById(R.id.stats_panel)
+        statsPanel.layoutParams = statsPanel.layoutParams.apply {
+            height = MambaStyle.dp(activity, 76f, scale)
+                .coerceAtLeast(MambaStyle.dp(activity, 64f, 1f))
+        }
+
+        val minTextSizeSp = MambaStyle.sp(9f, scale).roundToInt().coerceAtLeast(8)
+        val maxTextSizeSp = MambaStyle.sp(16f, scale).roundToInt().coerceAtLeast(minTextSizeSp + 1)
+        val horizontalPadding = MambaStyle.dp(activity, 6f, scale)
+        val statMargin = MambaStyle.dp(activity, 3f, scale).coerceAtLeast(2)
+        listOf(
+            R.id.text_occupied_area_percentage,
+            R.id.text_goal,
+            R.id.text_stage,
+            R.id.text_points,
+            R.id.text_lives,
+            R.id.text_duration,
+        ).forEach { id ->
+            val textView: TextView = activity.findViewById(id)
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                textView,
+                minTextSizeSp,
+                maxTextSizeSp,
+                1,
+                TypedValue.COMPLEX_UNIT_SP
+            )
+            textView.setPadding(horizontalPadding, 0, horizontalPadding, 0)
+            val params = textView.layoutParams as? ViewGroup.MarginLayoutParams
+            if (params != null) {
+                params.setMargins(statMargin, statMargin, statMargin, statMargin)
+                textView.layoutParams = params
+            }
+        }
     }
 
     /**

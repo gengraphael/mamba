@@ -30,7 +30,7 @@ class PlayfieldPreviewView(
     private val fieldBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.mamba_ink)
         style = Paint.Style.STROKE
-        strokeWidth = resources.displayMetrics.density * 2f
+        strokeWidth = MambaStyle.dp(context, 2f).toFloat().coerceAtLeast(1f)
     }
 
     override fun setSelected(selected: Boolean) {
@@ -49,9 +49,9 @@ class PlayfieldPreviewView(
             return
         }
 
-        val density = resources.displayMetrics.density
-        val outerInset = 3f * density
-        val cornerRadius = 10f * density
+        val scale = MambaStyle.screenScale(context)
+        val outerInset = MambaStyle.dp(context, 3f, scale).toFloat()
+        val cornerRadius = MambaStyle.dp(context, 10f, scale).toFloat()
         val cardBounds = RectF(
             outerInset,
             outerInset,
@@ -64,11 +64,13 @@ class PlayfieldPreviewView(
             context,
             if (isSelected) R.color.mamba_green_dark else R.color.mamba_shadow
         )
-        framePaint.strokeWidth = (if (isSelected) 5f else 2f) * density
+        framePaint.strokeWidth = MambaStyle.dp(context, if (isSelected) 5f else 2f, scale)
+            .toFloat()
+            .coerceAtLeast(1f)
         canvas.drawRoundRect(cardBounds, cornerRadius, cornerRadius, framePaint)
 
-        val horizontalInset = 18f * density
-        val verticalInset = 14f * density
+        val horizontalInset = MambaStyle.dp(context, 18f, scale).toFloat()
+        val verticalInset = MambaStyle.dp(context, 14f, scale).toFloat()
         val fieldBounds = PlayfieldBounds(
             minX = horizontalInset.toInt(),
             maxX = (width - horizontalInset).toInt(),

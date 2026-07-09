@@ -15,6 +15,7 @@ import com.geng.mamba.R
 import com.geng.mamba.game.Point
 import com.geng.mamba.game.GameLine
 import com.geng.mamba.game.GameNet
+import com.geng.mamba.game.GameVisualTuning
 import com.geng.mamba.game.PlayfieldType
 import com.geng.mamba.game.boarderratio
 import com.geng.mamba.game.createPlayfieldPolygon
@@ -105,6 +106,10 @@ object Masterdata {
     var gamerAreaInitialized: Boolean = false
     var totalWidth: Int = 0
     var totalHeight: Int = 0
+    @Volatile
+    var displayPhysicalDensity: Float = 1f
+    @Volatile
+    var displayPhysicalScale: Float = 1f
     var totalArea: Double = 0.0
     var edgeLeftUpper: Point = Point(0,0)
     var edgeRightUpper: Point = Point(0,0)
@@ -870,6 +875,8 @@ object Masterdata {
         playableArea.clear()
         totalWidth = 0
         totalHeight = 0
+        displayPhysicalDensity = 1f
+        displayPhysicalScale = 1f
         totalArea = 0.0
         occupiedRegionGridCache = null
         edgeLeftUpper = Point(0, 0)
@@ -1187,7 +1194,7 @@ object Masterdata {
                 layout.addView(line, layoutParams)
             }
             line.setColor(R.color.black)
-            line.setStrokeWidth(5f)
+            line.setStrokeWidth(GameVisualTuning.borderStrokePx())
             line.elevation = elevation_border
             val outerGameLinePoints = playableArea.map { it.deepCopy() }.toMutableList().apply {
                 firstOrNull()?.let { add(it.deepCopy()) }
@@ -1200,6 +1207,8 @@ object Masterdata {
      * Ermittelt Spielfeldgroesse und Randpunkte aus dem Layout und baut die Spielflaeche auf.
      */
     fun setGameArea(activity: Activity){
+        displayPhysicalDensity = MambaStyle.physicalDensity(activity)
+        displayPhysicalScale = MambaStyle.screenScale(activity)
         val layout = activity.findViewById<RelativeLayout>(R.id.layout_game_main_view) ?: run {
             gamerAreaInitialized = true
             return

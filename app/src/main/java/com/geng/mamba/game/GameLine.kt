@@ -11,7 +11,7 @@ import com.geng.mamba.R
 
 class GameLine(context: Context) : View(context) {
     var _color = ContextCompat.getColor(context, R.color.black)
-    var _strokeWidth = 4f
+    var _strokeWidth = GameVisualTuning.lineStrokePx()
     var _style = Paint.Style.STROKE
     var _isAntiAlias = true
 
