@@ -6,8 +6,10 @@ class StageConfig {
     private val baseSpeed = 10000
     private val minimumMambaSpeed = 180
     private val minimumSpiderSpeed = 260
-    private val incrementsSpider = listOf(7,12,17,22,27,29,31,33,36,40,45,51,58,60,62,64,66,68,70,72,74,76,77,78,79)
-    private val incrementsMamba =  listOf(5,11,17,23,29,31,34,37,41,46,52,58,65,67,69,71,73,75,77,79,81,83,84,85,86)
+    private val firstStageMambaSpeed = 9000
+    private val firstStageSpiderSpeed = 7600
+    private val incrementsSpider = listOf(35,48,59,67,72,76,78,80,82,84,86,88,89,90,91,92,93,94,95,96,97,97,98,98,99)
+    private val incrementsMamba =  listOf(18,32,46,57,65,71,75,78,81,83,85,87,88,89,90,91,92,93,94,95,96,97,97,98,98)
 
     /**
      * Erstellt die initiale Stage-Liste mit der Startstage.
@@ -32,7 +34,11 @@ class StageConfig {
      */
     private fun createStage(stageIndex: Int): Stage {
         if (stageIndex == 0) {
-            return Stage(mambaspeed = baseSpeed, mambaamount = 1, spiderspeed = baseSpeed + 300)
+            return Stage(
+                mambaspeed = firstStageMambaSpeed,
+                mambaamount = 1,
+                spiderspeed = firstStageSpiderSpeed
+            )
         }
 
         return Stage(

@@ -23,7 +23,7 @@
     <string name="howto_continue_title">SAVE &amp; CONTINUE</string>
     <string name="howto_continue_body">Leaving a running game with the back button creates a Continue save with its stage, points, time, lives, shape and captured areas. Continue restores it from the start page. Starting New Game or selecting another stage shape removes the old Continue save.</string>
     <string name="howto_highscore_title">POINTS &amp; HIGHSCORE</string>
-    <string name="howto_highscore_body">The &#x2211; display always shows the exact score. Capturing more area earns points, and strong progress in one move is especially valuable. During the first 60 seconds of each stage, a time bonus starts at x3 and falls linearly to x1. At Game Over the result is stored for its difficulty and stage shape.</string>
+    <string name="howto_highscore_body">The &#x2211; display always shows the exact score. Capturing more area earns points, and strong progress in one move is especially valuable. During the first 60 seconds of each stage, quick captures earn extra points. At Game Over the result is stored for its difficulty and stage shape.</string>
     <string name="howto_footer">QUICK REMINDER&#10;&#x2022; Watch Area and Goal at the top.&#10;&#x2022; Boundaries are your safest planning points.&#10;&#x2022; A calm short route is often better than one greedy move.</string>
 
     <string name="btn_newgame_page_l1">SUPER EASY</string>
