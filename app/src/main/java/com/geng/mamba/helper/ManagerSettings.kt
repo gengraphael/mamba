@@ -214,14 +214,20 @@ class ManagerSettings(private val activity: Activity){
     ) : ArrayAdapter<CharSequence>(activity, R.layout.language_spinner_item, entries) {
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-            return styleSpinnerText(super.getView(position, convertView, parent), itemTextSize, scale)
+            return styleSpinnerText(
+                super.getView(position, convertView, parent),
+                itemTextSize,
+                scale,
+                isDropDown = false
+            )
         }
 
         override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
             return styleSpinnerText(
                 super.getDropDownView(position, convertView, parent),
                 itemTextSize,
-                scale
+                scale,
+                isDropDown = true
             )
         }
 
@@ -234,17 +240,21 @@ class ManagerSettings(private val activity: Activity){
         }
     }
 
-    private fun styleSpinnerText(view: View, textSize: Float, scale: Float): View {
+    private fun styleSpinnerText(view: View, textSize: Float, scale: Float, isDropDown: Boolean): View {
         (view as? TextView)?.let { textView ->
             MambaStyle.applyToView(textView)
             textView.includeFontPadding = true
             MambaStyle.applyTextSize(textView, textSize)
             textView.gravity = Gravity.CENTER
             textView.maxLines = 1
-            val horizontal = MambaStyle.dp(activity, 8f, scale)
-            val vertical = MambaStyle.dp(activity, 10f, scale)
+            val horizontal = MambaStyle.dp(activity, if (isDropDown) 10f else 2f, scale)
+            val vertical = MambaStyle.dp(activity, if (isDropDown) 10f else 2f, scale)
             textView.setPadding(horizontal, vertical, horizontal, vertical)
-            textView.minHeight = MambaStyle.dp(activity, 58f, scale).coerceAtLeast(MambaStyle.dp(activity, 52f, 1f))
+            textView.minHeight = if (isDropDown) {
+                MambaStyle.dp(activity, 58f, scale).coerceAtLeast(MambaStyle.dp(activity, 52f, 1f))
+            } else {
+                0
+            }
         }
         return view
     }
@@ -285,8 +295,8 @@ class ManagerSettings(private val activity: Activity){
         scale: Float
     ): Float {
         val metrics = activity.resources.displayMetrics
-        val itemHorizontalPadding = MambaStyle.dp(activity, 8f, scale) * 2
-        val itemVerticalPadding = MambaStyle.dp(activity, 10f, scale) * 2
+        val itemHorizontalPadding = MambaStyle.dp(activity, 2f, scale) * 2
+        val itemVerticalPadding = MambaStyle.dp(activity, 2f, scale) * 2
         val availableWidth = (
             spinner.width -
                 spinner.paddingLeft -
@@ -330,7 +340,7 @@ class ManagerSettings(private val activity: Activity){
         settingsScroll.setPadding(panelPadding, panelPadding, panelPadding, panelPadding)
 
         val headingMinHeight = MambaStyle.dp(activity, 30f, scale)
-        val spinnerHeight = MambaStyle.dp(activity, 60f, scale).coerceAtLeast(MambaStyle.dp(activity, 56f, 1f))
+        val spinnerHeight = MambaStyle.dp(activity, 64f, scale).coerceAtLeast(MambaStyle.dp(activity, 60f, 1f))
         val toggleHeight = MambaStyle.dp(activity, 42f, scale).coerceAtLeast(MambaStyle.dp(activity, 40f, 1f))
         val smallGap = MambaStyle.dp(activity, 4f, scale)
         val mediumGap = MambaStyle.dp(activity, 12f, scale)

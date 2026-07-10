@@ -56,4 +56,24 @@ class MambaSteeringTest {
 
         assertEquals(Masterdata.MoveDirection.NORTH, selected)
     }
+
+    @Test
+    fun tinyClearDistancesUseLongestEscapeInsteadOfRandomJitter() {
+        val selected = chooseMambaDirection(
+            currentDirection = Masterdata.MoveDirection.EAST,
+            mambaPosition = Point(500, 500),
+            spiderPosition = Point(100, 500),
+            options = listOf(
+                MambaDirectionOption(Masterdata.MoveDirection.EAST, 2),
+                MambaDirectionOption(Masterdata.MoveDirection.NORTH, 9),
+                MambaDirectionOption(Masterdata.MoveDirection.SOUTH, 4),
+                MambaDirectionOption(Masterdata.MoveDirection.WEST, 8)
+            ),
+            seekSpider = false,
+            randomUnit = 0.0,
+            minimumUsefulClearDistance = 20
+        )
+
+        assertEquals(Masterdata.MoveDirection.NORTH, selected)
+    }
 }

@@ -18,6 +18,31 @@ fun chooseMambaDirection(
     spiderPosition: Point,
     options: List<MambaDirectionOption>,
     seekSpider: Boolean,
+    randomUnit: Double,
+    minimumUsefulClearDistance: Int = 1
+): Masterdata.MoveDirection? {
+    val usefulMinimum = minimumUsefulClearDistance.coerceAtLeast(1)
+    val available = options.filter { it.clearDistance >= usefulMinimum }
+    if (available.isEmpty()) {
+        return longestEscapeDirection(options, currentDirection)
+    }
+
+    return chooseWeightedDirection(
+        currentDirection = currentDirection,
+        mambaPosition = mambaPosition,
+        spiderPosition = spiderPosition,
+        options = available,
+        seekSpider = seekSpider,
+        randomUnit = randomUnit
+    )
+}
+
+private fun chooseWeightedDirection(
+    currentDirection: Masterdata.MoveDirection?,
+    mambaPosition: Point,
+    spiderPosition: Point,
+    options: List<MambaDirectionOption>,
+    seekSpider: Boolean,
     randomUnit: Double
 ): Masterdata.MoveDirection? {
     val available = options.filter { it.clearDistance > 0 }
@@ -52,6 +77,25 @@ fun chooseMambaDirection(
         }
     }
     return weighted.last().first.direction
+}
+
+private fun longestEscapeDirection(
+    options: List<MambaDirectionOption>,
+    currentDirection: Masterdata.MoveDirection?
+): Masterdata.MoveDirection? {
+    val positiveOptions = options.filter { it.clearDistance > 0 }
+    if (positiveOptions.isEmpty()) {
+        return null
+    }
+    val opposite = currentDirection?.opposite()
+    return positiveOptions
+        .filterNot { it.direction == opposite }
+        .ifEmpty { positiveOptions }
+        .maxWithOrNull(
+            compareBy<MambaDirectionOption> { it.clearDistance }
+                .thenBy { if (it.direction == currentDirection) 1 else 0 }
+        )
+        ?.direction
 }
 
 private fun preferredDirectionsToward(from: Point, target: Point): List<Masterdata.MoveDirection> {

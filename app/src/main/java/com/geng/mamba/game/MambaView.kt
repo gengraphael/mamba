@@ -147,6 +147,11 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             if (head.x == clamped.x && head.y == clamped.y) {
                 return
             }
+            val visualMovement = hypot(clamped.x - head.x, clamped.y - head.y)
+            if (visualMovement < minimumVisualMovementPx()) {
+                lastMovement = 0f
+                return
+            }
             points.add(0, clamped)
             val previous = points.getOrNull(1)
             lastMovement = if (previous != null) {
@@ -161,6 +166,10 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             trimToLength()
         }
         invalidate()
+    }
+
+    private fun minimumVisualMovementPx(): Float {
+        return (config.bodyWidth * 0.08f).coerceIn(1f, 4f)
     }
 
     fun isPointNearTail(point: Point, hitRadius: Float): Boolean {

@@ -60,19 +60,13 @@ class ManagerHighscore(private val activity: Activity) {
 
         selectedPlayfieldType = config.readPlayfieldType(activity)
         val playfieldSpinner: Spinner = activity.findViewById(R.id.highscore_playfield_spinner)
-        val playfieldAdapter = object : ArrayAdapter<CharSequence>(
-            activity,
-            R.layout.language_spinner_item,
-            PlayfieldType.labels(activity::getText)
-        ) {
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                return stylePlayfieldSpinnerView(super.getView(position, convertView, parent))
-            }
-
-            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
-                return stylePlayfieldSpinnerView(super.getDropDownView(position, convertView, parent))
-            }
-        }.also { it.setDropDownViewResource(R.layout.language_spinner_item) }
+        val scale = MambaStyle.screenScale(activity)
+        val playfieldTextSize = MambaStyle.sp(20f, scale)
+        val playfieldAdapter = PlayfieldSpinnerAdapter(
+            PlayfieldType.labels(activity::getText),
+            playfieldTextSize,
+            scale
+        ).also { it.setDropDownViewResource(R.layout.language_spinner_item) }
         playfieldSpinner.adapter = playfieldAdapter
         playfieldSpinner.setSelection(PlayfieldType.indexOf(selectedPlayfieldType), false)
         playfieldSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -83,8 +77,77 @@ class ManagerHighscore(private val activity: Activity) {
 
             override fun onNothingSelected(parent: AdapterView<*>) = Unit
         }
+        configurePlayfieldSpinner(playfieldSpinner, playfieldAdapter, playfieldTextSize, scale)
 
         selectTab(config.normalizeDifficulty(config.readDifficulty(activity)))
+    }
+
+    private inner class PlayfieldSpinnerAdapter(
+        val entries: List<CharSequence>,
+        private var itemTextSize: Float,
+        private val scale: Float
+    ) : ArrayAdapter<CharSequence>(activity, R.layout.language_spinner_item, entries) {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            return stylePlayfieldSpinnerView(
+                super.getView(position, convertView, parent),
+                itemTextSize,
+                scale,
+                isDropDown = false
+            )
+        }
+
+        override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+            return stylePlayfieldSpinnerView(
+                super.getDropDownView(position, convertView, parent),
+                itemTextSize,
+                scale,
+                isDropDown = true
+            )
+        }
+
+        fun updateTextSize(textSize: Float) {
+            if (itemTextSize == textSize) {
+                return
+            }
+            itemTextSize = textSize
+            notifyDataSetChanged()
+        }
+    }
+
+    private fun configurePlayfieldSpinner(
+        spinner: Spinner,
+        adapter: PlayfieldSpinnerAdapter,
+        maximumTextSize: Float,
+        scale: Float
+    ) {
+        val spinnerHeight = MambaStyle.dp(activity, 64f, scale)
+            .coerceAtLeast(MambaStyle.dp(activity, 60f, 1f))
+        spinner.layoutParams = spinner.layoutParams.apply {
+            height = spinnerHeight
+        }
+        spinner.dropDownVerticalOffset = MambaStyle.dp(activity, 4f, scale)
+
+        fun updateTextSize() {
+            if (spinner.width <= 0 || spinner.height <= 0) {
+                return
+            }
+            adapter.updateTextSize(
+                fittedSpinnerTextSize(
+                    spinner = spinner,
+                    entries = adapter.entries,
+                    maximumTextSize = maximumTextSize,
+                    scale = scale
+                )
+            )
+        }
+
+        spinner.addOnLayoutChangeListener { _, left, top, right, bottom,
+                                            oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                updateTextSize()
+            }
+        }
+        spinner.post { updateTextSize() }
     }
 
     private fun configureUniformDifficultyTabText() {
@@ -144,20 +207,63 @@ class ManagerHighscore(private val activity: Activity) {
         tabs.post { applyCommonTextSize() }
     }
 
-    private fun stylePlayfieldSpinnerView(view: View): View {
+    private fun stylePlayfieldSpinnerView(
+        view: View,
+        textSize: Float,
+        scale: Float,
+        isDropDown: Boolean
+    ): View {
         (view as? TextView)?.let { textView ->
             MambaStyle.applyToView(textView)
             textView.includeFontPadding = true
-            MambaStyle.applyTextSize(textView, MambaStyle.sp(18f, MambaStyle.screenScale(activity)))
+            MambaStyle.applyTextSize(textView, textSize)
             textView.gravity = Gravity.CENTER
             textView.maxLines = 1
-            val scale = MambaStyle.screenScale(activity)
-            val horizontal = MambaStyle.dp(activity, 10f, scale)
-            val vertical = MambaStyle.dp(activity, 10f, scale)
+            val horizontal = MambaStyle.dp(activity, if (isDropDown) 10f else 2f, scale)
+            val vertical = MambaStyle.dp(activity, if (isDropDown) 10f else 2f, scale)
             textView.setPadding(horizontal, vertical, horizontal, vertical)
-            textView.minHeight = MambaStyle.dp(activity, 58f, scale).coerceAtLeast(MambaStyle.dp(activity, 52f, 1f))
+            textView.minHeight = if (isDropDown) {
+                MambaStyle.dp(activity, 58f, scale).coerceAtLeast(MambaStyle.dp(activity, 52f, 1f))
+            } else {
+                0
+            }
         }
         return view
+    }
+
+    private fun fittedSpinnerTextSize(
+        spinner: Spinner,
+        entries: List<CharSequence>,
+        maximumTextSize: Float,
+        scale: Float
+    ): Float {
+        val metrics = activity.resources.displayMetrics
+        val itemHorizontalPadding = MambaStyle.dp(activity, 2f, scale) * 2
+        val itemVerticalPadding = MambaStyle.dp(activity, 2f, scale) * 2
+        val availableWidth = (
+            spinner.width -
+                spinner.paddingLeft -
+                spinner.paddingRight -
+                itemHorizontalPadding
+            ).coerceAtLeast(1)
+        val availableHeight = (
+            spinner.height -
+                spinner.paddingTop -
+                spinner.paddingBottom -
+                itemVerticalPadding
+            ).coerceAtLeast(1)
+
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create("casual", Typeface.BOLD)
+            textSize = maximumTextSize * metrics.scaledDensity
+        }
+        val widestText = entries.maxOfOrNull { paint.measureText(it.toString()) } ?: 0f
+        val textHeight = paint.fontMetrics.run { descent - ascent }
+        val widthFactor = if (widestText > 0f) availableWidth / widestText else 1f
+        val heightFactor = if (textHeight > 0f) availableHeight / textHeight else 1f
+        val fitFactor = minOf(1f, widthFactor, heightFactor)
+
+        return (maximumTextSize * fitFactor).coerceAtLeast(1f)
     }
 
     private fun selectTab(difficulty: String) {

@@ -9,6 +9,7 @@ import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.roundToInt
 import kotlin.properties.Delegates
 import kotlin.random.Random
 
@@ -282,7 +283,8 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 spiderPosition = Masterdata.spiderPosition.deepCopy(),
                 options = options,
                 seekSpider = Random.nextDouble() < SPIDER_SEARCH_CHANCE,
-                randomUnit = Random.nextDouble()
+                randomUnit = Random.nextDouble(),
+                minimumUsefulClearDistance = minimumUsefulClearDistancePx()
             )
             if (newDirection == null) {
                 Thread.sleep(16)
@@ -307,6 +309,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         val (speed:Long, distance:Int) = mambaStepCalculation()
         var finished = false
         var distanceWalked = 0
+        boarderdistance = Double.POSITIVE_INFINITY
 
         while (!finished && isActiveWalkGeneration(generation)){
             if (waitWhilePaused(generation)) {
@@ -357,6 +360,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 val previousPosition = Masterdata.mambaPosition.deepCopy()
                 Masterdata.mambaPositionPrevious = previousPosition.deepCopy()
                 Masterdata.mambaPosition = targetPosition.deepCopy()
+                val visualTargetPosition = targetPosition.deepCopy()
 
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
@@ -364,7 +368,10 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                         return@Runnable
                     }
                     //movedots(mambapoint.circleX-distance, mambapoint.circleY)
-                    mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
+                    mambapoint.updatePosition(
+                        visualTargetPosition.x.toFloat(),
+                        visualTargetPosition.y.toFloat()
+                    )
                 })
 
                 if (isActiveWalkGeneration(generation) && this::callback.isInitialized) {
@@ -477,6 +484,15 @@ class Mamba(val activity: Activity, currentStage: Stage) {
 
     private fun minimumTravelDistancePx(): Int {
         return GameVisualTuning.mambaMinimumTravelPx()
+    }
+
+    private fun minimumUsefulClearDistancePx(): Int {
+        val movementStep = mambaStepCalculation().second.coerceAtLeast(1)
+        return maxOf(
+            movementStep * 3,
+            (minimumTravelDistancePx() * 0.45f).roundToInt(),
+            GameVisualTuning.mambaMovementClearancePx().roundToInt()
+        ).coerceAtLeast(3)
     }
 
     private fun getMaximumDistance(direction: Masterdata.MoveDirection): Int {

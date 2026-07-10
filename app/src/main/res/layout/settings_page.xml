@@ -82,7 +82,7 @@
             <Spinner
                 android:id="@+id/language_spinner"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="64dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/mamba_spinner_background"
                 android:textAlignment="center" />
@@ -111,7 +111,7 @@
             <Spinner
                 android:id="@+id/difficulty_spinner"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="64dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/mamba_spinner_background"
                 android:textAlignment="center" />
