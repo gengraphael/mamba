@@ -226,6 +226,8 @@ class ManagerHowto(private val activity: Activity) {
         }
 
         val horizontalPadding = MambaStyle.dp(activity, 8f, scale)
-        scroll.setPadding(horizontalPadding, horizontalPadding, horizontalPadding, horizontalPadding)
+        val bottomPadding = horizontalPadding + MambaStyle.dp(activity, 32f, scale)
+        scroll.clipToPadding = true
+        scroll.setPadding(horizontalPadding, horizontalPadding, horizontalPadding, bottomPadding)
     }
 }
