@@ -565,8 +565,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     fun startMamba () {
         moving = true
         pausedByGame = false
-        pausedBySpider = false
-        setMambaAnimation(true)
+        setMambaAnimation(!pausedBySpider)
     }
 
     /**

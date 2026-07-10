@@ -17,7 +17,7 @@
     <string name="howto_danger_title">WATCH THE MAMBA</string>
     <string name="howto_danger_body">The spider is safe from direct Mamba collisions while it is on a boundary. Away from it, keep clear of the head, body and tail: the Mamba usually roams naturally but occasionally searches in the spider\'s direction. A collision costs a life. If the Mamba crosses the unfinished spider trail, that trail is cut and the planned capture is lost. Short, deliberate routes are safer.</string>
     <string name="howto_pause_title">TWO WAYS TO PAUSE</string>
-    <string name="howto_pause_body">Double-tap with one finger to freeze both creatures instantly; the next swipe continues in its direction. Tap with two fingers to pause the whole game. Tap the pause screen and wait for the 3&#x2013;2&#x2013;1 countdown to resume.</string>
+    <string name="howto_pause_body">Double-tap with one finger to freeze both creatures instantly; the next swipe continues in its direction. Tap with two fingers to pause the whole game. Pressing Home also freezes the running game in memory; if Android keeps the app, reopening returns to the same paused state. Tap the pause screen and wait for the 3&#x2013;2&#x2013;1 countdown to resume.</string>
     <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>
     <string name="howto_stages_body">Choose Square, Curve, Dumbbell, Cross, Ehhhhhhh or Zigzag in Settings. Cut-outs belong to the outside area and can be travelled through. Every passed stage makes movement faster. Use the short break and countdown before the next stage to get ready.</string>
     <string name="howto_continue_title">SAVE &amp; CONTINUE</string>

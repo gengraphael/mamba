@@ -23,6 +23,7 @@ class Manager(private val activity: Activity) {
     private var adJob: Job? = null
     private val adInterval: Long = 120000
     private var isActiveAdd: Boolean = true
+    private var activeGameManager: ManagerGame? = null
 
     //private var tagGameoverAd: String = "ca-app-pub-5813141346456864/6063738010" //real
     private var tagGameoverAd: String = "ca-app-pub-5813141346456864/8923026687" //fake
@@ -32,6 +33,9 @@ class Manager(private val activity: Activity) {
      * Oeffnet die Hauptseite, startet Bannerwerbung und zeigt optional eine Gameover-Werbung.
      */
     fun mainPage(){
+        if (activeGameManager?.isGameActive() != true) {
+            activeGameManager = null
+        }
         ManagerMainPage(activity).mainPage(this)
 
         // adds banner
@@ -148,7 +152,7 @@ class Manager(private val activity: Activity) {
      * Navigiert zu einem neuen Spiel und stoppt Banner-Aktualisierungen.
      */
     fun gamePage() {
-        ManagerGame(activity).gamePage(this)
+        activeGameManager = ManagerGame(activity).also { it.gamePage(this) }
         isActiveAdd = false
     }
 
@@ -156,8 +160,26 @@ class Manager(private val activity: Activity) {
      * Navigiert zu einem fortgesetzten Spiel und stoppt Banner-Aktualisierungen.
      */
     fun gamePageContinue() {
-        ManagerGame(activity).gamePageContinue(this)
+        activeGameManager = ManagerGame(activity).also { it.gamePageContinue(this) }
         isActiveAdd = false
+    }
+
+    /**
+     * Friert ein laufendes Spiel ein, wenn die Activity in den Hintergrund geht.
+     */
+    fun pauseActiveGameForBackground() {
+        val gameManager = activeGameManager
+        if (gameManager?.isGameActive() == true) {
+            gameManager.pauseForBackground()
+        } else {
+            activeGameManager = null
+        }
+    }
+
+    fun clearActiveGame(gameManager: ManagerGame) {
+        if (activeGameManager === gameManager) {
+            activeGameManager = null
+        }
     }
 
     /**

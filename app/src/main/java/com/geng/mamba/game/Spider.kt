@@ -42,6 +42,8 @@ class Spider(
     @Volatile
     private var pausedByGame: Boolean = false
     @Volatile
+    private var pendingPauseLikeDoubleTap: Boolean = false
+    @Volatile
     private var waitingForSwipeToStart: Boolean = false
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
     private var spiderNetsView: SpiderNetsView? = null
@@ -918,10 +920,22 @@ class Spider(
     /**
      * Friert die Spinne ein, ohne den Spielstopp fuer Gameover oder Navigation zu verwenden.
      */
-    private fun pauseSpiderAtCurrentPoint() {
-        if (!moving) {
+    fun pauseLikeDoubleTap() {
+        if (pausedByGame) {
             return
         }
+        if (!moving) {
+            pendingPauseLikeDoubleTap = true
+            return
+        }
+        pauseSpiderAtCurrentPoint()
+    }
+
+    private fun pauseSpiderAtCurrentPoint() {
+        if (!moving || pausedByDoubleTap || pausedByGame) {
+            return
+        }
+        pendingPauseLikeDoubleTap = false
         pausedByDoubleTap = true
         linkedMambaPauseCallback?.invoke(true)
         if (this::spiderView.isInitialized) {
@@ -947,6 +961,7 @@ class Spider(
         if (!wasPausedByDoubleTap && !wasWaitingForSwipe) {
             return
         }
+        pendingPauseLikeDoubleTap = false
         waitingForSwipeToStart = false
         if (wasPausedByDoubleTap) {
             pausedByDoubleTap = false
@@ -968,6 +983,7 @@ class Spider(
     fun stopSpider() {
         moving = false
         val wasPausedByDoubleTap = pausedByDoubleTap
+        pendingPauseLikeDoubleTap = false
         pausedByDoubleTap = false
         pausedByGame = false
         if (wasPausedByDoubleTap) {
@@ -986,14 +1002,19 @@ class Spider(
      * Gibt die Spinnenbewegung frei und aktiviert die Bewegungsanimation.
      */
     fun startSpider() {
+        val applyPendingPause = pendingPauseLikeDoubleTap
+        pendingPauseLikeDoubleTap = false
         moving = true
-        pausedByDoubleTap = false
+        pausedByDoubleTap = applyPendingPause
         pausedByGame = false
+        if (applyPendingPause) {
+            linkedMambaPauseCallback?.invoke(true)
+        }
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
-                    spiderView.setMoving(!waitingForSwipeToStart)
-                    if (waitingForSwipeToStart) {
+                    spiderView.setMoving(!waitingForSwipeToStart && !pausedByDoubleTap)
+                    if (waitingForSwipeToStart || pausedByDoubleTap) {
                         spiderView.setMovementVector(0f, 0f)
                     }
                 }

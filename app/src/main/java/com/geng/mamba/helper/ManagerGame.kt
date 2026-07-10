@@ -34,6 +34,8 @@ class ManagerGame(private val activity: Activity) {
     private lateinit var mamba: Mamba
     private lateinit var spider: Spider
     private lateinit var gp: Gameplay
+    @Volatile
+    private var timerPausedForBackground: Boolean = false
 
     private var stringSTART:String = activity.getString(R.string.wordart_start)
     private var stringIN:String = activity.getString(R.string.wordart_in)
@@ -61,6 +63,7 @@ class ManagerGame(private val activity: Activity) {
                 gp.stop()
                 Continue().onBackPressed(activity, gp)
             }
+            manager.clearActiveGame(this@ManagerGame)
             manager.mainPage()
         }
 
@@ -195,7 +198,12 @@ class ManagerGame(private val activity: Activity) {
         spider.callback = gp.movementCallback
         spider.pauseGameCallback = { gp.pauseGame() }
         spider.linkedMambaPauseCallback = { isPaused ->
-            if (isPaused) mamba.pauseForSpider() else mamba.resumeAfterSpiderPause()
+            if (isPaused) {
+                mamba.pauseForSpider()
+            } else {
+                mamba.resumeAfterSpiderPause()
+                resumeTimerAfterBackgroundPause()
+            }
         }
 
         if (!waitBothReady()) {
@@ -293,7 +301,12 @@ class ManagerGame(private val activity: Activity) {
             spider.callback = gp.movementCallback
             spider.pauseGameCallback = { gp.pauseGame() }
             spider.linkedMambaPauseCallback = { isPaused ->
-                if (isPaused) mamba.pauseForSpider() else mamba.resumeAfterSpiderPause()
+                if (isPaused) {
+                    mamba.pauseForSpider()
+                } else {
+                    mamba.resumeAfterSpiderPause()
+                    resumeTimerAfterBackgroundPause()
+                }
             }
 
             if (!waitBothReady()) {
@@ -327,6 +340,40 @@ class ManagerGame(private val activity: Activity) {
                 Thread { if (gp.active) spider.walk() }.start()
             }.also { it.start() }
         }
+    }
+
+    fun isGameActive(): Boolean {
+        return this::gp.isInitialized && gp.active
+    }
+
+    /**
+     * Pausiert das Spiel nur im Arbeitsspeicher, wie beim Doppeltipp auf die Spinne.
+     */
+    fun pauseForBackground() {
+        if (!isGameActive()) {
+            return
+        }
+        pauseTimerForBackground()
+        if (!this::spider.isInitialized) {
+            return
+        }
+        spider.pauseLikeDoubleTap()
+    }
+
+    private fun pauseTimerForBackground() {
+        if (!this::gp.isInitialized || !gp.active || gp.paused || timerPausedForBackground) {
+            return
+        }
+        Masterdata.pauseGameTimer(activity)
+        timerPausedForBackground = true
+    }
+
+    private fun resumeTimerAfterBackgroundPause() {
+        if (!timerPausedForBackground) {
+            return
+        }
+        Masterdata.resumeGameTimer(activity)
+        timerPausedForBackground = false
     }
 
     /**

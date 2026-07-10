@@ -2,6 +2,8 @@
 <resources>
     <style name="Theme.Sudoku" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:fontFamily">casual</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowNoTitle">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowSplashScreenBackground">@color/mamba_paper</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/app_brand_launcher_icon</item>
