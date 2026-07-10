@@ -36,11 +36,11 @@ fun chooseMambaDirection(
 
     val weighted = naturalOptions.map { option ->
         val turnWeight = when {
-            option.direction == currentDirection -> 5.0
+            option.direction == currentDirection -> 8.0
             option.direction == opposite -> 0.25
-            else -> 2.2
+            else -> 1.15
         }
-        val spaceWeight = (option.clearDistance / 180.0).coerceIn(0.65, 1.8)
+        val spaceWeight = (option.clearDistance / 220.0).coerceIn(0.75, 1.65)
         option to turnWeight * spaceWeight
     }
     val totalWeight = weighted.sumOf { it.second }

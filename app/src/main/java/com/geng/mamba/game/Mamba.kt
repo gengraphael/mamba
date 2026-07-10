@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.properties.Delegates
 import kotlin.random.Random
 
@@ -33,7 +34,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     private val mambaSizeRatio = 0.85f
     @Volatile
     var initialized: Boolean = false
-    private val minDistance: Int = 60
+    private val walkGeneration = AtomicInteger(0)
 //    private var width:Int = 0
 //    private var height:Int = 0
 //    private var minx:Int = 0
@@ -74,9 +75,10 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             return
         }
         val bounds = PlayfieldBounds(minxMamba, maxxMamba, minyMamba, maxyMamba)
+        val minimumTravelDistance = minimumTravelDistancePx()
         val clearances = listOf(
-            minDistance.toDouble(),
-            minDistance * 0.70,
+            minimumTravelDistance.toDouble(),
+            minimumTravelDistance * 0.70,
             configuredBodyClearance
         ).distinct()
         var spawn: MambaSpawn? = null
@@ -264,9 +266,11 @@ class Mamba(val activity: Activity, currentStage: Stage) {
      */
     @SuppressLint("ClickableViewAccessibility")
     fun walk() {
+        val generation = walkGeneration.incrementAndGet()
+        startMamba()
         var currentDirection: Masterdata.MoveDirection? = initialDirection
-        while (moving){
-            if (waitWhilePaused()) {
+        while (isActiveWalkGeneration(generation)){
+            if (waitWhilePaused(generation)) {
                 continue
             }
             val options = Masterdata.MoveDirection.entries.map { direction ->
@@ -288,7 +292,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             val clearDistance = options.first { it.direction == newDirection }.clearDistance
             val togoDistance = naturalTravelDistance(clearDistance)
             if (togoDistance > 0) {
-                move(newDirection, togoDistance)
+                move(newDirection, togoDistance, generation)
             }
         }
     }
@@ -296,16 +300,16 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     /**
      * Fuehrt eine einzelne Bewegungsstrecke aus und meldet Positionsaenderungen an das Gameplay.
      */
-    private fun move(newDirection: Masterdata.MoveDirection, togoDistance: Int) {
-        if (!moving || !this::mambapoint.isInitialized) {
+    private fun move(newDirection: Masterdata.MoveDirection, togoDistance: Int, generation: Int) {
+        if (!isActiveWalkGeneration(generation) || !this::mambapoint.isInitialized) {
             return
         }
-        val (speed:Long, distance:Int) = MoveUtil.speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentStage.mambaspeed)
+        val (speed:Long, distance:Int) = mambaStepCalculation()
         var finished = false
         var distanceWalked = 0
 
-        while (!finished){
-            if (waitWhilePaused()) {
+        while (!finished && isActiveWalkGeneration(generation)){
+            if (waitWhilePaused(generation)) {
                 continue
             }
             //if (Masterdata.writelog){
@@ -337,7 +341,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             //    Log.d("Mamba", "gp - Mamba: move1 ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
             //}
             if (movex!=0 || movey!=0){
-                if (!moving) {
+                if (!isActiveWalkGeneration(generation)) {
                     return
                 }
                 val targetPosition = Point(
@@ -345,7 +349,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                     Masterdata.mambaPosition.y + movey
                 )
                 val distanceToNet = calcMambaDistance(targetPosition)
-                if (distanceToNet.isFinite() && distanceToNet <= 10) {
+                if (distanceToNet.isFinite() && distanceToNet <= GameVisualTuning.mambaMovementClearancePx()) {
 
                     return
                 }
@@ -356,14 +360,14 @@ class Mamba(val activity: Activity, currentStage: Stage) {
 
 
                 activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    if (!moving || !this::mambapoint.isInitialized) {
+                    if (!isActiveWalkGeneration(generation) || !this::mambapoint.isInitialized) {
                         return@Runnable
                     }
                     //movedots(mambapoint.circleX-distance, mambapoint.circleY)
                     mambapoint.updatePosition(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat())
                 })
 
-                if (moving && this::callback.isInitialized) {
+                if (isActiveWalkGeneration(generation) && this::callback.isInitialized) {
                     callback.movement(
                         CallbackCaller.Mamba,
                         previousPosition,
@@ -382,7 +386,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 finished = true
             }
 
-            if(!moving){
+            if(!isActiveWalkGeneration(generation)){
                 return
             }
 
@@ -396,7 +400,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 Double.NaN
             }
             boarderdistance = newboarderdistance
-            if (newboarderdistance.isFinite() && newboarderdistance < 30 && (boarderdistancechange>0.0 || !hasPreviousDistance)){
+            if (newboarderdistance.isFinite() && newboarderdistance < GameVisualTuning.mambaMovementClearancePx() && (boarderdistancechange>0.0 || !hasPreviousDistance)){
                 return
             }
 
@@ -418,11 +422,12 @@ class Mamba(val activity: Activity, currentStage: Stage) {
 
         val maxDistance = getMaximumDistance(newDirection)
 
-        if (maxDistance < minDistance){
+        val minimumTravelDistance = minimumTravelDistancePx()
+        if (maxDistance < minimumTravelDistance){
             return 0
         }
 
-        return getRandomValue(minDistance, maxDistance)
+        return getRandomValue(minimumTravelDistance, maxDistance)
     }
 
     private fun getClearDistance(direction: Masterdata.MoveDirection): Int {
@@ -430,11 +435,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         if (maximumDistance <= 0) {
             return 0
         }
-        val probeStep = MoveUtil.speedCalculation(
-            Masterdata.totalWidth,
-            Masterdata.totalHeight,
-            currentStage.mambaspeed
-        ).second.coerceAtLeast(1)
+        val probeStep = mambaStepCalculation().second.coerceAtLeast(1)
         val (directionX, directionY) = direction.unitVector()
         var clearDistance = 0
         while (clearDistance + probeStep <= maximumDistance) {
@@ -444,7 +445,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 Masterdata.mambaPosition.y + directionY * nextDistance
             )
             val obstacleDistance = calcMambaDistance(candidate)
-            if (!obstacleDistance.isFinite() || obstacleDistance <= MOVEMENT_CLEARANCE_PX) {
+            if (!obstacleDistance.isFinite() || obstacleDistance <= GameVisualTuning.mambaMovementClearancePx()) {
                 break
             }
             clearDistance = nextDistance
@@ -460,10 +461,22 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             maxxMamba - minxMamba,
             maxyMamba - minyMamba
         )
-        val minimum = minOf(minDistance, clearDistance)
-        val preferredMaximum = (shortSide * 0.32).toInt().coerceAtLeast(minimum)
+        val minimum = minOf(minimumTravelDistancePx(), clearDistance)
+        val preferredMaximum = (shortSide * 0.28).toInt().coerceAtLeast(minimum)
         val maximum = minOf(clearDistance, preferredMaximum)
         return if (minimum >= maximum) maximum else getRandomValue(minimum, maximum)
+    }
+
+    private fun mambaStepCalculation(): Pair<Long, Int> {
+        return MoveUtil.speedCalculation(
+            Masterdata.totalWidth,
+            GameVisualTuning.movementSpeedReferencePx(),
+            currentStage.mambaspeed
+        )
+    }
+
+    private fun minimumTravelDistancePx(): Int {
+        return GameVisualTuning.mambaMinimumTravelPx()
     }
 
     private fun getMaximumDistance(direction: Masterdata.MoveDirection): Int {
@@ -478,13 +491,17 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     /**
      * Wartet, solange das Spiel pausiert ist, ohne die aktuelle Bewegung zu verlieren.
      */
-    private fun waitWhilePaused(): Boolean {
+    private fun waitWhilePaused(generation: Int): Boolean {
         var wasPaused = false
-        while (moving && (pausedByGame || pausedBySpider)) {
+        while (isActiveWalkGeneration(generation) && (pausedByGame || pausedBySpider)) {
             wasPaused = true
             Thread.sleep(16)
         }
         return wasPaused
+    }
+
+    private fun isActiveWalkGeneration(generation: Int): Boolean {
+        return moving && generation == walkGeneration.get()
     }
 
     /**
@@ -519,6 +536,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
      * Stoppt die laufende Mamba-Bewegungsschleife.
      */
     fun stopMamba() {
+        walkGeneration.incrementAndGet()
         moving = false
         pausedByGame = false
         pausedBySpider = false
@@ -591,7 +609,6 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     }
 
     private companion object {
-        const val SPIDER_SEARCH_CHANCE = 0.16
-        const val MOVEMENT_CLEARANCE_PX = 10.0
+        const val SPIDER_SEARCH_CHANCE = 0.08
     }
 }

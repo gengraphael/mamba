@@ -1,6 +1,7 @@
 package com.geng.mamba.game
 
 import com.geng.mamba.helper.Masterdata
+import kotlin.math.roundToInt
 
 object GameVisualTuning {
     const val spiderNetPatternAlpha = 30
@@ -67,6 +68,25 @@ object GameVisualTuning {
 
     fun notebookMarginOffsetPx(fieldWidthPx: Float): Float {
         return minOf(scaledDpPx(44f), fieldWidthPx * 0.12f)
+    }
+
+    fun movementSpeedReferencePx(): Int {
+        return scaledDpPx(760f).roundToInt().coerceAtLeast(320)
+    }
+
+    fun mambaMinimumTravelPx(): Int {
+        return maxOf(
+            scaledDpPx(84f).roundToInt(),
+            (mambaSizePx() * 2.4f).roundToInt()
+        ).coerceAtLeast(40)
+    }
+
+    fun mambaMovementClearancePx(): Double {
+        return maxOf(
+            scaledDpPx(12f),
+            mambaSizePx() * 0.42f,
+            borderStrokePx() * 2f
+        ).toDouble()
     }
 
     private fun creatureBaseSizePx(): Float {
