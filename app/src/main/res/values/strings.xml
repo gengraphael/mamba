@@ -2,7 +2,7 @@
     <string name="app_name" translatable="false">Trapora</string>
     <string name="btn_main_page_newgame">NEW GAME</string>
     <string name="btn_main_page_continue">CONTINUE</string>
-    <string name="btn_main_page_settings" translatable="false">SETTINGS</string>
+    <string name="btn_main_page_settings">SETTINGS</string>
     <string name="btn_main_page_highscore">highscore</string>
     <string name="btn_main_page_howto">HOW-TO</string>
 
@@ -13,13 +13,13 @@
     <string name="howto_difficulty_title">DIFFICULTY &amp; LIVES</string>
     <string name="howto_difficulty_body" formatted="false">Choose Easy, Medium or Hard in Settings. Easy needs 50% and gives 2 reserve lives; Medium needs 60% and gives 1; Hard needs 70% and gives none. A collision uses one reserve life. With no life left, a capture that takes the field above 80% can award one rescue life once per stage.</string>
     <string name="howto_controls_title">CONTROL &amp; CAPTURE</string>
-    <string name="howto_controls_body">Swipe anywhere on the field up, down, left or right to change the spider direction. Start at a boundary, cross open space and reconnect with a boundary. Larger closed areas advance the goal faster and earn more points.</string>
+    <string name="howto_controls_body">At the start and after losing a life, the spider waits on the boundary until your first swipe. Swipe anywhere on the field up, down, left or right to set or change its direction. Start at a boundary, cross open space and reconnect with a boundary. Larger closed areas advance the goal faster and earn more points.</string>
     <string name="howto_danger_title">WATCH THE MAMBA</string>
     <string name="howto_danger_body">The spider is safe from direct Mamba collisions while it is on a boundary. Away from it, keep clear of the head, body and tail: the Mamba usually roams naturally but occasionally searches in the spider\'s direction. A collision costs a life. If the Mamba crosses the unfinished spider trail, that trail is cut and the planned capture is lost. Short, deliberate routes are safer.</string>
     <string name="howto_pause_title">TWO WAYS TO PAUSE</string>
     <string name="howto_pause_body">Double-tap with one finger to freeze both creatures instantly; the next swipe continues in its direction. Tap with two fingers to pause the whole game. Tap the pause screen and wait for the 3&#x2013;2&#x2013;1 countdown to resume.</string>
     <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>
-    <string name="howto_stages_body">Choose Square, U-Shape, H-Shape, Plus-Shape, E-Shape or Zigzag-Shape in Settings. Cut-outs belong to the outside area and can be travelled through. Every passed stage makes movement faster. Use the short break and countdown before the next stage to get ready.</string>
+    <string name="howto_stages_body">Choose Square, Curve, Dumbbell, Cross, Ehhhhhhh or Zigzag in Settings. Cut-outs belong to the outside area and can be travelled through. Every passed stage makes movement faster. Use the short break and countdown before the next stage to get ready.</string>
     <string name="howto_continue_title">SAVE &amp; CONTINUE</string>
     <string name="howto_continue_body">Leaving a running game with the back button creates a Continue save with its stage, points, time, lives, shape and captured areas. Continue restores it from the start page. Starting New Game or selecting another stage shape removes the old Continue save.</string>
     <string name="howto_highscore_title">POINTS &amp; HIGHSCORE</string>
@@ -34,13 +34,13 @@
 
     <string name="text_settings_language">LANGUAGE</string>
     <string name="text_settings_difficultie">DIFFICULTIE</string>
-    <string name="text_settings_playfield_type">STAGE TYPE</string>
+    <string name="text_settings_playfield_type">TYPE</string>
     <string name="playfield_square">Square</string>
-    <string name="playfield_u_shape">U-Shape</string>
-    <string name="playfield_h_shape">H-Shape</string>
-    <string name="playfield_plus_shape">Plus-Shape</string>
-    <string name="playfield_e_shape">E-Shape</string>
-    <string name="playfield_zigzag_shape">Zigzag-Shape</string>
+    <string name="playfield_u_shape">Curve</string>
+    <string name="playfield_h_shape">Dumbbell</string>
+    <string name="playfield_plus_shape">Cross</string>
+    <string name="playfield_e_shape">Ehhhhhhh</string>
+    <string name="playfield_zigzag_shape">Zigzag</string>
 
     <string name="text_settings_addfree">AD-FREE</string>
     <string name="text_settings_addfree_sub">Thank you for playing with my app.\nHere you can deactivate the advertising banner until the next time you start the app.</string>

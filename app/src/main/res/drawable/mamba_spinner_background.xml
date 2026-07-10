@@ -1,13 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/mamba_panel" />
-    <stroke
-        android:width="2dp"
-        android:color="@color/mamba_ink" />
-    <corners android:radius="8dp" />
-    <padding
-        android:left="10dp"
-        android:top="4dp"
-        android:right="10dp"
-        android:bottom="4dp" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/mamba_panel" />
+            <stroke
+                android:width="2dp"
+                android:color="@color/mamba_ink" />
+            <corners android:radius="8dp" />
+            <padding
+                android:left="36dp"
+                android:top="8dp"
+                android:right="36dp"
+                android:bottom="8dp" />
+        </shape>
+    </item>
+
+    <item
+        android:width="20dp"
+        android:height="14dp"
+        android:left="6dp"
+        android:drawable="@drawable/mamba_dropdown_triangle"
+        android:gravity="left|center_vertical" />
+</layer-list>

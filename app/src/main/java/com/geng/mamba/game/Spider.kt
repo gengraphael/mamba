@@ -41,6 +41,8 @@ class Spider(
     private var pausedByDoubleTap: Boolean = false
     @Volatile
     private var pausedByGame: Boolean = false
+    @Volatile
+    private var waitingForSwipeToStart: Boolean = false
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
     private var spiderNetsView: SpiderNetsView? = null
 
@@ -142,6 +144,7 @@ class Spider(
         //currentPosition = Pair(spiderpoint.circleX.toInt(), spiderpoint.circleY.toInt())
         Masterdata.clearSpiderWayPoints()
         addPoint2SpiderWay(Masterdata.spiderPosition)
+        waitForNextSwipe()
         spiderView.setMovementVector(0f, 0f)
         spiderView.updatePosition(Masterdata.spiderPosition.x.toFloat(), Masterdata.spiderPosition.y.toFloat())
         //drawSpiderWayLine()
@@ -155,6 +158,7 @@ class Spider(
         val (spawnPosition, outwardDirection) = safeRandomBoundarySpawn()
         Masterdata.spiderPosition = spawnPosition
         spiderMovementDirection = outwardDirection
+        waitForNextSwipe()
         addPoint2SpiderWay(Masterdata.spiderPosition)
 
         activity.runOnUiThread {
@@ -334,6 +338,10 @@ class Spider(
                 return
             }
             if (pausedByDoubleTap || pausedByGame) {
+                Thread.sleep(16)
+                continue
+            }
+            if (waitingForSwipeToStart) {
                 Thread.sleep(16)
                 continue
             }
@@ -931,11 +939,19 @@ class Spider(
      * Setzt eine per Doppeltipp pausierte Spinne beim naechsten Swipe fort.
      */
     private fun resumeSpiderAfterSwipe() {
-        if (!pausedByDoubleTap || pausedByGame || !moving) {
+        if (pausedByGame || !moving) {
             return
         }
-        pausedByDoubleTap = false
-        linkedMambaPauseCallback?.invoke(false)
+        val wasPausedByDoubleTap = pausedByDoubleTap
+        val wasWaitingForSwipe = waitingForSwipeToStart
+        if (!wasPausedByDoubleTap && !wasWaitingForSwipe) {
+            return
+        }
+        waitingForSwipeToStart = false
+        if (wasPausedByDoubleTap) {
+            pausedByDoubleTap = false
+            linkedMambaPauseCallback?.invoke(false)
+        }
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
@@ -976,7 +992,27 @@ class Spider(
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
-                    spiderView.setMoving(true)
+                    spiderView.setMoving(!waitingForSwipeToStart)
+                    if (waitingForSwipeToStart) {
+                        spiderView.setMovementVector(0f, 0f)
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Laesst die Spinne sichtbar stehen, bis der Spieler die naechste Richtung wischt.
+     */
+    private fun waitForNextSwipe() {
+        waitingForSwipeToStart = true
+        pausedByDoubleTap = false
+        if (this::spiderView.isInitialized) {
+            activity.runOnUiThread {
+                if (this::spiderView.isInitialized) {
+                    spiderView.setMovementVector(0f, 0f)
+                    spiderView.setMoving(false)
+                    spiderView.reDraw()
                 }
             }
         }
@@ -1009,7 +1045,7 @@ class Spider(
             return
         }
         pausedByGame = false
-        if (!pausedByDoubleTap && this::spiderView.isInitialized) {
+        if (!pausedByDoubleTap && !waitingForSwipeToStart && this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
                     spiderView.setMoving(true)

@@ -3,9 +3,13 @@
     android:layout_height="wrap_content"
     android:fontFamily="casual"
     android:gravity="center"
-    android:includeFontPadding="false"
+    android:includeFontPadding="true"
     android:maxLines="1"
+    android:minHeight="58dp"
     android:textColor="@color/mamba_ink"
     android:textSize="24sp"
     android:textStyle="bold"
-    android:padding="8dp" />
+    android:paddingLeft="10dp"
+    android:paddingTop="10dp"
+    android:paddingRight="10dp"
+    android:paddingBottom="10dp" />

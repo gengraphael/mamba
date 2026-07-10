@@ -147,9 +147,15 @@ class ManagerHighscore(private val activity: Activity) {
     private fun stylePlayfieldSpinnerView(view: View): View {
         (view as? TextView)?.let { textView ->
             MambaStyle.applyToView(textView)
+            textView.includeFontPadding = true
             MambaStyle.applyTextSize(textView, MambaStyle.sp(18f, MambaStyle.screenScale(activity)))
             textView.gravity = Gravity.CENTER
             textView.maxLines = 1
+            val scale = MambaStyle.screenScale(activity)
+            val horizontal = MambaStyle.dp(activity, 10f, scale)
+            val vertical = MambaStyle.dp(activity, 10f, scale)
+            textView.setPadding(horizontal, vertical, horizontal, vertical)
+            textView.minHeight = MambaStyle.dp(activity, 58f, scale).coerceAtLeast(MambaStyle.dp(activity, 52f, 1f))
         }
         return view
     }

@@ -21,6 +21,7 @@ import com.geng.mamba.R
 import com.geng.mamba.game.PlayfieldType
 import com.geng.mamba.isAdfree
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 class ManagerSettings(private val activity: Activity){
 
@@ -236,12 +237,14 @@ class ManagerSettings(private val activity: Activity){
     private fun styleSpinnerText(view: View, textSize: Float, scale: Float): View {
         (view as? TextView)?.let { textView ->
             MambaStyle.applyToView(textView)
+            textView.includeFontPadding = true
             MambaStyle.applyTextSize(textView, textSize)
             textView.gravity = Gravity.CENTER
             textView.maxLines = 1
             val horizontal = MambaStyle.dp(activity, 8f, scale)
-            val vertical = MambaStyle.dp(activity, 6f, scale)
+            val vertical = MambaStyle.dp(activity, 10f, scale)
             textView.setPadding(horizontal, vertical, horizontal, vertical)
+            textView.minHeight = MambaStyle.dp(activity, 58f, scale).coerceAtLeast(MambaStyle.dp(activity, 52f, 1f))
         }
         return view
     }
@@ -283,7 +286,7 @@ class ManagerSettings(private val activity: Activity){
     ): Float {
         val metrics = activity.resources.displayMetrics
         val itemHorizontalPadding = MambaStyle.dp(activity, 8f, scale) * 2
-        val itemVerticalPadding = MambaStyle.dp(activity, 6f, scale) * 2
+        val itemVerticalPadding = MambaStyle.dp(activity, 10f, scale) * 2
         val availableWidth = (
             spinner.width -
                 spinner.paddingLeft -
@@ -327,12 +330,20 @@ class ManagerSettings(private val activity: Activity){
         settingsScroll.setPadding(panelPadding, panelPadding, panelPadding, panelPadding)
 
         val headingMinHeight = MambaStyle.dp(activity, 30f, scale)
-        val spinnerHeight = MambaStyle.dp(activity, 50f, scale).coerceAtLeast(MambaStyle.dp(activity, 44f, 1f))
+        val spinnerHeight = MambaStyle.dp(activity, 60f, scale).coerceAtLeast(MambaStyle.dp(activity, 56f, 1f))
         val toggleHeight = MambaStyle.dp(activity, 42f, scale).coerceAtLeast(MambaStyle.dp(activity, 40f, 1f))
         val smallGap = MambaStyle.dp(activity, 4f, scale)
         val mediumGap = MambaStyle.dp(activity, 12f, scale)
         val largeGap = MambaStyle.dp(activity, 20f, scale)
-        val dividerHeight = MambaStyle.dp(activity, 4f, scale).coerceAtLeast(2)
+        val dividerHeight = (1.5f * metrics.density).roundToInt().coerceAtLeast(1)
+        val dividerWidth = ((panelParams.width - panelPadding * 2) * 0.75f)
+            .roundToInt()
+            .coerceAtLeast(1)
+        val settingDividers = listOf<View>(
+            activity.findViewById(R.id.divider_language_difficulty),
+            activity.findViewById(R.id.divider_difficulty_type),
+            activity.findViewById(R.id.divider_type_addfree)
+        )
 
         listOf<TextView>(
             activity.findViewById(R.id.text_language),
@@ -350,14 +361,18 @@ class ManagerSettings(private val activity: Activity){
         setViewHeight(activity.findViewById(R.id.language_spinner), spinnerHeight)
         setViewHeight(activity.findViewById(R.id.difficulty_spinner), spinnerHeight)
         setViewHeight(activity.findViewById(R.id.btn_addfree), toggleHeight)
-        setViewHeight(activity.findViewById(R.id.divider_language), dividerHeight)
+        settingDividers.forEach { divider ->
+            setDividerSize(divider, dividerWidth, dividerHeight)
+        }
 
         updateTopMargin(activity.findViewById(R.id.language_spinner), smallGap)
+        updateTopMargin(activity.findViewById(R.id.divider_language_difficulty), mediumGap)
         updateTopMargin(activity.findViewById(R.id.text_difficultie), mediumGap)
         updateTopMargin(activity.findViewById(R.id.difficulty_spinner), smallGap)
+        updateTopMargin(activity.findViewById(R.id.divider_difficulty_type), mediumGap)
         updateTopMargin(activity.findViewById(R.id.text_playfield_type), mediumGap)
         updateTopMargin(activity.findViewById(R.id.playfield_gallery), smallGap)
-        updateTopMargin(activity.findViewById(R.id.divider_language), largeGap)
+        updateTopMargin(activity.findViewById(R.id.divider_type_addfree), largeGap)
         updateTopMargin(activity.findViewById(R.id.text_addfree), largeGap)
         updateTopMargin(activity.findViewById(R.id.text_addfree_sub), smallGap)
         updateTopMargin(activity.findViewById(R.id.btn_addfree), smallGap)
@@ -368,6 +383,14 @@ class ManagerSettings(private val activity: Activity){
     private fun setViewHeight(view: View, height: Int) {
         val params = view.layoutParams
         params.height = height
+        view.layoutParams = params
+    }
+
+    private fun setDividerSize(view: View, width: Int, height: Int) {
+        val params = view.layoutParams as? LinearLayout.LayoutParams ?: return
+        params.width = width
+        params.height = height
+        params.gravity = Gravity.CENTER_HORIZONTAL
         view.layoutParams = params
     }
 

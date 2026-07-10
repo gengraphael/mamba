@@ -100,7 +100,7 @@
     <Spinner
         android:id="@+id/highscore_playfield_spinner"
         android:layout_width="0dp"
-        android:layout_height="48dp"
+        android:layout_height="60dp"
         android:layout_marginTop="8dp"
         android:background="@drawable/mamba_spinner_background"
         android:textAlignment="center"
