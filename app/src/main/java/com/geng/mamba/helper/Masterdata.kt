@@ -28,6 +28,9 @@ import kotlin.math.roundToInt
 
 object Masterdata {
     private const val OCCUPIED_REGION_CELL_SIZE = 4
+    private const val STAGE_POINT_BONUS_DURATION_MILLIS = 60_000L
+    private const val STAGE_POINT_BONUS_START_MULTIPLIER = 3.0
+    private const val STAGE_POINT_BONUS_END_MULTIPLIER = 1.0
     private data class OccupiedRegionGridCache(
         val playfieldType: PlayfieldType,
         val cellSize: Int,
@@ -92,6 +95,10 @@ object Masterdata {
     private var pausedStartedAtMillis: Long = 0L
     private var accumulatedPausedMillis: Long = 0L
     var gameDurationMillis: Long = 0L
+    private var stageStartedAtMillis: Long = 0L
+    private var stagePausedStartedAtMillis: Long = 0L
+    private var stageAccumulatedPausedMillis: Long = 0L
+    private var stageDurationMillis: Long = 0L
 
     // mamba
     @Volatile
@@ -1094,6 +1101,7 @@ object Masterdata {
         }
         gameDurationMillis = currentGameDurationMillis()
         pausedStartedAtMillis = SystemClock.elapsedRealtime()
+        pauseStageTimer()
         activity?.let { updateDurationText(it) }
     }
 
@@ -1103,6 +1111,7 @@ object Masterdata {
         }
         accumulatedPausedMillis += SystemClock.elapsedRealtime() - pausedStartedAtMillis
         pausedStartedAtMillis = 0L
+        resumeStageTimer()
         activity?.let { updateDurationText(it) }
     }
 
@@ -1111,7 +1120,67 @@ object Masterdata {
         gameStartedAtMillis = 0L
         pausedStartedAtMillis = 0L
         accumulatedPausedMillis = 0L
+        stopStageTimer()
         activity?.let { updateDurationText(it) }
+    }
+
+    fun startStageTimer(restoredStageDurationMillis: Long = 0L) {
+        val duration = restoredStageDurationMillis.coerceAtLeast(0L)
+        stageStartedAtMillis = SystemClock.elapsedRealtime() - duration
+        stageAccumulatedPausedMillis = 0L
+        stageDurationMillis = duration
+        stagePausedStartedAtMillis = if (pausedStartedAtMillis == 0L) {
+            0L
+        } else {
+            SystemClock.elapsedRealtime()
+        }
+    }
+
+    fun currentStageDurationMillis(): Long {
+        if (stageStartedAtMillis == 0L) {
+            return stageDurationMillis.coerceAtLeast(0L)
+        }
+        val now = if (stagePausedStartedAtMillis == 0L) {
+            SystemClock.elapsedRealtime()
+        } else {
+            stagePausedStartedAtMillis
+        }
+        return (now - stageStartedAtMillis - stageAccumulatedPausedMillis).coerceAtLeast(0L)
+    }
+
+    fun currentStagePointMultiplier(): Double {
+        val stageDuration = currentStageDurationMillis()
+        if (stageDuration >= STAGE_POINT_BONUS_DURATION_MILLIS) {
+            return STAGE_POINT_BONUS_END_MULTIPLIER
+        }
+        val progress = stageDuration.toDouble() / STAGE_POINT_BONUS_DURATION_MILLIS.toDouble()
+        return (
+            STAGE_POINT_BONUS_START_MULTIPLIER -
+                ((STAGE_POINT_BONUS_START_MULTIPLIER - STAGE_POINT_BONUS_END_MULTIPLIER) * progress)
+            ).coerceIn(STAGE_POINT_BONUS_END_MULTIPLIER, STAGE_POINT_BONUS_START_MULTIPLIER)
+    }
+
+    private fun pauseStageTimer() {
+        if (stageStartedAtMillis == 0L || stagePausedStartedAtMillis != 0L) {
+            return
+        }
+        stageDurationMillis = currentStageDurationMillis()
+        stagePausedStartedAtMillis = SystemClock.elapsedRealtime()
+    }
+
+    private fun resumeStageTimer() {
+        if (stageStartedAtMillis == 0L || stagePausedStartedAtMillis == 0L) {
+            return
+        }
+        stageAccumulatedPausedMillis += SystemClock.elapsedRealtime() - stagePausedStartedAtMillis
+        stagePausedStartedAtMillis = 0L
+    }
+
+    private fun stopStageTimer() {
+        stageDurationMillis = currentStageDurationMillis()
+        stageStartedAtMillis = 0L
+        stagePausedStartedAtMillis = 0L
+        stageAccumulatedPausedMillis = 0L
     }
 
     fun currentGameDurationMillis(): Long {
@@ -1142,6 +1211,10 @@ object Masterdata {
         pausedStartedAtMillis = 0L
         accumulatedPausedMillis = 0L
         gameDurationMillis = 0L
+        stageStartedAtMillis = 0L
+        stagePausedStartedAtMillis = 0L
+        stageAccumulatedPausedMillis = 0L
+        stageDurationMillis = 0L
     }
 
     private fun formatDuration(durationMillis: Long): String {

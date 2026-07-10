@@ -23,7 +23,7 @@
     <string name="howto_continue_title">SPEICHERN &amp; FORTSETZEN</string>
     <string name="howto_continue_body">Verl&#x00E4;sst du ein laufendes Spiel &#x00FC;ber den Zur&#x00FC;ck-Button, wird ein Spielstand mit Stage, Punkten, Zeit, Leben, Form und eroberten Fl&#x00E4;chen angelegt. Fortsetzen stellt ihn von der Startseite wieder her. Ein neues Spiel oder eine andere Stage-Form l&#x00F6;scht den alten Spielstand.</string>
     <string name="howto_highscore_title">PUNKTE &amp; BESTENLISTE</string>
-    <string name="howto_highscore_body">Die &#x2211;-Anzeige zeigt immer die genaue Punktzahl. Eroberte Fl&#x00E4;che bringt Punkte; viel Fortschritt in einem Zug ist besonders wertvoll. Bei Spielende wird das Ergebnis f&#x00FC;r Schwierigkeit und Stage-Form gespeichert. &#x00DC;ber Tabs und Formauswahl vergleichst du passende Runden.</string>
+    <string name="howto_highscore_body">Die &#x2211;-Anzeige zeigt immer die genaue Punktzahl. Eroberte Fl&#x00E4;che bringt Punkte; viel Fortschritt in einem Zug ist besonders wertvoll. In den ersten 60 Sekunden jeder Stage startet ein Zeitbonus bei Faktor 3 und f&#x00E4;llt linear auf Faktor 1. Bei Spielende wird das Ergebnis f&#x00FC;r Schwierigkeit und Stage-Form gespeichert.</string>
     <string name="howto_footer">KURZ GEMERKT&#10;&#x2022; Behalte Fl&#x00E4;che und Ziel oben im Blick.&#10;&#x2022; R&#x00E4;nder sind die sichersten Punkte zum Planen.&#10;&#x2022; Ein ruhiger kurzer Weg ist oft besser als ein gieriger Zug.</string>
 
     <string name="btn_newgame_page_l1">SUPER LEICHT</string>

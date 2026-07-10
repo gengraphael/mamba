@@ -23,7 +23,7 @@
     <string name="howto_continue_title">GUARDAR Y CONTINUAR</string>
     <string name="howto_continue_body">Salir de una partida en curso con el bot&#x00F3;n Atr&#x00E1;s crea una partida guardada con stage, puntos, tiempo, vidas, forma y zonas conquistadas. Continuar la restaura desde el inicio. Una nueva partida o elegir otra forma elimina la partida guardada anterior.</string>
     <string name="howto_highscore_title">PUNTOS Y R&#x00C9;CORDS</string>
-    <string name="howto_highscore_body">El indicador &#x2211; siempre muestra la puntuaci&#x00F3;n exacta. Conquistar m&#x00E1;s superficie da puntos y avanzar mucho en un solo movimiento resulta especialmente valioso. Al terminar, el resultado se guarda para su dificultad y forma. Usa las pesta&#x00F1;as y el selector para comparar partidas equivalentes.</string>
+    <string name="howto_highscore_body">El indicador &#x2211; siempre muestra la puntuaci&#x00F3;n exacta. Conquistar m&#x00E1;s superficie da puntos y avanzar mucho en un solo movimiento resulta especialmente valioso. Durante los primeros 60 segundos de cada stage, el bonus de tiempo empieza en factor 3 y baja linealmente a factor 1. Al terminar, el resultado se guarda para su dificultad y forma.</string>
     <string name="howto_footer">RECORDATORIO R&#x00C1;PIDO&#10;&#x2022; Vigila el &#x00E1;rea y el objetivo en la parte superior.&#10;&#x2022; Los bordes son los puntos m&#x00E1;s seguros para planificar.&#10;&#x2022; Un recorrido corto y tranquilo suele ser mejor que un movimiento demasiado ambicioso.</string>
 
     <string name="btn_newgame_page_l1">MUY F&#x00C1;CIL</string>

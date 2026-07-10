@@ -23,7 +23,7 @@
     <string name="howto_continue_title">SAUVEGARDE ET REPRISE</string>
     <string name="howto_continue_body">Quitter une partie en cours avec le bouton retour cr&#x00E9;e une sauvegarde contenant la stage, les points, le temps, les vies, la forme et les zones captur&#x00E9;es. Continuer la restaure depuis l&#x2019;accueil. Une nouvelle partie ou une autre forme supprime l&#x2019;ancienne sauvegarde.</string>
     <string name="howto_highscore_title">POINTS ET CLASSEMENT</string>
-    <string name="howto_highscore_body">L&#x2019;affichage &#x2211; montre toujours le score exact. Capturer plus de surface rapporte des points et une forte progression en un seul trajet est particuli&#x00E8;rement avantageuse. &#x00C0; la fin, le r&#x00E9;sultat est enregistr&#x00E9; pour sa difficult&#x00E9; et sa forme. Utilisez les onglets et le s&#x00E9;lecteur pour comparer les parties correspondantes.</string>
+    <string name="howto_highscore_body">L&#x2019;affichage &#x2211; montre toujours le score exact. Capturer plus de surface rapporte des points et une forte progression en un seul trajet est particuli&#x00E8;rement avantageuse. Pendant les 60 premi&#x00E8;res secondes de chaque stage, un bonus de temps commence au facteur 3 et descend lin&#x00E9;airement au facteur 1. &#x00C0; la fin, le r&#x00E9;sultat est enregistr&#x00E9; pour sa difficult&#x00E9; et sa forme.</string>
     <string name="howto_footer">RAPPEL RAPIDE&#10;&#x2022; Surveillez la zone et l&#x2019;objectif en haut.&#10;&#x2022; Les bordures sont les endroits les plus s&#x00FB;rs pour planifier.&#10;&#x2022; Un trajet court et calme vaut souvent mieux qu&#x2019;un mouvement trop ambitieux.</string>
 
     <string name="btn_newgame_page_l1">TR&#x00C8;S FACILE</string>

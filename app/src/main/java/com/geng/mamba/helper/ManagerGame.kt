@@ -229,6 +229,7 @@ class ManagerGame(private val activity: Activity) {
             if (!gp.active || Thread.currentThread().isInterrupted) {
                 return@Thread
             }
+            Masterdata.startStageTimer()
             Thread { if (gp.active) mamba.walk() }.start()
             Thread { if (gp.active) spider.walk() }.start()
         }.also { it.start() }
@@ -336,6 +337,7 @@ class ManagerGame(private val activity: Activity) {
                 if (!gp.active || Thread.currentThread().isInterrupted) {
                     return@Thread
                 }
+                Masterdata.startStageTimer(validatedState.stageElapsedDurationMillis)
                 Thread { if (gp.active) mamba.walk() }.start()
                 Thread { if (gp.active) spider.walk() }.start()
             }.also { it.start() }

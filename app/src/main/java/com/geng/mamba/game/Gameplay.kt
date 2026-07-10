@@ -557,6 +557,7 @@ class Gameplay(
             if (!active) {
                 return@Thread
             }
+            Masterdata.startStageTimer()
             Thread { if (active) mamba.walk() }.start()
             Thread { if (active) spider.walk() }.start()
         }.start()

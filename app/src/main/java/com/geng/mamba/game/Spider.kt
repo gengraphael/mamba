@@ -546,7 +546,14 @@ class Spider(
         val stepMultiplier = 1.0 + (deltaOccupiedArea / 10.0)
 
         val earnedPoints = if (deltaOccupiedArea > 0.0) {
-            (deltaOccupiedArea * 10.0 * stageMultiplier * progressMultiplier * stepMultiplier)
+            (
+                deltaOccupiedArea *
+                    10.0 *
+                    stageMultiplier *
+                    progressMultiplier *
+                    stepMultiplier *
+                    Masterdata.currentStagePointMultiplier()
+                )
         } else {
             0.0
         }

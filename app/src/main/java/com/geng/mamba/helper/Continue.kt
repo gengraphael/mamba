@@ -20,13 +20,15 @@ data class ContinueState(
     val spiderNets: List<List<Point>>,
     val occupiedAreaPercentageLast: Double,
     val elapsedDurationMillis: Long,
+    val stageElapsedDurationMillis: Long,
     val remainingLives: Int,
     val lifeBonusAwardedForCurrentStage: Boolean
 )
 
 class Continue {
     companion object {
-        private const val continueVersion = 7
+        private const val continueVersion = 8
+        private const val legacyStageBonusElapsedFallbackMillis = 60_000L
         private var allowSaveOnBack = true
     }
 
@@ -72,6 +74,7 @@ class Continue {
             spiderNets = Masterdata.spiderNetsSnapshot().map { polygon -> polygon.map { it.deepCopy() } },
             occupiedAreaPercentageLast = Masterdata.occupiedAreaPercentageLast,
             elapsedDurationMillis = Masterdata.currentGameDurationMillis(),
+            stageElapsedDurationMillis = Masterdata.currentStageDurationMillis(),
             remainingLives = Masterdata.remainingLives,
             lifeBonusAwardedForCurrentStage = Masterdata.lifeBonusAwardedForCurrentStage
         )
@@ -170,6 +173,7 @@ class Continue {
             put("spiderNets", encodePolygons(state.spiderNets))
             put("occupiedAreaPercentageLast", state.occupiedAreaPercentageLast)
             put("elapsedDurationMillis", state.elapsedDurationMillis)
+            put("stageElapsedDurationMillis", state.stageElapsedDurationMillis)
             put("remainingLives", state.remainingLives)
             put("lifeBonusAwardedForCurrentStage", state.lifeBonusAwardedForCurrentStage)
         }
@@ -210,6 +214,11 @@ class Continue {
             val spiderNets = decodePolygons(json.getJSONArray("spiderNets"))
             val occupiedAreaPercentageLast = json.optDouble("occupiedAreaPercentageLast", 0.0)
             val elapsedDurationMillis = json.optLong("elapsedDurationMillis", 0L)
+            val stageElapsedDurationMillis = if (json.has("stageElapsedDurationMillis")) {
+                json.optLong("stageElapsedDurationMillis", legacyStageBonusElapsedFallbackMillis)
+            } else {
+                legacyStageBonusElapsedFallbackMillis
+            }
             val remainingLives = json.optInt("remainingLives", 0)
             val lifeBonusAwardedForCurrentStage = if (json.has("lifeBonusAwardedForCurrentStage")) {
                 json.optBoolean("lifeBonusAwardedForCurrentStage", false)
@@ -228,6 +237,7 @@ class Continue {
                 spiderNets = spiderNets,
                 occupiedAreaPercentageLast = occupiedAreaPercentageLast,
                 elapsedDurationMillis = elapsedDurationMillis,
+                stageElapsedDurationMillis = stageElapsedDurationMillis,
                 remainingLives = remainingLives,
                 lifeBonusAwardedForCurrentStage = lifeBonusAwardedForCurrentStage
             )
