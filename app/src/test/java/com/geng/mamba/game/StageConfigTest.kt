@@ -8,16 +8,32 @@ class StageConfigTest {
 
     @Test
     fun earlyStagesAreFasterButKeepMambaPressureReadable() {
-        val stages = StageConfig().getStages()
+        val config = StageConfig()
+        val stages = config.getStages()
         val stageOne = stages[0]
-        val stageTwo = StageConfig().ensureStage(stages, 1)
+        val stageTwo = config.ensureStage(stages, 1)
+        val stageThree = config.ensureStage(stages, 2)
 
-        assertEquals(9000, stageOne.mambaspeed)
-        assertEquals(7600, stageOne.spiderspeed)
-        assertEquals(8200, stageTwo.mambaspeed)
-        assertEquals(6500, stageTwo.spiderspeed)
+        assertEquals(9200, stageOne.mambaspeed)
+        assertEquals(7000, stageOne.spiderspeed)
+        assertEquals(8400, stageTwo.mambaspeed)
+        assertEquals(6400, stageTwo.spiderspeed)
         assertTrue(stageOne.mambaspeed > stageOne.spiderspeed)
         assertTrue(stageTwo.mambaspeed > stageTwo.spiderspeed)
+        assertTrue(stageThree.mambaspeed > stageThree.spiderspeed)
+    }
+
+    @Test
+    fun mambaBecomesSlightlyFasterFromStageFour() {
+        val config = StageConfig()
+        val stages = config.getStages()
+        val stageFour = config.ensureStage(stages, 3)
+        val stageFive = config.ensureStage(stages, 4)
+
+        assertEquals(5200, stageFour.mambaspeed)
+        assertEquals(5500, stageFour.spiderspeed)
+        assertTrue(stageFour.mambaspeed < stageFour.spiderspeed)
+        assertTrue(stageFive.mambaspeed < stageFive.spiderspeed)
     }
 
     @Test
@@ -26,9 +42,9 @@ class StageConfigTest {
         val stages = config.getStages()
         val stageSeven = config.ensureStage(stages, 6)
 
-        assertEquals(2900, stageSeven.mambaspeed)
-        assertEquals(2400, stageSeven.spiderspeed)
-        assertTrue(stageSeven.mambaspeed > stageSeven.spiderspeed)
+        assertEquals(3299, stageSeven.mambaspeed)
+        assertEquals(3600, stageSeven.spiderspeed)
+        assertTrue(stageSeven.mambaspeed < stageSeven.spiderspeed)
     }
 
     @Test

@@ -19,7 +19,7 @@
     <string name="howto_pause_title">TWO WAYS TO PAUSE</string>
     <string name="howto_pause_body">Double-tap with one finger to freeze both creatures instantly; the next swipe continues in its direction. Tap with two fingers to pause the whole game. Pressing Home also freezes the running game in memory; if Android keeps the app, reopening returns to the same paused state. Tap the pause screen and wait for the 3&#x2013;2&#x2013;1 countdown to resume.</string>
     <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>
-    <string name="howto_stages_body">Choose Square, Curve, Dumbbell, Cross, Ehhhhhhh or Zigzag in Settings. Cut-outs belong to the outside area and can be travelled through. Every passed stage makes movement faster. Use the short break and countdown before the next stage to get ready.</string>
+    <string name="howto_stages_body">Choose Square, Curve, Dumbbell, Cross, Ehhhhhhh or Zigzag in Settings. Cut-outs belong to the outside area and can be travelled through. Every passed stage makes movement faster. Use the short break and countdown to get ready.</string>
     <string name="howto_continue_title">SAVE &amp; CONTINUE</string>
     <string name="howto_continue_body">Leaving a running game with the back button creates a Continue save with its stage, points, time, lives, shape and captured areas. Continue restores it from the start page. Starting New Game or selecting another stage shape removes the old Continue save.</string>
     <string name="howto_highscore_title">POINTS &amp; HIGHSCORE</string>

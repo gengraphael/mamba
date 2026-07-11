@@ -3,8 +3,7 @@ package com.geng.mamba
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.WindowCompat
 import com.geng.mamba.helper.ConfigMainHelper
 import com.geng.mamba.helper.LanguageHelper
 import com.geng.mamba.helper.Manager
@@ -26,7 +25,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 
-        enterFullscreen()
+        keepLayoutBelowSystemBars()
 
         (SystemApplication.instance as SystemApplication).context = this
         (SystemApplication.instance as SystemApplication).density = resources.displayMetrics.density
@@ -49,30 +48,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Stellt die immersive Anzeige wieder her, wenn Android Systemleisten kurz eingeblendet hat.
+     * Stellt sicher, dass die Inhalte nicht unter transparente Systemleisten rutschen.
      */
     override fun onResume() {
         super.onResume()
-        enterFullscreen()
+        keepLayoutBelowSystemBars()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            enterFullscreen()
+            keepLayoutBelowSystemBars()
         }
     }
 
     /**
-     * Verbirgt die obere Systemleiste mit Uhr, Akku, Netz und Benachrichtigungen.
+     * Laesst Android Platz fuer Status- und Navigationsleiste reservieren, damit Buttons frei bleiben.
      */
-    private fun enterFullscreen(){
+    private fun keepLayoutBelowSystemBars(){
         supportActionBar?.hide()
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.statusBars())
-            systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        WindowCompat.setDecorFitsSystemWindows(window, true)
     }
 
 }

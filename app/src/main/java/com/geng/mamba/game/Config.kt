@@ -6,10 +6,10 @@ class StageConfig {
     private val baseSpeed = 10000
     private val minimumMambaSpeed = 180
     private val minimumSpiderSpeed = 260
-    private val firstStageMambaSpeed = 9000
-    private val firstStageSpiderSpeed = 7600
-    private val incrementsSpider = listOf(35,48,59,67,72,76,78,80,82,84,86,88,89,90,91,92,93,94,95,96,97,97,98,98,99)
-    private val incrementsMamba =  listOf(18,32,46,57,65,71,75,78,81,83,85,87,88,89,90,91,92,93,94,95,96,97,97,98,98)
+    private val firstStageMambaSpeed = 9200
+    private val firstStageSpiderSpeed = 7000
+    private val incrementsSpider = listOf(36,44,45,52,58,64,68,71,74,77,80,82,84,86,88,90,91,92,93,94,95,96,97,98,99)
+    private val incrementsMamba =  listOf(16,35,48,55,61,67,71,74,77,80,82,84,86,88,90,91,92,93,94,95,96,97,97,98,98)
 
     /**
      * Erstellt die initiale Stage-Liste mit der Startstage.
