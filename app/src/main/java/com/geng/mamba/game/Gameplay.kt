@@ -23,7 +23,7 @@ interface MovementCallback{
     /**
      * Wird von bewegten Spielfiguren aufgerufen, nachdem sich ihre Position geaendert hat.
      */
-    fun movement(caller: CallbackCaller, previousPosition: Point, currentPosition: Point)
+    fun movement(caller: CallbackCaller, previousPosition: Point, currentPosition: Point): Boolean
 
     /**
      * Reserviert einen Netzabschluss als exklusives Spielereignis fuer diesen Bewegungsschritt.
@@ -34,6 +34,11 @@ interface MovementCallback{
      * Gibt die exklusive Netzabschluss-Phase wieder frei.
      */
     fun completeSpiderNetClosure(closed: Boolean) {}
+
+    /**
+     * Erlaubt Zusatzsystemen, die Punkte eines geschlossenen Netzes zu ergaenzen.
+     */
+    fun onSpiderNetClosed(deltaOccupiedArea: Double, basePoints: Int): Int = basePoints
 }
 
 class Gameplay(
@@ -78,6 +83,21 @@ class Gameplay(
             mainHandler.postDelayed(this, 1_000L)
         }
     }
+    private val trapController = TrapController(
+        activity = activity,
+        mamba = mamba,
+        spider = spider,
+        isGameActive = { active },
+        isGamePaused = { paused || resumeCountdownRunning }
+    )
+    private val extrasController = GameplayExtrasController(
+        activity = activity,
+        mamba = mamba,
+        isGameActive = { active },
+        isGamePaused = { paused || resumeCountdownRunning },
+        stageNumberProvider = { currentStageIndex + 1 },
+        isBlockedByTrap = { point, padding -> trapController.isPointNearVisibleTrap(point, padding) }
+    )
 
     init {
         Masterdata.startGameTimer(activity)
@@ -92,9 +112,19 @@ class Gameplay(
             caller: CallbackCaller,
             previousPosition: Point,
             currentPosition: Point
-        ) {
+        ): Boolean {
             if (!active || paused || mambaCollisionResolving.get()) {
-                return
+                return false
+            }
+            if (caller == CallbackCaller.Mamba) {
+                trapController.handleMambaMovement(previousPosition, currentPosition)
+                extrasController.handleMambaMovement(previousPosition, currentPosition)
+            } else {
+                val spiderWasReset = trapController.handleSpiderMovement(previousPosition, currentPosition)
+                if (spiderWasReset) {
+                    return false
+                }
+                extrasController.handleSpiderMovement(previousPosition, currentPosition)
             }
             val mambaPositionForChecks = if (caller == CallbackCaller.Mamba) {
                 currentPosition.deepCopy()
@@ -121,13 +151,13 @@ class Gameplay(
                                 isCutCheckInProgress.set(false)
                             }
                         }
-                    }
-                } catch (e: RejectedExecutionException) {
-                    return
+                }
+            } catch (e: RejectedExecutionException) {
+                    return true
                 }
             }
             if (!movementCheckScheduled.compareAndSet(false, true)) {
-                return
+                return true
             }
             try {
                 movementExecutor.execute {
@@ -170,8 +200,9 @@ class Gameplay(
                 }
             } catch (e: RejectedExecutionException) {
                 movementCheckScheduled.set(false)
-                return
+                return true
             }
+            return true
         }
 
         override fun tryReserveSpiderNetClosure(
@@ -196,6 +227,10 @@ class Gameplay(
             if (closed) {
                 movementCheckScheduled.set(false)
             }
+        }
+
+        override fun onSpiderNetClosed(deltaOccupiedArea: Double, basePoints: Int): Int {
+            return extrasController.onSpiderNetClosed(deltaOccupiedArea, basePoints)
         }
     }
 
@@ -294,6 +329,8 @@ class Gameplay(
         Masterdata.pauseGameTimer(activity)
         mamba.pauseForGame()
         spider.pauseForGame()
+        trapController.clearTraps()
+        extrasController.resetAfterLifeLoss()
         spider.respawnOnRandomBorder()
 
         Thread {
@@ -319,6 +356,7 @@ class Gameplay(
             return
         }
         active = false
+        stopStageSystems()
         Masterdata.stopGameTimer(activity)
         recordHighscore()
         recordAmountGamesPlayed()
@@ -329,6 +367,7 @@ class Gameplay(
         gameover(activity, points, stage, highscorePlace)
         mamba.stopMamba()
         spider.stopSpider()
+        stopStageSystems()
     }
 
     /**
@@ -505,6 +544,7 @@ class Gameplay(
         if (!active) {
             return
         }
+        stopStageSystems()
         mamba.stopMamba()
         spider.stopSpider()
 
@@ -558,6 +598,7 @@ class Gameplay(
                 return@Thread
             }
             Masterdata.startStageTimer()
+            startStageSystems()
             Thread { if (active) mamba.walk() }.start()
             Thread { if (active) spider.walk() }.start()
         }.start()
@@ -664,11 +705,28 @@ class Gameplay(
         active = false
         paused = false
         resumeCountdownRunning = false
+        stopStageSystems()
         Masterdata.stopGameTimer(activity)
         mainHandler.removeCallbacks(durationTicker)
         movementExecutor.shutdownNow()
         hidePauseOverlay()
         mamba.stopMamba()
         spider.stopSpider()
+    }
+
+    /**
+     * Startet dynamische Stage-Systeme erst nach Countdown/Resume, damit sie nicht waehrend Wordart laufen.
+     */
+    fun startStageSystems() {
+        if (!active) {
+            return
+        }
+        trapController.start()
+        extrasController.start()
+    }
+
+    private fun stopStageSystems() {
+        trapController.stop()
+        extrasController.stop()
     }
 }

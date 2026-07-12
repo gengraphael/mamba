@@ -230,6 +230,7 @@ class ManagerGame(private val activity: Activity) {
                 return@Thread
             }
             Masterdata.startStageTimer()
+            gp.startStageSystems()
             Thread { if (gp.active) mamba.walk() }.start()
             Thread { if (gp.active) spider.walk() }.start()
         }.also { it.start() }
@@ -335,12 +336,13 @@ class ManagerGame(private val activity: Activity) {
                 }
                 wordart(activity, arrayOf("3", "2", "1"), 300, 50, R.color.mamba_green_dark) { gp.active }
                 if (!gp.active || Thread.currentThread().isInterrupted) {
-                    return@Thread
-                }
-                Masterdata.startStageTimer(validatedState.stageElapsedDurationMillis)
-                Thread { if (gp.active) mamba.walk() }.start()
-                Thread { if (gp.active) spider.walk() }.start()
-            }.also { it.start() }
+                return@Thread
+            }
+            Masterdata.startStageTimer(validatedState.stageElapsedDurationMillis)
+            gp.startStageSystems()
+            Thread { if (gp.active) mamba.walk() }.start()
+            Thread { if (gp.active) spider.walk() }.start()
+        }.also { it.start() }
         }
     }
 

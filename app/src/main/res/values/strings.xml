@@ -7,7 +7,7 @@
     <string name="btn_main_page_howto">HOW-TO</string>
 
     <string name="howto_title">HOW TO PLAY</string>
-    <string name="howto_intro">Eight short steps explain everything you need for your first successful run.</string>
+    <string name="howto_intro">Ten short steps explain everything you need for your first successful run.</string>
     <string name="howto_goal_title">THE GOAL</string>
     <string name="howto_goal_body">Guide the spider from one boundary to another. Every closed route captures part of the field. Reach the Goal shown at the top to pass the current stage. After &quot;Stage completed&quot;, the next countdown begins.</string>
     <string name="howto_difficulty_title">DIFFICULTY &amp; LIVES</string>
@@ -16,6 +16,10 @@
     <string name="howto_controls_body">At the start and after losing a life, the spider waits on the boundary until your first swipe. Swipe anywhere on the field up, down, left or right to set or change its direction. Start at a boundary, cross open space and reconnect with a boundary. Larger closed areas advance the goal faster and earn more points.</string>
     <string name="howto_danger_title">WATCH THE MAMBA</string>
     <string name="howto_danger_body">The spider is safe from direct Mamba collisions while it is on a boundary. Away from it, keep clear of the head, body and tail: the Mamba usually roams naturally but occasionally searches in the spider\'s direction. A collision costs a life. If the Mamba crosses the unfinished spider trail, that trail is cut and the planned capture is lost. Short, deliberate routes are safer.</string>
+    <string name="howto_traps_title">TRAPS &amp; WARNINGS</string>
+    <string name="howto_traps_body">Only one trap appears at a time. First an orange warning marker shows where it will become dangerous. The yellow snail slows the spider, the pink scissors cut an unfinished trail, and the blue question mark sends the spider safely back to a boundary without losing a life. If the Mamba touches an active trap, the trap disappears. Traps never appear on captured nets or on the spider trail you are drawing.</string>
+    <string name="howto_bonus_title">BONUS &amp; MISSIONS</string>
+    <string name="howto_bonus_body">Gold loot zones are risky extra points. If the Mamba touches one first, it disappears. Closing captures in quick succession builds a combo, and strong combos can briefly make the Mamba hunt more directly. The small mission card in the field shows a changing target, such as collecting gold, building a combo or closing a larger area. Completed missions add extra points.</string>
     <string name="howto_pause_title">TWO WAYS TO PAUSE</string>
     <string name="howto_pause_body">Double-tap with one finger to freeze both creatures instantly; the next swipe continues in its direction. Tap with two fingers to pause the whole game. Pressing Home also freezes the running game in memory; if Android keeps the app, reopening returns to the same paused state. Tap the pause screen and wait for the 3&#x2013;2&#x2013;1 countdown to resume.</string>
     <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>
@@ -53,6 +57,14 @@
     <string name="wordart_in">IN</string>
     <string name="wordart_start">START</string>
     <string name="wordart_continue">CONTINUE</string>
+
+    <string name="game_mission_gold">Mission: collect gold</string>
+    <string name="game_mission_combo">Mission: build a 3-combo</string>
+    <string name="game_mission_capture">Mission: close a big area</string>
+    <string name="game_note_gold_bonus">Gold +%1$d</string>
+    <string name="game_note_combo_bonus">Combo x%1$d +%2$d</string>
+    <string name="game_note_mission_bonus">Mission +%1$d</string>
+    <string name="game_note_hunt_mode">Mamba hunt!</string>
 
 
 

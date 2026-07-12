@@ -7,7 +7,7 @@
     <string name="btn_main_page_howto">C&#x00D3;MO JUGAR</string>
 
     <string name="howto_title">C&#x00D3;MO JUGAR</string>
-    <string name="howto_intro">Ocho pasos breves explican todo lo necesario para completar tu primera partida con &#x00E9;xito.</string>
+    <string name="howto_intro">Diez pasos breves explican todo lo necesario para completar tu primera partida con &#x00E9;xito.</string>
     <string name="howto_goal_title">EL OBJETIVO</string>
     <string name="howto_goal_body">Gu&#x00ED;a a la ara&#x00F1;a de un borde a otro. Cada recorrido cerrado conquista una parte del campo. Alcanza el objetivo mostrado arriba para superar la stage actual. Despu&#x00E9;s de &quot;Stage superada&quot; comenzar&#x00E1; la siguiente cuenta atr&#x00E1;s.</string>
     <string name="howto_difficulty_title">DIFICULTAD Y VIDAS</string>
@@ -16,6 +16,10 @@
     <string name="howto_controls_body">Al empezar y despu&#x00E9;s de perder una vida, la ara&#x00F1;a espera en el borde hasta tu primer deslizamiento. Desliza en cualquier parte del campo hacia arriba, abajo, izquierda o derecha para fijar o cambiar su direcci&#x00F3;n. Parte de un borde, cruza el espacio libre y vuelve a conectar con un borde. Las zonas cerradas grandes aumentan antes el progreso y dan m&#x00E1;s puntos.</string>
     <string name="howto_danger_title">VIGILA A LA MAMBA</string>
     <string name="howto_danger_body">En un borde, la ara&#x00F1;a est&#x00E1; protegida de colisiones directas con la Mamba. Fuera de &#x00E9;l, evita su cabeza, cuerpo y cola: normalmente se mueve con libertad, pero a veces busca ligeramente en direcci&#x00F3;n a la ara&#x00F1;a. Una colisi&#x00F3;n cuesta una vida. Si la Mamba cruza la l&#x00ED;nea sin terminar, la corta y se pierde la captura prevista. Los recorridos cortos son m&#x00E1;s seguros.</string>
+    <string name="howto_traps_title">TRAMPAS Y AVISOS</string>
+    <string name="howto_traps_body">Solo aparece una trampa a la vez. Primero, una se&#x00F1;al naranja muestra d&#x00F3;nde se volver&#x00E1; peligrosa. El caracol amarillo ralentiza a la ara&#x00F1;a, las tijeras rosas cortan una l&#x00ED;nea sin terminar y el signo de interrogaci&#x00F3;n azul devuelve a la ara&#x00F1;a a un borde seguro sin perder vida. Si la Mamba toca una trampa activa, la trampa desaparece. Las trampas nunca aparecen sobre redes conquistadas ni sobre la l&#x00ED;nea que est&#x00E1;s dibujando.</string>
+    <string name="howto_bonus_title">BONUS Y MISIONES</string>
+    <string name="howto_bonus_body">Las zonas doradas dan puntos extra con riesgo. Si la Mamba toca una primero, desaparece. Cerrar capturas seguidas crea una combo, y las combos fuertes pueden hacer que la Mamba cace de forma m&#x00E1;s directa durante un momento. La peque&#x00F1;a tarjeta de misi&#x00F3;n del campo muestra un objetivo cambiante, como recoger oro, crear una combo o cerrar una zona grande. Completar misiones a&#x00F1;ade puntos extra.</string>
     <string name="howto_pause_title">DOS FORMAS DE PAUSAR</string>
     <string name="howto_pause_body">Toca dos veces con un dedo para detener al instante a ambas criaturas; el siguiente deslizamiento contin&#x00FA;a en esa direcci&#x00F3;n. Toca con dos dedos para pausar todo el juego. El bot&#x00F3;n Inicio tambi&#x00E9;n congela la partida en memoria; si Android mantiene la app abierta, volver&#x00E1;s al mismo estado pausado. Toca la pantalla de pausa y espera la cuenta atr&#x00E1;s 3&#x2013;2&#x2013;1.</string>
     <string name="howto_stages_title">FORMAS Y PROGRESO</string>
@@ -49,6 +53,14 @@
     <string name="wordart_in">EN</string>
     <string name="wordart_start">INICIO</string>
     <string name="wordart_continue">CONTINUAR</string>
+
+    <string name="game_mission_gold">Misi&#x00F3;n: recoger oro</string>
+    <string name="game_mission_combo">Misi&#x00F3;n: combo x3</string>
+    <string name="game_mission_capture">Misi&#x00F3;n: cerrar zona grande</string>
+    <string name="game_note_gold_bonus">Oro +%1$d</string>
+    <string name="game_note_combo_bonus">Combo x%1$d +%2$d</string>
+    <string name="game_note_mission_bonus">Misi&#x00F3;n +%1$d</string>
+    <string name="game_note_hunt_mode">&#x00A1;Caza Mamba!</string>
 
     <string name="text_dialog_gameover">Fin de la partida.\n\n</string>
     <string name="text_dialog_gameover_heading">FIN DE LA PARTIDA</string>

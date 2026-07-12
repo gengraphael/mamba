@@ -59,6 +59,8 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     private var configuredBodyClearance: Double = 2.0
     @Volatile
     private var initialDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.EAST
+    @Volatile
+    private var huntModeUntilMillis: Long = 0L
 
 
     var currentStage: Stage by Delegates.observable(currentStage) { _, _, _ ->
@@ -95,6 +97,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             }
         }
         val safeSpawn = spawn ?: return
+        huntModeUntilMillis = 0L
         val startPosition = safeSpawn.position
         initialDirection = safeSpawn.direction
         boarderdistance = Double.POSITIVE_INFINITY
@@ -277,12 +280,13 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             val options = Masterdata.MoveDirection.entries.map { direction ->
                 MambaDirectionOption(direction, getClearDistance(direction))
             }
+            val huntModeActive = isHuntModeActive()
             val newDirection = chooseMambaDirection(
                 currentDirection = currentDirection,
                 mambaPosition = Masterdata.mambaPosition.deepCopy(),
                 spiderPosition = Masterdata.spiderPosition.deepCopy(),
                 options = options,
-                seekSpider = Random.nextDouble() < SPIDER_SEARCH_CHANCE,
+                seekSpider = huntModeActive || Random.nextDouble() < SPIDER_SEARCH_CHANCE,
                 randomUnit = Random.nextDouble(),
                 minimumUsefulClearDistance = minimumUsefulClearDistancePx()
             )
@@ -556,7 +560,25 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         moving = false
         pausedByGame = false
         pausedBySpider = false
+        huntModeUntilMillis = 0L
         setMambaAnimation(false)
+    }
+
+    /**
+     * Aktiviert kurz eine deutlichere Such-Tendenz zur Spinne.
+     */
+    fun startHuntMode(durationMillis: Long) {
+        if (durationMillis <= 0L) {
+            return
+        }
+        huntModeUntilMillis = maxOf(
+            huntModeUntilMillis,
+            System.currentTimeMillis() + durationMillis
+        )
+    }
+
+    private fun isHuntModeActive(): Boolean {
+        return System.currentTimeMillis() < huntModeUntilMillis
     }
 
     /**

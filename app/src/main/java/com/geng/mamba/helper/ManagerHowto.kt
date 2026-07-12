@@ -80,6 +80,18 @@ class ManagerHowto(private val activity: Activity) {
                 R.color.mamba_pink
             ),
             HowToSection(
+                R.string.howto_traps_title,
+                R.string.howto_traps_body,
+                HowToIllustrationView.Mode.TRAPS,
+                R.color.mamba_orange
+            ),
+            HowToSection(
+                R.string.howto_bonus_title,
+                R.string.howto_bonus_body,
+                HowToIllustrationView.Mode.BONUS,
+                R.color.mamba_yellow
+            ),
+            HowToSection(
                 R.string.howto_pause_title,
                 R.string.howto_pause_body,
                 HowToIllustrationView.Mode.PAUSE,

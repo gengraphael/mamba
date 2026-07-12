@@ -24,6 +24,8 @@ class HowToIllustrationView(
         DIFFICULTY,
         CONTROLS,
         DANGER,
+        TRAPS,
+        BONUS,
         PAUSE,
         STAGES,
         CONTINUE_GAME,
@@ -56,6 +58,8 @@ class HowToIllustrationView(
             Mode.DIFFICULTY -> drawDifficulty(canvas)
             Mode.CONTROLS -> drawControls(canvas)
             Mode.DANGER -> drawDanger(canvas)
+            Mode.TRAPS -> drawTraps(canvas)
+            Mode.BONUS -> drawBonus(canvas)
             Mode.PAUSE -> drawPause(canvas)
             Mode.STAGES -> drawStages(canvas)
             Mode.CONTINUE_GAME -> drawContinue(canvas)
@@ -157,6 +161,89 @@ class HowToIllustrationView(
         drawMamba(canvas, RectF(x(0.18f), y(0.30f), x(0.82f), y(0.65f)))
         drawCross(canvas, x(0.48f), y(0.38f), size(0.065f), red)
         drawCross(canvas, x(0.69f), y(0.23f), size(0.055f), red)
+    }
+
+    private fun drawTraps(canvas: Canvas) {
+        val board = RectF(x(0.10f), y(0.06f), x(0.90f), y(0.94f))
+        drawBoard(canvas, board)
+
+        canvas.drawCircle(x(0.24f), y(0.27f), size(0.080f), fill(orange, 80))
+        canvas.drawCircle(x(0.24f), y(0.27f), size(0.055f), stroke(orange, line(0.014f)))
+        drawText(canvas, "!", x(0.24f), y(0.27f), size(0.085f), ink)
+        drawArrow(canvas, x(0.32f), y(0.27f), x(0.45f), y(0.27f), orange)
+
+        canvas.drawCircle(x(0.55f), y(0.27f), size(0.070f), fill(yellow, 190))
+        canvas.drawCircle(x(0.55f), y(0.27f), size(0.070f), stroke(ink, line(0.008f)))
+        drawSnailSketch(canvas, x(0.55f), y(0.27f), size(0.055f))
+
+        canvas.drawCircle(x(0.32f), y(0.65f), size(0.073f), fill(pink, 180))
+        canvas.drawCircle(x(0.32f), y(0.65f), size(0.073f), stroke(ink, line(0.008f)))
+        drawScissorsSketch(canvas, x(0.32f), y(0.65f), size(0.055f))
+
+        canvas.drawCircle(x(0.70f), y(0.65f), size(0.073f), fill(blue, 180))
+        canvas.drawCircle(x(0.70f), y(0.65f), size(0.073f), stroke(ink, line(0.008f)))
+        drawText(canvas, "?", x(0.70f), y(0.65f), size(0.080f), ink)
+        drawMamba(canvas, RectF(x(0.54f), y(0.39f), x(0.84f), y(0.52f)))
+        drawCross(canvas, x(0.70f), y(0.52f), size(0.050f), orange)
+    }
+
+    private fun drawBonus(canvas: Canvas) {
+        val board = RectF(x(0.10f), y(0.06f), x(0.90f), y(0.94f))
+        drawBoard(canvas, board)
+
+        canvas.drawCircle(x(0.24f), y(0.28f), size(0.082f), fill(yellow, 210))
+        canvas.drawCircle(x(0.24f), y(0.28f), size(0.082f), stroke(ink, line(0.008f)))
+        drawText(canvas, "G", x(0.24f), y(0.28f), size(0.075f), orange)
+        drawSpider(canvas, x(0.43f), y(0.28f), size(0.050f))
+        drawArrow(canvas, x(0.37f), y(0.28f), x(0.29f), y(0.28f), greenDark)
+
+        val comboCard = RectF(x(0.50f), y(0.16f), x(0.84f), y(0.39f))
+        canvas.drawRoundRect(comboCard, size(0.020f), size(0.020f), fill(paper))
+        canvas.drawRoundRect(comboCard, size(0.020f), size(0.020f), stroke(ink, line(0.007f)))
+        drawText(canvas, "COMBO", comboCard.centerX(), y(0.24f), size(0.048f), ink)
+        drawText(canvas, "x3", comboCard.centerX(), y(0.33f), size(0.070f), greenDark)
+
+        val missionCard = RectF(x(0.17f), y(0.57f), x(0.83f), y(0.86f))
+        canvas.drawRoundRect(missionCard, size(0.022f), size(0.022f), fill(blue, 95))
+        canvas.drawRoundRect(missionCard, size(0.022f), size(0.022f), stroke(ink, line(0.008f)))
+        drawText(canvas, "MISSION", missionCard.centerX(), y(0.67f), size(0.052f), ink)
+        drawText(canvas, "GOLD  +  AREA", missionCard.centerX(), y(0.78f), size(0.045f), greenDark)
+    }
+
+    private fun drawSnailSketch(canvas: Canvas, centerX: Float, centerY: Float, radius: Float) {
+        canvas.drawOval(
+            RectF(centerX - radius * 0.60f, centerY + radius * 0.05f, centerX + radius * 0.62f, centerY + radius * 0.45f),
+            fill(white)
+        )
+        canvas.drawOval(
+            RectF(centerX - radius * 0.60f, centerY + radius * 0.05f, centerX + radius * 0.62f, centerY + radius * 0.45f),
+            stroke(ink, line(0.007f))
+        )
+        canvas.drawCircle(centerX - radius * 0.18f, centerY - radius * 0.10f, radius * 0.42f, fill(yellow))
+        canvas.drawCircle(centerX - radius * 0.18f, centerY - radius * 0.10f, radius * 0.42f, stroke(ink, line(0.007f)))
+        val spiral = Path().apply {
+            for (index in 0..26) {
+                val t = index / 26f
+                val angle = t * 4.2f * kotlin.math.PI.toFloat()
+                val r = radius * (0.06f + 0.27f * t)
+                val px = centerX - radius * 0.18f + kotlin.math.cos(angle) * r
+                val py = centerY - radius * 0.10f + kotlin.math.sin(angle) * r
+                if (index == 0) moveTo(px, py) else lineTo(px, py)
+            }
+        }
+        canvas.drawPath(spiral, stroke(ink, line(0.006f)))
+    }
+
+    private fun drawScissorsSketch(canvas: Canvas, centerX: Float, centerY: Float, radius: Float) {
+        val paint = stroke(ink, line(0.010f))
+        canvas.drawLine(centerX, centerY, centerX - radius * 0.55f, centerY - radius * 0.55f, paint)
+        canvas.drawLine(centerX, centerY, centerX + radius * 0.55f, centerY - radius * 0.55f, paint)
+        canvas.drawLine(centerX, centerY, centerX - radius * 0.40f, centerY + radius * 0.45f, paint)
+        canvas.drawLine(centerX, centerY, centerX + radius * 0.40f, centerY + radius * 0.45f, paint)
+        canvas.drawCircle(centerX - radius * 0.48f, centerY + radius * 0.55f, radius * 0.16f, fill(pink))
+        canvas.drawCircle(centerX + radius * 0.48f, centerY + radius * 0.55f, radius * 0.16f, fill(pink))
+        canvas.drawCircle(centerX - radius * 0.48f, centerY + radius * 0.55f, radius * 0.16f, stroke(ink, line(0.007f)))
+        canvas.drawCircle(centerX + radius * 0.48f, centerY + radius * 0.55f, radius * 0.16f, stroke(ink, line(0.007f)))
     }
 
     private fun drawPause(canvas: Canvas) {

@@ -13,6 +13,7 @@ import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 import kotlin.properties.Delegates
 
 
@@ -45,6 +46,8 @@ class Spider(
     private var pendingPauseLikeDoubleTap: Boolean = false
     @Volatile
     private var waitingForSwipeToStart: Boolean = false
+    @Volatile
+    private var stickyTrapUntilMillis: Long = 0L
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
     private var spiderNetsView: SpiderNetsView? = null
 
@@ -138,6 +141,7 @@ class Spider(
      * Setzt Spinne, Netzlinie und Startbewegung fuer eine neue Stage zurueck.
      */
     fun resetSpider(){
+        clearTrapEffects()
         resetSpiderNets()
         resetSpiderWayLine()
         val (spawnPosition, outwardDirection) = safeRandomBoundarySpawn()
@@ -154,6 +158,7 @@ class Spider(
     }
 
     fun respawnOnRandomBorder() {
+        clearTrapEffects()
         resetSpiderWayLine()
         Masterdata.clearSpiderWayPoints()
         Masterdata.setSpiderWayLineUnbiten(true)
@@ -457,11 +462,14 @@ class Spider(
 
                 // callback e.g. check clash of spider and mamba
                 if (moving && this::callback.isInitialized && !reservesNetClosure) {
-                    callback.movement(
+                    val shouldContinueMove = callback.movement(
                         CallbackCaller.Spider,
                         previousSpiderPosition,
                         currentSpiderPosition
                     )
+                    if (!shouldContinueMove) {
+                        continue
+                    }
                 }
                 // save the current point for the polygone filling
                 val lineIsUnbiten = Masterdata.isSpiderWayLineUnbiten()
@@ -528,7 +536,8 @@ class Spider(
 
 
             val diffStartEnd =  System.currentTimeMillis() - startTimestamp
-            val remainingSleep = speed-diffStartEnd
+            val effectiveSpeed = (speed * currentStickyDelayMultiplier()).roundToLong()
+            val remainingSleep = effectiveSpeed-diffStartEnd
             if(remainingSleep>0){
                 Thread.sleep(remainingSleep)
             }
@@ -558,9 +567,35 @@ class Spider(
             0.0
         }
 
-        Masterdata.totalPoints += earnedPoints.roundToInt()
+        val basePoints = earnedPoints.roundToInt()
+        val pointsToAdd = if (this::callback.isInitialized) {
+            callback.onSpiderNetClosed(deltaOccupiedArea, basePoints)
+        } else {
+            basePoints
+        }
+        Masterdata.totalPoints += pointsToAdd.coerceAtLeast(0)
         Masterdata.occupiedAreaPercentageLast = currentOccupiedAreaPercentage
         Masterdata.updatePointsText(activity, Masterdata.totalPoints)
+    }
+
+    /**
+     * Verlangsamt die Spinne kurzzeitig, ohne die Schrittweite zu veraendern.
+     */
+    fun applyStickyTrap(durationMillis: Long) {
+        val untilMillis = System.currentTimeMillis() + durationMillis.coerceAtLeast(0L)
+        stickyTrapUntilMillis = maxOf(stickyTrapUntilMillis, untilMillis)
+    }
+
+    private fun clearTrapEffects() {
+        stickyTrapUntilMillis = 0L
+    }
+
+    private fun currentStickyDelayMultiplier(): Double {
+        return if (System.currentTimeMillis() < stickyTrapUntilMillis) {
+            1.85
+        } else {
+            1.0
+        }
     }
 
     /**
