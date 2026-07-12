@@ -25,8 +25,8 @@ class Manager(private val activity: Activity) {
     private var isActiveAdd: Boolean = true
     private var activeGameManager: ManagerGame? = null
 
-    //private var tagGameoverAd: String = "ca-app-pub-5813141346456864/6063738010" //real
-    private var tagGameoverAd: String = "ca-app-pub-5813141346456864/8923026687" //fake
+    private var tagGameoverAd: String = "ca-app-pub-5813141346456864/6063738010" //real
+    //private var tagGameoverAd: String = "ca-app-pub-5813141346456864/8923026687" //fake
     private var interstitialGameoverAd: InterstitialAd? = null
 
     /**

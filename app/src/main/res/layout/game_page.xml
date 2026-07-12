@@ -117,7 +117,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:adSize="FULL_BANNER"
-        app:adUnitId="ca-app-pub-5813141346456864/7095805662"
+        app:adUnitId="ca-app-pub-5813141346456864/5594648939"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
