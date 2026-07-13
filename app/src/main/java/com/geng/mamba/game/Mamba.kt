@@ -355,9 +355,9 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                     Masterdata.mambaPosition.x + movex,
                     Masterdata.mambaPosition.y + movey
                 )
+                val currentDistanceToNet = calcMambaDistance(Masterdata.mambaPosition)
                 val distanceToNet = calcMambaDistance(targetPosition)
-                if (distanceToNet.isFinite() && distanceToNet <= GameVisualTuning.mambaMovementClearancePx()) {
-
+                if (blocksMambaStep(currentDistanceToNet, distanceToNet)) {
                     return
                 }
 
@@ -448,6 +448,10 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         }
         val probeStep = mambaStepCalculation().second.coerceAtLeast(1)
         val (directionX, directionY) = direction.unitVector()
+        val clearance = GameVisualTuning.mambaMovementClearancePx()
+        val startObstacleDistance = calcMambaDistance()
+        val escapingFromClearance = startObstacleDistance.isFinite() && startObstacleDistance < clearance
+        var previousObstacleDistance = startObstacleDistance
         var clearDistance = 0
         while (clearDistance + probeStep <= maximumDistance) {
             val nextDistance = clearDistance + probeStep
@@ -456,12 +460,50 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 Masterdata.mambaPosition.y + directionY * nextDistance
             )
             val obstacleDistance = calcMambaDistance(candidate)
-            if (!obstacleDistance.isFinite() || obstacleDistance <= GameVisualTuning.mambaMovementClearancePx()) {
+            if (!obstacleDistance.isFinite()) {
+                break
+            }
+            if (escapingFromClearance && obstacleDistance <= clearance) {
+                if (!isEscapingObstacleClearance(previousObstacleDistance, obstacleDistance, clearance)) {
+                    break
+                }
+                clearDistance = nextDistance
+                previousObstacleDistance = obstacleDistance
+                continue
+            }
+            if (obstacleDistance <= clearance) {
                 break
             }
             clearDistance = nextDistance
+            previousObstacleDistance = obstacleDistance
         }
         return clearDistance
+    }
+
+    /**
+     * Blockiert normale Schritte in Netz-/Randnaehe, erlaubt aber eine kontrollierte
+     * Befreiungsbewegung, wenn die Mamba durch einen gerade geschlossenen Netzrand bereits
+     * innerhalb der Sicherheitsdistanz steht und der naechste Schritt den Abstand vergroessert.
+     */
+    private fun blocksMambaStep(currentDistanceToNet: Double, targetDistanceToNet: Double): Boolean {
+        if (!targetDistanceToNet.isFinite()) {
+            return true
+        }
+        val clearance = GameVisualTuning.mambaMovementClearancePx()
+        if (targetDistanceToNet > clearance) {
+            return false
+        }
+        return !isEscapingObstacleClearance(currentDistanceToNet, targetDistanceToNet, clearance)
+    }
+
+    private fun isEscapingObstacleClearance(
+        currentDistanceToNet: Double,
+        targetDistanceToNet: Double,
+        clearance: Double = GameVisualTuning.mambaMovementClearancePx()
+    ): Boolean {
+        return currentDistanceToNet.isFinite() &&
+            currentDistanceToNet < clearance &&
+            targetDistanceToNet > currentDistanceToNet + ESCAPE_DISTANCE_EPSILON_PX
     }
 
     private fun naturalTravelDistance(clearDistance: Int): Int {
@@ -647,5 +689,6 @@ class Mamba(val activity: Activity, currentStage: Stage) {
 
     private companion object {
         const val SPIDER_SEARCH_CHANCE = 0.08
+        const val ESCAPE_DISTANCE_EPSILON_PX = 0.5
     }
 }
