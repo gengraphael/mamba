@@ -6,12 +6,12 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.RelativeLayout
+import android.widget.TextView
 import androidx.annotation.StringRes
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
@@ -46,7 +46,6 @@ private data class BonusNote(
 
 private data class GameplayExtrasSnapshot(
     val goldZone: GoldZone?,
-    val missionText: String,
     val note: BonusNote?
 )
 
@@ -123,6 +122,7 @@ class GameplayExtrasController(
         lastNetClosureAtMillis = 0L
         huntCooldownUntilMillis = 0L
         chooseNextMission(excluding = null)
+        updateMissionText()
         ensureOverlay()
         scheduleNextGoldSpawn(firstGoldDelayMillis)
     }
@@ -279,6 +279,7 @@ class GameplayExtrasController(
         }
         val previousMission = currentMission
         chooseNextMission(excluding = previousMission)
+        updateMissionText()
         invalidateOverlay()
         return missionBonusPoints()
     }
@@ -415,6 +416,13 @@ class GameplayExtrasController(
         currentMission = pool[random.nextInt(pool.size)]
     }
 
+    private fun updateMissionText() {
+        val mission = activity.getString(currentMission.titleRes)
+        activity.runOnUiThread {
+            activity.findViewById<TextView>(R.id.text_mission)?.text = mission
+        }
+    }
+
     private fun randomNextGoldDelay(): Long {
         return random.nextLong(nextGoldDelayMinMillis, nextGoldDelayMaxExclusiveMillis)
     }
@@ -526,7 +534,6 @@ class GameplayExtrasController(
         synchronized(lock) {
             return GameplayExtrasSnapshot(
                 goldZone = activeGoldZone?.takeIf { it.isActive(now) },
-                missionText = activity.getString(currentMission.titleRes),
                 note = activeNote?.takeIf { it.isActive(now) }
             )
         }
@@ -549,58 +556,19 @@ private class GameplayExtrasOverlayView(
     }
 
     private val ink = Color.rgb(32, 32, 32)
-    private val paper = Color.rgb(255, 251, 230)
     private val gold = Color.rgb(255, 206, 65)
     private val goldDark = Color.rgb(210, 139, 0)
-    private val missionBlue = Color.rgb(112, 197, 237)
     private val white = Color.rgb(255, 255, 246)
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val snapshot = snapshotProvider()
-        drawMissionPill(canvas, snapshot.missionText)
         snapshot.goldZone?.let { drawGoldZone(canvas, it) }
         val note = snapshot.note
         if (note != null) {
             drawNote(canvas, note)
             postInvalidateOnAnimation()
         }
-    }
-
-    private fun drawMissionPill(canvas: Canvas, text: String) {
-        if (text.isBlank() || width <= 0 || height <= 0) {
-            return
-        }
-        val shortSide = min(width, height).toFloat().coerceAtLeast(1f)
-        val pillHeight = (shortSide * 0.085f).coerceIn(30f, 58f)
-        val pill = RectF(
-            width * 0.07f,
-            shortSide * 0.030f,
-            width * 0.93f,
-            shortSide * 0.030f + pillHeight
-        )
-        fillPaint.color = paper
-        fillPaint.alpha = 218
-        canvas.drawRoundRect(pill, pillHeight * 0.35f, pillHeight * 0.35f, fillPaint)
-        strokePaint.color = missionBlue
-        strokePaint.alpha = 235
-        strokePaint.strokeWidth = (shortSide * 0.006f).coerceAtLeast(2.5f)
-        canvas.drawRoundRect(pill, pillHeight * 0.35f, pillHeight * 0.35f, strokePaint)
-        strokePaint.color = ink
-        strokePaint.alpha = 210
-        strokePaint.strokeWidth = (shortSide * 0.0028f).coerceAtLeast(1.5f)
-        canvas.drawRoundRect(pill, pillHeight * 0.35f, pillHeight * 0.35f, strokePaint)
-
-        textPaint.color = ink
-        textPaint.alpha = 238
-        textPaint.textSize = (shortSide * 0.033f).coerceIn(14f, 24f)
-        val maxTextWidth = pill.width() - pillHeight * 0.60f
-        val measured = textPaint.measureText(text)
-        if (measured > maxTextWidth) {
-            textPaint.textSize *= (maxTextWidth / measured).coerceIn(0.55f, 1f)
-        }
-        val baseline = pill.centerY() - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f
-        canvas.drawText(text, pill.centerX(), baseline, textPaint)
     }
 
     private fun drawGoldZone(canvas: Canvas, zone: GoldZone) {

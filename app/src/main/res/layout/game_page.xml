@@ -20,62 +20,90 @@
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="?android:attr/actionModeCloseDrawable" />
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/stats_panel"
         android:layout_width="0dp"
-        android:layout_height="76dp"
+        android:layout_height="88dp"
         android:layout_marginStart="8dp"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="10dp"
-        android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintTop_toTopOf="parent">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="horizontal">
+        <TextView
+            android:id="@+id/text_occupied_area_percentage"
+            style="@style/MambaStat"
+            android:layout_height="24dp"
+            android:text="@string/text_occupied_area_percentage_initial"
+            app:layout_constraintEnd_toStartOf="@id/text_goal"
+            app:layout_constraintHorizontal_chainStyle="spread"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-            <TextView
-                android:id="@+id/text_occupied_area_percentage"
-                style="@style/MambaStat"
-                android:text="@string/text_occupied_area_percentage_initial" />
+        <TextView
+            android:id="@+id/text_goal"
+            style="@style/MambaStat"
+            android:layout_height="24dp"
+            android:text="@string/text_occupied_area_goal_initial"
+            app:layout_constraintEnd_toStartOf="@id/text_stage"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toEndOf="@id/text_occupied_area_percentage"
+            app:layout_constraintTop_toTopOf="@id/text_occupied_area_percentage" />
 
-            <TextView
-                android:id="@+id/text_goal"
-                style="@style/MambaStat"
-                android:text="@string/text_occupied_area_goal_initial" />
+        <TextView
+            android:id="@+id/text_stage"
+            style="@style/MambaStat"
+            android:layout_height="24dp"
+            android:text="@string/text_stage_initial"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toEndOf="@id/text_goal"
+            app:layout_constraintTop_toTopOf="@id/text_occupied_area_percentage" />
 
-            <TextView
-                android:id="@+id/text_stage"
-                style="@style/MambaStat"
-                android:text="@string/text_stage_initial" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/text_points"
+            style="@style/MambaStat"
+            android:layout_height="24dp"
+            android:text="@string/text_points_initial"
+            app:layout_constraintEnd_toStartOf="@id/text_lives"
+            app:layout_constraintHorizontal_chainStyle="spread"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text_occupied_area_percentage" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:orientation="horizontal">
+        <TextView
+            android:id="@+id/text_lives"
+            style="@style/MambaStat"
+            android:layout_height="24dp"
+            android:text="@string/text_lives_initial"
+            app:layout_constraintEnd_toStartOf="@id/text_duration"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toEndOf="@id/text_points"
+            app:layout_constraintTop_toTopOf="@id/text_points" />
 
-            <TextView
-                android:id="@+id/text_points"
-                style="@style/MambaStat"
-                android:text="@string/text_points_initial" />
+        <TextView
+            android:id="@+id/text_duration"
+            style="@style/MambaStat"
+            android:layout_height="24dp"
+            android:text="@string/text_duration_initial"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toEndOf="@id/text_lives"
+            app:layout_constraintTop_toTopOf="@id/text_points" />
 
-            <TextView
-                android:id="@+id/text_lives"
-                style="@style/MambaStat"
-                android:text="@string/text_lives_initial" />
-
-            <TextView
-                android:id="@+id/text_duration"
-                style="@style/MambaStat"
-                android:text="@string/text_duration_initial" />
-        </LinearLayout>
-    </LinearLayout>
+        <TextView
+            android:id="@+id/text_mission"
+            style="@style/MambaStat"
+            android:layout_width="0dp"
+            android:layout_height="24dp"
+            android:text="@string/game_mission_capture"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text_points" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <RelativeLayout
         android:id="@+id/layout_game_main_view"

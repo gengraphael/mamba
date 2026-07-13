@@ -19,7 +19,7 @@
     <string name="howto_traps_title">PI&#x00C8;GES ET ALERTES</string>
     <string name="howto_traps_body">Un seul pi&#x00E8;ge appara&#x00EE;t &#x00E0; la fois. D&#x2019;abord, un signal orange indique l&#x2019;endroit qui va devenir dangereux. L&#x2019;escargot jaune ralentit l&#x2019;araign&#x00E9;e, les ciseaux roses coupent une ligne inachev&#x00E9;e et le point d&#x2019;interrogation bleu renvoie l&#x2019;araign&#x00E9;e vers une bordure s&#x00FB;re sans perdre de vie. Si le Mamba touche un pi&#x00E8;ge actif, celui-ci dispara&#x00EE;t. Les pi&#x00E8;ges n&#x2019;apparaissent jamais sur les zones captur&#x00E9;es ni sur la ligne en cours.</string>
     <string name="howto_bonus_title">BONUS ET MISSIONS</string>
-    <string name="howto_bonus_body">Les zones dor&#x00E9;es rapportent des points bonus risqu&#x00E9;s. Si le Mamba en touche une en premier, elle dispara&#x00EE;t. Encha&#x00EE;ner des captures construit une combo, et les fortes combos peuvent bri&#x00E8;vement rendre le Mamba plus direct dans sa chasse. La petite carte de mission dans le terrain affiche un objectif changeant, comme prendre l&#x2019;or, faire une combo ou fermer une grande zone. Les missions termin&#x00E9;es ajoutent des points bonus.</string>
+    <string name="howto_bonus_body">Les zones dor&#x00E9;es rapportent des points bonus risqu&#x00E9;s. Si le Mamba en touche une en premier, elle dispara&#x00EE;t. Encha&#x00EE;ner des captures construit une combo, et les fortes combos peuvent bri&#x00E8;vement rendre le Mamba plus direct dans sa chasse. La ligne de mission en haut, dans la zone d&#x2019;information, affiche un objectif changeant, comme prendre l&#x2019;or, faire une combo ou fermer une grande zone. Les missions termin&#x00E9;es ajoutent des points bonus.</string>
     <string name="howto_pause_title">DEUX FA&#x00C7;ONS DE PAUSER</string>
     <string name="howto_pause_body">Touchez deux fois avec un doigt pour immobiliser aussit&#x00F4;t les deux cr&#x00E9;atures ; le balayage suivant reprend dans cette direction. Touchez avec deux doigts pour mettre tout le jeu en pause. Le bouton Accueil fige aussi la partie en m&#x00E9;moire ; si Android conserve l&#x2019;app, vous revenez au m&#x00EA;me &#x00E9;tat en pause. Touchez l&#x2019;&#x00E9;cran de pause et attendez le compte &#x00E0; rebours 3&#x2013;2&#x2013;1.</string>
     <string name="howto_stages_title">FORMES ET PROGRESSION</string>
@@ -54,9 +54,9 @@
     <string name="wordart_start">D&#x00C9;PART</string>
     <string name="wordart_continue">CONTINUER</string>
 
-    <string name="game_mission_gold">Mission : prendre l&#x2019;or</string>
+    <string name="game_mission_gold">Mission : or</string>
     <string name="game_mission_combo">Mission : combo x3</string>
-    <string name="game_mission_capture">Mission : fermer une grande zone</string>
+    <string name="game_mission_capture">Mission : grande zone</string>
     <string name="game_note_gold_bonus">Or +%1$d</string>
     <string name="game_note_combo_bonus">Combo x%1$d +%2$d</string>
     <string name="game_note_mission_bonus">Mission +%1$d</string>
@@ -78,8 +78,8 @@
     <string name="text_occupied_area_goal_initial">Objectif : 0%</string>
     <string name="text_stage_initial">Stage : 1</string>
     <string name="text_stage">Stage : </string>
-    <string name="text_lives">Vies : %1$d</string>
-    <string name="text_lives_initial">Vies : 0</string>
+    <string name="text_lives">&#x2665; %1$d</string>
+    <string name="text_lives_initial">&#x2665; 0</string>
     <string name="text_duration_initial">Temps : 00:00</string>
     <string name="text_duration">Temps : %1$s</string>
     <string name="text_highscore_title">CLASSEMENT</string>

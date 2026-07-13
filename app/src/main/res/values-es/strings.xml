@@ -19,7 +19,7 @@
     <string name="howto_traps_title">TRAMPAS Y AVISOS</string>
     <string name="howto_traps_body">Solo aparece una trampa a la vez. Primero, una se&#x00F1;al naranja muestra d&#x00F3;nde se volver&#x00E1; peligrosa. El caracol amarillo ralentiza a la ara&#x00F1;a, las tijeras rosas cortan una l&#x00ED;nea sin terminar y el signo de interrogaci&#x00F3;n azul devuelve a la ara&#x00F1;a a un borde seguro sin perder vida. Si la Mamba toca una trampa activa, la trampa desaparece. Las trampas nunca aparecen sobre redes conquistadas ni sobre la l&#x00ED;nea que est&#x00E1;s dibujando.</string>
     <string name="howto_bonus_title">BONUS Y MISIONES</string>
-    <string name="howto_bonus_body">Las zonas doradas dan puntos extra con riesgo. Si la Mamba toca una primero, desaparece. Cerrar capturas seguidas crea una combo, y las combos fuertes pueden hacer que la Mamba cace de forma m&#x00E1;s directa durante un momento. La peque&#x00F1;a tarjeta de misi&#x00F3;n del campo muestra un objetivo cambiante, como recoger oro, crear una combo o cerrar una zona grande. Completar misiones a&#x00F1;ade puntos extra.</string>
+    <string name="howto_bonus_body">Las zonas doradas dan puntos extra con riesgo. Si la Mamba toca una primero, desaparece. Cerrar capturas seguidas crea una combo, y las combos fuertes pueden hacer que la Mamba cace de forma m&#x00E1;s directa durante un momento. La l&#x00ED;nea de misi&#x00F3;n en la zona de informaci&#x00F3;n superior muestra un objetivo cambiante, como recoger oro, crear una combo o cerrar una zona grande. Completar misiones a&#x00F1;ade puntos extra.</string>
     <string name="howto_pause_title">DOS FORMAS DE PAUSAR</string>
     <string name="howto_pause_body">Toca dos veces con un dedo para detener al instante a ambas criaturas; el siguiente deslizamiento contin&#x00FA;a en esa direcci&#x00F3;n. Toca con dos dedos para pausar todo el juego. El bot&#x00F3;n Inicio tambi&#x00E9;n congela la partida en memoria; si Android mantiene la app abierta, volver&#x00E1;s al mismo estado pausado. Toca la pantalla de pausa y espera la cuenta atr&#x00E1;s 3&#x2013;2&#x2013;1.</string>
     <string name="howto_stages_title">FORMAS Y PROGRESO</string>
@@ -54,9 +54,9 @@
     <string name="wordart_start">INICIO</string>
     <string name="wordart_continue">CONTINUAR</string>
 
-    <string name="game_mission_gold">Misi&#x00F3;n: recoger oro</string>
+    <string name="game_mission_gold">Misi&#x00F3;n: oro</string>
     <string name="game_mission_combo">Misi&#x00F3;n: combo x3</string>
-    <string name="game_mission_capture">Misi&#x00F3;n: cerrar zona grande</string>
+    <string name="game_mission_capture">Misi&#x00F3;n: zona grande</string>
     <string name="game_note_gold_bonus">Oro +%1$d</string>
     <string name="game_note_combo_bonus">Combo x%1$d +%2$d</string>
     <string name="game_note_mission_bonus">Misi&#x00F3;n +%1$d</string>
@@ -78,8 +78,8 @@
     <string name="text_occupied_area_goal_initial">Objetivo: 0%</string>
     <string name="text_stage_initial">Stage: 1</string>
     <string name="text_stage">Stage: </string>
-    <string name="text_lives">Vidas: %1$d</string>
-    <string name="text_lives_initial">Vidas: 0</string>
+    <string name="text_lives">&#x2665; %1$d</string>
+    <string name="text_lives_initial">&#x2665; 0</string>
     <string name="text_duration_initial">Tiempo: 00:00</string>
     <string name="text_duration">Tiempo: %1$s</string>
     <string name="text_highscore_title">R&#x00C9;CORDS</string>
