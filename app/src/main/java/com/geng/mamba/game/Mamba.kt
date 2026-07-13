@@ -514,10 +514,18 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             maxxMamba - minxMamba,
             maxyMamba - minyMamba
         )
-        val minimum = minOf(minimumTravelDistancePx(), clearDistance)
-        val preferredMaximum = (shortSide * 0.28).toInt().coerceAtLeast(minimum)
+        val minimum = minOf(naturalMinimumTravelDistancePx(), clearDistance)
+        val preferredMaximum = (shortSide * 0.16f).toInt().coerceAtLeast(minimum)
         val maximum = minOf(clearDistance, preferredMaximum)
         return if (minimum >= maximum) maximum else getRandomValue(minimum, maximum)
+    }
+
+    private fun naturalMinimumTravelDistancePx(): Int {
+        return maxOf(
+            (minimumTravelDistancePx() * 0.55f).roundToInt(),
+            (GameVisualTuning.mambaSizePx() * 1.45f).roundToInt(),
+            (GameVisualTuning.mambaMovementClearancePx() * 1.8).roundToInt()
+        ).coerceAtLeast(28)
     }
 
     private fun mambaStepCalculation(): Pair<Long, Int> {
@@ -688,7 +696,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     }
 
     private companion object {
-        const val SPIDER_SEARCH_CHANCE = 0.08
+        const val SPIDER_SEARCH_CHANCE = 0.24
         const val ESCAPE_DISTANCE_EPSILON_PX = 0.5
     }
 }

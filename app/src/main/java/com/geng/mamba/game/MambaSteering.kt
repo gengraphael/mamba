@@ -9,8 +9,10 @@ data class MambaDirectionOption(
 )
 
 /**
- * Waehlt meist eine gerade oder seitlich abbiegende Richtung. Nur in seltenen Suchmomenten wird
- * eine freie Richtung zur Spinne bevorzugt; eine Kehrtwende bleibt Sackgassen vorbehalten.
+ * Waehlt natuerlich gewichtete Richtungen: Die Mamba bleibt gern in Bewegung,
+ * klebt aber nicht zu lange an geraden Linien. Richtung Spinne bekommt sichtbar
+ * mehr Gewicht, ohne dass die Bewegung wie ein starres Zielsuchsystem wirkt.
+ * Eine Kehrtwende bleibt Sackgassen vorbehalten.
  */
 fun chooseMambaDirection(
     currentDirection: Masterdata.MoveDirection?,
@@ -53,20 +55,21 @@ private fun chooseWeightedDirection(
     val opposite = currentDirection?.opposite()
     val naturalOptions = available.filterNot { it.direction == opposite }.ifEmpty { available }
 
-    if (seekSpider) {
-        preferredDirectionsToward(mambaPosition, spiderPosition)
-            .firstOrNull { preferred -> naturalOptions.any { it.direction == preferred } }
-            ?.let { return it }
-    }
+    val preferredSpiderDirections = preferredDirectionsToward(mambaPosition, spiderPosition)
 
     val weighted = naturalOptions.map { option ->
         val turnWeight = when {
-            option.direction == currentDirection -> 8.0
-            option.direction == opposite -> 0.25
-            else -> 1.15
+            option.direction == currentDirection -> STRAIGHT_WEIGHT
+            option.direction == opposite -> REVERSE_WEIGHT
+            else -> TURN_WEIGHT
         }
         val spaceWeight = (option.clearDistance / 220.0).coerceIn(0.75, 1.65)
-        option to turnWeight * spaceWeight
+        val spiderWeight = spiderAttractionWeight(
+            direction = option.direction,
+            preferredSpiderDirections = preferredSpiderDirections,
+            seekSpider = seekSpider
+        )
+        option to turnWeight * spaceWeight * spiderWeight
     }
     val totalWeight = weighted.sumOf { it.second }
     var cursor = randomUnit.coerceIn(0.0, 0.999999) * totalWeight
@@ -77,6 +80,18 @@ private fun chooseWeightedDirection(
         }
     }
     return weighted.last().first.direction
+}
+
+private fun spiderAttractionWeight(
+    direction: Masterdata.MoveDirection,
+    preferredSpiderDirections: List<Masterdata.MoveDirection>,
+    seekSpider: Boolean
+): Double {
+    return when (preferredSpiderDirections.indexOf(direction)) {
+        0 -> if (seekSpider) SPIDER_PRIMARY_SEEK_WEIGHT else SPIDER_PRIMARY_WEIGHT
+        1 -> if (seekSpider) SPIDER_SECONDARY_SEEK_WEIGHT else SPIDER_SECONDARY_WEIGHT
+        else -> 1.0
+    }
 }
 
 private fun longestEscapeDirection(
@@ -124,3 +139,11 @@ private fun Masterdata.MoveDirection.opposite(): Masterdata.MoveDirection {
         Masterdata.MoveDirection.WEST -> Masterdata.MoveDirection.EAST
     }
 }
+
+private const val STRAIGHT_WEIGHT = 3.25
+private const val TURN_WEIGHT = 1.55
+private const val REVERSE_WEIGHT = 0.18
+private const val SPIDER_PRIMARY_WEIGHT = 1.65
+private const val SPIDER_SECONDARY_WEIGHT = 1.28
+private const val SPIDER_PRIMARY_SEEK_WEIGHT = 3.30
+private const val SPIDER_SECONDARY_SEEK_WEIGHT = 2.05
