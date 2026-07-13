@@ -19,7 +19,7 @@
     <string name="howto_traps_title">TRAPS &amp; WARNINGS</string>
     <string name="howto_traps_body">Only one trap appears at a time. First an orange warning marker shows where it will become dangerous. The yellow snail slows the spider, the pink scissors cut an unfinished trail, and the blue question mark sends the spider safely back to a boundary without losing a life. If the Mamba touches an active trap, the trap disappears. Traps never appear on captured nets or on the spider trail you are drawing.</string>
     <string name="howto_bonus_title">BONUS &amp; MISSIONS</string>
-    <string name="howto_bonus_body">Gold loot zones are risky extra points. If the Mamba touches one first, it disappears. Closing captures in quick succession builds a combo, and strong combos can briefly make the Mamba hunt more directly. The mission line in the top info area shows a changing target, such as collecting gold, building a combo or closing a larger area. Completed missions add extra points.</string>
+    <string name="howto_bonus_body">Gold loot zones are risky extra points. If the Mamba touches one first, it disappears. Closing captures in quick succession builds a combo, and strong combos can briefly make the Mamba hunt more directly. The mission line in the top info area shows a changing target, such as collecting gold, building a combo, closing a small or large area, or travelling from one outer edge to another. Completed missions add extra points.</string>
     <string name="howto_pause_title">TWO WAYS TO PAUSE</string>
     <string name="howto_pause_body">Double-tap with one finger to freeze both creatures instantly; the next swipe continues in its direction. Tap with two fingers to pause the whole game. Pressing Home also freezes the running game in memory; if Android keeps the app, reopening returns to the same paused state. Tap the pause screen and wait for the 3&#x2013;2&#x2013;1 countdown to resume.</string>
     <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>
@@ -61,6 +61,8 @@
     <string name="game_mission_gold">Mission: gold</string>
     <string name="game_mission_combo">Mission: combo x3</string>
     <string name="game_mission_capture">Mission: big area</string>
+    <string name="game_mission_mini_capture">Mission: mini catch</string>
+    <string name="game_mission_edge_to_edge">Mission: edge&#x2192;edge</string>
     <string name="game_note_gold_bonus">Gold +%1$d</string>
     <string name="game_note_combo_bonus">Combo x%1$d +%2$d</string>
     <string name="game_note_mission_bonus">Mission +%1$d</string>

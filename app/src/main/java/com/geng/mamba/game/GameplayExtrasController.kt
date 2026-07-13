@@ -16,6 +16,7 @@ import androidx.annotation.StringRes
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
@@ -52,7 +53,17 @@ private data class GameplayExtrasSnapshot(
 private enum class MissionType(@StringRes val titleRes: Int) {
     GOLD(R.string.game_mission_gold),
     COMBO(R.string.game_mission_combo),
-    BIG_CAPTURE(R.string.game_mission_capture)
+    BIG_CAPTURE(R.string.game_mission_capture),
+    MINI_CAPTURE(R.string.game_mission_mini_capture),
+    EDGE_TO_EDGE(R.string.game_mission_edge_to_edge)
+}
+
+private enum class RouteSide {
+    LEFT,
+    RIGHT,
+    TOP,
+    BOTTOM,
+    NONE
 }
 
 private enum class MissionEvent {
@@ -86,6 +97,9 @@ class GameplayExtrasController(
     private var comboCount = 0
     private var lastNetClosureAtMillis = 0L
     private var huntCooldownUntilMillis = 0L
+    private var routeStartSide: RouteSide = RouteSide.NONE
+    private var routeEndSide: RouteSide = RouteSide.NONE
+    private var routeLeftOuterBoundary = false
 
     private val goldActiveMillis = 9_500L
     private val firstGoldDelayMillis = 4_200L
@@ -121,6 +135,7 @@ class GameplayExtrasController(
         comboCount = 0
         lastNetClosureAtMillis = 0L
         huntCooldownUntilMillis = 0L
+        resetRouteTracking()
         chooseNextMission(excluding = null)
         updateMissionText()
         ensureOverlay()
@@ -146,6 +161,7 @@ class GameplayExtrasController(
         comboCount = 0
         lastNetClosureAtMillis = 0L
         huntCooldownUntilMillis = 0L
+        resetRouteTracking()
         synchronized(lock) {
             activeGoldZone = null
             activeNote = null
@@ -161,6 +177,7 @@ class GameplayExtrasController(
         if (!started || !isGameActive() || isGamePaused()) {
             return
         }
+        trackSpiderRoute(previousPosition, currentPosition)
         val now = System.currentTimeMillis()
         val collectedZone = synchronized(lock) {
             val zone = activeGoldZone
@@ -238,6 +255,7 @@ class GameplayExtrasController(
             0
         }
         val missionBonus = completeMissionIfNeeded(MissionEvent.NET_CLOSED, deltaOccupiedArea, now)
+        resetRouteTracking()
 
         if (comboCount >= 3 && now >= huntCooldownUntilMillis) {
             mamba.startHuntMode(huntModeDurationMillis)
@@ -273,6 +291,8 @@ class GameplayExtrasController(
             MissionType.GOLD -> event == MissionEvent.GOLD_COLLECTED
             MissionType.COMBO -> event == MissionEvent.NET_CLOSED && comboCount >= 3
             MissionType.BIG_CAPTURE -> event == MissionEvent.NET_CLOSED && deltaOccupiedArea >= 7.5
+            MissionType.MINI_CAPTURE -> event == MissionEvent.NET_CLOSED && deltaOccupiedArea > 0.0 && deltaOccupiedArea <= 3.5
+            MissionType.EDGE_TO_EDGE -> event == MissionEvent.NET_CLOSED && isCurrentRouteEdgeToEdge()
         }
         if (!completed) {
             return 0
@@ -414,6 +434,61 @@ class GameplayExtrasController(
     private fun chooseNextMission(excluding: MissionType?) {
         val pool = MissionType.entries.filterNot { it == excluding }.ifEmpty { MissionType.entries }
         currentMission = pool[random.nextInt(pool.size)]
+    }
+
+    private fun trackSpiderRoute(previousPosition: Point, currentPosition: Point) {
+        if (!Masterdata.isSpiderWayLineUnbiten()) {
+            resetRouteTracking()
+            return
+        }
+
+        val previousSide = routeSideOfPoint(previousPosition)
+        val currentSide = routeSideOfPoint(currentPosition)
+        val previousOnOuterBoundary = previousSide != RouteSide.NONE
+        val currentOnOuterBoundary = currentSide != RouteSide.NONE
+
+        if (previousOnOuterBoundary && !currentOnOuterBoundary) {
+            routeStartSide = previousSide
+            routeEndSide = RouteSide.NONE
+            routeLeftOuterBoundary = true
+            return
+        }
+
+        if (routeStartSide != RouteSide.NONE && !currentOnOuterBoundary) {
+            routeLeftOuterBoundary = true
+        }
+
+        if (routeStartSide != RouteSide.NONE && routeLeftOuterBoundary && currentOnOuterBoundary) {
+            routeEndSide = currentSide
+        }
+    }
+
+    private fun isCurrentRouteEdgeToEdge(): Boolean {
+        return routeStartSide != RouteSide.NONE &&
+            routeEndSide != RouteSide.NONE &&
+            routeStartSide != routeEndSide
+    }
+
+    private fun resetRouteTracking() {
+        routeStartSide = RouteSide.NONE
+        routeEndSide = RouteSide.NONE
+        routeLeftOuterBoundary = false
+    }
+
+    private fun routeSideOfPoint(point: Point): RouteSide {
+        val tolerance = routeBoundaryTolerancePx()
+        val distances = listOf(
+            RouteSide.LEFT to abs(point.x - Masterdata.minimalX).toDouble(),
+            RouteSide.RIGHT to abs(point.x - Masterdata.maximalX).toDouble(),
+            RouteSide.TOP to abs(point.y - Masterdata.minimalY).toDouble(),
+            RouteSide.BOTTOM to abs(point.y - Masterdata.maximalY).toDouble()
+        )
+        val nearest = distances.minByOrNull { it.second } ?: return RouteSide.NONE
+        return if (nearest.second <= tolerance) nearest.first else RouteSide.NONE
+    }
+
+    private fun routeBoundaryTolerancePx(): Double {
+        return maxOf(4.0, GameVisualTuning.spiderSizePx().toDouble() * 0.48)
     }
 
     private fun updateMissionText() {

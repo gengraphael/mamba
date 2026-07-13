@@ -10,14 +10,13 @@
         android:id="@+id/btn_back"
         android:layout_width="52dp"
         android:layout_height="52dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginStart="8dp"
         android:background="@drawable/mamba_back_button"
         android:contentDescription="@string/text_btn_finish"
         android:padding="13dp"
         android:tint="@color/mamba_ink"
+        app:layout_constraintBottom_toBottomOf="@id/stats_panel"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="?android:attr/actionModeCloseDrawable" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
