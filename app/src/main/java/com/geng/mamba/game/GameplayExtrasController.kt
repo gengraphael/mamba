@@ -16,7 +16,6 @@ import androidx.annotation.StringRes
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
@@ -58,14 +57,6 @@ private enum class MissionType(@StringRes val titleRes: Int) {
     EDGE_TO_EDGE(R.string.game_mission_edge_to_edge)
 }
 
-private enum class RouteSide {
-    LEFT,
-    RIGHT,
-    TOP,
-    BOTTOM,
-    NONE
-}
-
 private enum class MissionEvent {
     GOLD_COLLECTED,
     NET_CLOSED
@@ -97,9 +88,7 @@ class GameplayExtrasController(
     private var comboCount = 0
     private var lastNetClosureAtMillis = 0L
     private var huntCooldownUntilMillis = 0L
-    private var routeStartSide: RouteSide = RouteSide.NONE
-    private var routeEndSide: RouteSide = RouteSide.NONE
-    private var routeLeftOuterBoundary = false
+    private val routeTracker = StageBoundaryRouteTracker()
 
     private val goldActiveMillis = 9_500L
     private val firstGoldDelayMillis = 4_200L
@@ -442,49 +431,20 @@ class GameplayExtrasController(
             return
         }
 
-        val previousSide = routeSideOfPoint(previousPosition)
-        val currentSide = routeSideOfPoint(currentPosition)
-        val previousOnOuterBoundary = previousSide != RouteSide.NONE
-        val currentOnOuterBoundary = currentSide != RouteSide.NONE
-
-        if (previousOnOuterBoundary && !currentOnOuterBoundary) {
-            routeStartSide = previousSide
-            routeEndSide = RouteSide.NONE
-            routeLeftOuterBoundary = true
-            return
-        }
-
-        if (routeStartSide != RouteSide.NONE && !currentOnOuterBoundary) {
-            routeLeftOuterBoundary = true
-        }
-
-        if (routeStartSide != RouteSide.NONE && routeLeftOuterBoundary && currentOnOuterBoundary) {
-            routeEndSide = currentSide
-        }
+        routeTracker.track(
+            previousPosition = previousPosition,
+            currentPosition = currentPosition,
+            boundarySegments = Masterdata.playableBoundarySegmentsSnapshot(),
+            tolerance = routeBoundaryTolerancePx()
+        )
     }
 
     private fun isCurrentRouteEdgeToEdge(): Boolean {
-        return routeStartSide != RouteSide.NONE &&
-            routeEndSide != RouteSide.NONE &&
-            routeStartSide != routeEndSide
+        return routeTracker.isBoundaryToBoundary()
     }
 
     private fun resetRouteTracking() {
-        routeStartSide = RouteSide.NONE
-        routeEndSide = RouteSide.NONE
-        routeLeftOuterBoundary = false
-    }
-
-    private fun routeSideOfPoint(point: Point): RouteSide {
-        val tolerance = routeBoundaryTolerancePx()
-        val distances = listOf(
-            RouteSide.LEFT to abs(point.x - Masterdata.minimalX).toDouble(),
-            RouteSide.RIGHT to abs(point.x - Masterdata.maximalX).toDouble(),
-            RouteSide.TOP to abs(point.y - Masterdata.minimalY).toDouble(),
-            RouteSide.BOTTOM to abs(point.y - Masterdata.maximalY).toDouble()
-        )
-        val nearest = distances.minByOrNull { it.second } ?: return RouteSide.NONE
-        return if (nearest.second <= tolerance) nearest.first else RouteSide.NONE
+        routeTracker.reset()
     }
 
     private fun routeBoundaryTolerancePx(): Double {
