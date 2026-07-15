@@ -247,22 +247,14 @@ class HowToIllustrationView(
     }
 
     private fun drawPause(canvas: Canvas) {
-        val leftPanel = RectF(x(0.07f), y(0.12f), x(0.47f), y(0.88f))
-        val rightPanel = RectF(x(0.53f), y(0.12f), x(0.93f), y(0.88f))
-        listOf(leftPanel, rightPanel).forEach { panel ->
-            canvas.drawRoundRect(panel, size(0.025f), size(0.025f), fill(paper))
-            canvas.drawRoundRect(panel, size(0.025f), size(0.025f), stroke(ink, line(0.007f)))
-        }
+        val panel = RectF(x(0.18f), y(0.12f), x(0.82f), y(0.88f))
+        canvas.drawRoundRect(panel, size(0.030f), size(0.030f), fill(paper))
+        canvas.drawRoundRect(panel, size(0.030f), size(0.030f), stroke(ink, line(0.008f)))
 
-        canvas.drawCircle(x(0.20f), y(0.35f), size(0.040f), fill(blue, 170))
-        canvas.drawCircle(x(0.30f), y(0.35f), size(0.040f), fill(blue, 95))
-        drawText(canvas, "2x", leftPanel.centerX(), y(0.58f), size(0.065f), ink)
-        drawPauseSymbol(canvas, leftPanel.centerX(), y(0.73f), size(0.08f), greenDark)
-
-        canvas.drawCircle(x(0.65f), y(0.35f), size(0.042f), fill(yellow))
-        canvas.drawCircle(x(0.81f), y(0.35f), size(0.042f), fill(yellow))
-        drawPauseSymbol(canvas, rightPanel.centerX(), y(0.56f), size(0.09f), greenDark)
-        drawText(canvas, "3  2  1", rightPanel.centerX(), y(0.76f), size(0.055f), ink)
+        canvas.drawCircle(x(0.42f), y(0.34f), size(0.052f), fill(blue, 170))
+        canvas.drawCircle(x(0.58f), y(0.34f), size(0.052f), fill(blue, 95))
+        drawText(canvas, "2x", panel.centerX(), y(0.55f), size(0.080f), ink)
+        drawPauseSymbol(canvas, panel.centerX(), y(0.74f), size(0.095f), greenDark)
     }
 
     private fun drawStages(canvas: Canvas) {

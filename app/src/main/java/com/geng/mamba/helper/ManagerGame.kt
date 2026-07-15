@@ -206,7 +206,6 @@ class ManagerGame(private val activity: Activity) {
         // callbacks
         mamba.callback = gp.movementCallback
         spider.callback = gp.movementCallback
-        spider.pauseGameCallback = { gp.pauseGame() }
         spider.linkedMambaPauseCallback = { isPaused ->
             if (isPaused) {
                 mamba.pauseForSpider()
@@ -311,7 +310,6 @@ class ManagerGame(private val activity: Activity) {
 
             mamba.callback = gp.movementCallback
             spider.callback = gp.movementCallback
-            spider.pauseGameCallback = { gp.pauseGame() }
             spider.linkedMambaPauseCallback = { isPaused ->
                 if (isPaused) {
                     mamba.pauseForSpider()

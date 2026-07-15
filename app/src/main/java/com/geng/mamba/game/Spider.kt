@@ -56,7 +56,6 @@ class Spider(
     @Volatile
     var isTouchInitialized: Boolean = false
     lateinit var callback: MovementCallback
-    var pauseGameCallback: (() -> Unit)? = null
     var linkedMambaPauseCallback: ((Boolean) -> Unit)? = null
 
     var currentStage: Stage by Delegates.observable(currentStage) { _, _, _ ->
@@ -797,10 +796,6 @@ class Spider(
     private var lastTapUpTime: Long = 0L
     private var lastTapX: Float = 0f
     private var lastTapY: Float = 0f
-    private var twoFingerTapStarted: Boolean = false
-    private var twoFingerTapStartTime: Long = 0L
-    private var twoFingerTapStartX: Float = 0f
-    private var twoFingerTapStartY: Float = 0f
     private var ignoreNextSingleFingerUp: Boolean = false
     /**
      * Registriert die Swipe-Steuerung fuer die Spinnenbewegung genau einmal.
@@ -826,37 +821,17 @@ class Spider(
                     MotionEvent.ACTION_DOWN -> {
                         downX = event.x
                         downY = event.y
-                        twoFingerTapStarted = false
                         true
                     }
 
                     MotionEvent.ACTION_POINTER_DOWN -> {
-                        if (event.pointerCount == 2) {
-                            val center = getPointerCenter(event)
-                            twoFingerTapStarted = true
-                            twoFingerTapStartTime = event.eventTime
-                            twoFingerTapStartX = center.first
-                            twoFingerTapStartY = center.second
-                            ignoreNextSingleFingerUp = true
-                            lastTapUpTime = 0L
-                        }
+                        ignoreNextSingleFingerUp = true
+                        lastTapUpTime = 0L
                         true
                     }
 
                     MotionEvent.ACTION_POINTER_UP -> {
-                        if (twoFingerTapStarted && event.pointerCount == 2) {
-                            val center = getPointerCenter(event)
-                            val deltaX = twoFingerTapStartX - center.first
-                            val deltaY = twoFingerTapStartY - center.second
-                            val tapDuration = event.eventTime - twoFingerTapStartTime
-                            if (
-                                tapDuration in 0L..doubleTapTimeout &&
-                                isTapGesture(deltaX, deltaY, touchSlopSquared)
-                            ) {
-                                pauseGameCallback?.invoke()
-                            }
-                        }
-                        twoFingerTapStarted = false
+                        ignoreNextSingleFingerUp = true
                         true
                     }
 
@@ -905,7 +880,6 @@ class Spider(
 
                     MotionEvent.ACTION_CANCEL -> {
                         lastTapUpTime = 0L
-                        twoFingerTapStarted = false
                         ignoreNextSingleFingerUp = false
                         true
                     }
@@ -944,19 +918,6 @@ class Spider(
         val tapDistanceX = upX - lastTapX
         val tapDistanceY = upY - lastTapY
         return tapDistanceX * tapDistanceX + tapDistanceY * tapDistanceY <= doubleTapSlopSquared
-    }
-
-    /**
-     * Liefert den Mittelpunkt der aktuell aktiven Pointer.
-     */
-    private fun getPointerCenter(event: MotionEvent): Pair<Float, Float> {
-        var sumX = 0f
-        var sumY = 0f
-        for (index in 0 until event.pointerCount) {
-            sumX += event.getX(index)
-            sumY += event.getY(index)
-        }
-        return Pair(sumX / event.pointerCount, sumY / event.pointerCount)
     }
 
     /**
