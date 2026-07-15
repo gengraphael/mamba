@@ -9,25 +9,25 @@
     <string name="howto_title">HOW TO PLAY</string>
     <string name="howto_intro">Ten short steps explain everything you need for your first successful run.</string>
     <string name="howto_goal_title">THE GOAL</string>
-    <string name="howto_goal_body">Guide the spider from one boundary to another. Every closed route captures part of the field. Reach the Goal shown at the top to pass the current stage. After &quot;Stage completed&quot;, the next countdown begins.</string>
+    <string name="howto_goal_body">Guide the spider from one boundary to another. Then your web closes and you move closer to victory. Reach the goal shown at the top to advance one round.</string>
     <string name="howto_difficulty_title">DIFFICULTY &amp; LIVES</string>
-    <string name="howto_difficulty_body" formatted="false">Choose Easy, Medium or Hard in Settings. Easy needs 50% and gives 2 reserve lives; Medium needs 60% and gives 1; Hard needs 70% and gives none. A collision uses one reserve life. With no life left, a capture that takes the field above 80% can award one rescue life once per stage.</string>
+    <string name="howto_difficulty_body" formatted="false">Choose between the difficulty levels EASY, MEDIUM and HARD. The harder the difficulty, the more area you must capture with the spider using your web, and the fewer lives you have.</string>
     <string name="howto_controls_title">CONTROL &amp; CAPTURE</string>
-    <string name="howto_controls_body">At the start and after losing a life, the spider waits on the boundary until your first swipe. Swipe anywhere on the field up, down, left or right to set or change its direction. Start at a boundary, cross open space and reconnect with a boundary. Larger closed areas advance the goal faster and earn more points.</string>
+    <string name="howto_controls_body">Swipe in the direction you want your spider to move. Cross open areas and make it back to a boundary to close a web. My tip: &#x201C;Larger webs earn more points.&#x201D;</string>
     <string name="howto_danger_title">WATCH THE MAMBA</string>
-    <string name="howto_danger_body">The spider is safe from direct Mamba collisions while it is on a boundary. Away from it, keep clear of the head, body and tail: the Mamba usually roams naturally but occasionally searches in the spider\'s direction. A collision costs a life. If the Mamba crosses the unfinished spider trail, that trail is cut and the planned capture is lost. Short, deliberate routes are safer.</string>
+    <string name="howto_danger_body">Only on a boundary or on areas outside the open field are you safe from the Mamba. Do not touch the Mamba. Otherwise you lose a life and the game may be over. The Mamba also eats your web while it is unfinished. Then you must return to a boundary and spin again.</string>
     <string name="howto_traps_title">TRAPS &amp; WARNINGS</string>
-    <string name="howto_traps_body">Only one trap appears at a time. First an orange warning marker shows where it will become dangerous. The yellow snail slows the spider, the pink scissors cut an unfinished trail, and the blue question mark sends the spider safely back to a boundary without losing a life. If the Mamba touches an active trap, the trap disappears. Traps never appear on captured nets or on the spider trail you are drawing.</string>
+    <string name="howto_traps_body">Traps appear on the playing field. Keep away from them, because they can cut your web, slow you down, or make you land somewhere on the field.</string>
     <string name="howto_bonus_title">BONUS &amp; MISSIONS</string>
-    <string name="howto_bonus_body">Gold loot zones are risky extra points. If the Mamba touches one first, it disappears. Closing captures in quick succession builds a combo, and strong combos can briefly make the Mamba hunt more directly. The mission line in the top info area shows a changing target, such as collecting gold, building a combo, closing a small or large area, or travelling from one boundary to another &#x2014; including shaped inner edges. Completed missions add extra points.</string>
-    <string name="howto_pause_title">TWO WAYS TO PAUSE</string>
-    <string name="howto_pause_body">Double-tap with one finger to freeze both creatures instantly; the next swipe continues in its direction. Tap with two fingers to pause the whole game. Pressing Home also freezes the running game in memory; if Android keeps the app, reopening returns to the same paused state. Tap the pause screen and wait for the 3&#x2013;2&#x2013;1 countdown to resume.</string>
+    <string name="howto_bonus_body">Gold loot zones offer risky extra points. If the Mamba touches one first, it disappears. Closing areas in quick succession builds a combo. The mission line in the top info area shows a changing goal. Pay close attention to what you need to do for extra points.</string>
+    <string name="howto_pause_title">PAUSE</string>
+    <string name="howto_pause_body">Quickly double-tap your screen to get a breather!</string>
     <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>
-    <string name="howto_stages_body">Choose Square, Curve, Dumbbell, Cross, Ehhhhhhh or Zigzag in Settings. Cut-outs belong to the outside area and can be travelled through. Every passed stage makes movement faster. Use the short break and countdown to get ready.</string>
+    <string name="howto_stages_body">Choose one of the playfields in Settings: Square, Curve, Dumbbell, Cross, Ehhhhhhh or Zigzag. With every stage you pass, the game gets faster. Use the short break and the countdown to get ready.</string>
     <string name="howto_continue_title">SAVE &amp; CONTINUE</string>
-    <string name="howto_continue_body">Leaving a running game with the back button creates a Continue save with its stage, points, time, lives, shape and captured areas. Continue restores it from the start page. Starting New Game or selecting another stage shape removes the old Continue save.</string>
+    <string name="howto_continue_body">Save your running game with the back button. Your game progress is saved and you can continue it later. If you change the playfield type, you have to start over.</string>
     <string name="howto_highscore_title">POINTS &amp; HIGHSCORE</string>
-    <string name="howto_highscore_body">The &#x2211; display always shows the exact score. Capturing more area earns points, and strong progress in one move is especially valuable. During the first 60 seconds of each stage, quick captures earn extra points. At Game Over the result is stored for its difficulty and stage shape.</string>
+    <string name="howto_highscore_body">The &#x2211; display shows your points. Large areas move you quickly closer to the next stage and fill your score fast. During the first 60 seconds, you get another points multiplier. In the highscore list, you can see your achievements.</string>
     <string name="howto_footer">QUICK REMINDER&#10;&#x2022; Watch Area and Goal at the top.&#10;&#x2022; Boundaries are your safest planning points.&#10;&#x2022; A calm short route is often better than one greedy move.</string>
 
     <string name="btn_newgame_page_l1">SUPER EASY</string>

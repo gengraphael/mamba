@@ -43,7 +43,6 @@ class ManagerHowto(private val activity: Activity) {
 
         val content: LinearLayout = activity.findViewById(R.id.howto_content)
         content.removeAllViews()
-        content.addView(createIntro(scale))
 
         sections().forEachIndexed { index, section ->
             content.addView(createSectionCard(index + 1, section, scale))
@@ -116,23 +115,6 @@ class ManagerHowto(private val activity: Activity) {
                 R.color.mamba_blue
             )
         )
-    }
-
-    private fun createIntro(scale: Float): TextView {
-        return TextView(activity).apply {
-            text = activity.getString(R.string.howto_intro)
-            gravity = Gravity.CENTER
-            setTextColor(ContextCompat.getColor(activity, R.color.mamba_ink))
-            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, MambaStyle.sp(17f, scale))
-            setLineSpacing(MambaStyle.dp(activity, 3f, scale).toFloat(), 1f)
-            setBackgroundResource(R.drawable.mamba_howto_intro)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = MambaStyle.dp(activity, 14f, scale)
-            }
-        }
     }
 
     private fun createSectionCard(
