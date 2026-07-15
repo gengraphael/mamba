@@ -284,33 +284,13 @@ class HowToIllustrationView(
     }
 
     private fun drawContinue(canvas: Canvas) {
-        drawArrow(canvas, x(0.18f), y(0.34f), x(0.07f), y(0.34f), ink)
-        val save = RectF(x(0.25f), y(0.18f), x(0.48f), y(0.50f))
-        canvas.drawRoundRect(save, size(0.018f), size(0.018f), fill(yellow))
-        canvas.drawRoundRect(save, size(0.018f), size(0.018f), stroke(ink, line(0.008f)))
-        canvas.drawRect(x(0.30f), y(0.22f), x(0.43f), y(0.31f), fill(ink))
-        canvas.drawCircle(x(0.365f), y(0.42f), size(0.035f), stroke(ink, line(0.010f)))
-        drawArrow(canvas, x(0.51f), y(0.34f), x(0.61f), y(0.34f), greenDark)
-
-        val button = RectF(x(0.63f), y(0.19f), x(0.94f), y(0.49f))
-        canvas.drawRoundRect(button, size(0.020f), size(0.020f), fill(yellow))
-        canvas.drawRoundRect(button, size(0.020f), size(0.020f), stroke(ink, line(0.008f)))
-        val play = Path().apply {
-            moveTo(x(0.72f), y(0.25f))
-            lineTo(x(0.72f), y(0.43f))
-            lineTo(x(0.87f), y(0.34f))
-            close()
-        }
-        canvas.drawPath(play, fill(greenDark))
-
-        val oldShape = RectF(x(0.30f), y(0.62f), x(0.52f), y(0.90f))
-        canvas.drawRect(oldShape, fill(blue, 90))
-        canvas.drawRect(oldShape, stroke(ink, line(0.008f)))
-        drawArrow(canvas, x(0.55f), y(0.76f), x(0.68f), y(0.76f), ink)
-        val newShape = RectF(x(0.71f), y(0.62f), x(0.90f), y(0.90f))
-        canvas.drawPath(uShape(newShape), fill(green, 100))
-        canvas.drawPath(uShape(newShape), stroke(ink, line(0.008f)))
-        drawCross(canvas, x(0.51f), y(0.76f), size(0.055f), red)
+        val centerX = x(0.50f)
+        val centerY = y(0.50f)
+        val radius = size(0.20f)
+        canvas.drawCircle(centerX + size(0.025f), centerY + size(0.025f), radius, fill(color(R.color.mamba_shadow)))
+        canvas.drawCircle(centerX, centerY, radius, fill(pink))
+        canvas.drawCircle(centerX, centerY, radius, stroke(ink, line(0.011f)))
+        drawCross(canvas, centerX, centerY, radius * 0.46f, ink)
     }
 
     private fun drawHighscore(canvas: Canvas) {

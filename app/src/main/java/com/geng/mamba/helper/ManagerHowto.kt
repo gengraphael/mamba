@@ -19,7 +19,7 @@ class ManagerHowto(private val activity: Activity) {
     private data class HowToSection(
         @StringRes val title: Int,
         @StringRes val body: Int,
-        val illustration: HowToIllustrationView.Mode,
+        val illustration: HowToIllustrationView.Mode?,
         @ColorRes val accentColor: Int
     )
 
@@ -105,7 +105,7 @@ class ManagerHowto(private val activity: Activity) {
             HowToSection(
                 R.string.howto_continue_title,
                 R.string.howto_continue_body,
-                HowToIllustrationView.Mode.CONTINUE_GAME,
+                null,
                 R.color.mamba_yellow
             ),
             HowToSection(
@@ -167,16 +167,18 @@ class ManagerHowto(private val activity: Activity) {
         })
         card.addView(header)
 
-        card.addView(HowToIllustrationView(activity, section.illustration).apply {
-            contentDescription = activity.getString(section.title)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                MambaStyle.dp(activity, 154f, scale)
-            ).apply {
-                topMargin = MambaStyle.dp(activity, 8f, scale)
-                bottomMargin = MambaStyle.dp(activity, 8f, scale)
-            }
-        })
+        section.illustration?.let { illustration ->
+            card.addView(HowToIllustrationView(activity, illustration).apply {
+                contentDescription = activity.getString(section.title)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    MambaStyle.dp(activity, 154f, scale)
+                ).apply {
+                    topMargin = MambaStyle.dp(activity, 8f, scale)
+                    bottomMargin = MambaStyle.dp(activity, 8f, scale)
+                }
+            })
+        }
 
         card.addView(TextView(activity).apply {
             text = activity.getString(section.body)
