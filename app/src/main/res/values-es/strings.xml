@@ -67,7 +67,15 @@
     <string name="text_dialog_gameover">Fin de la partida.\n\n</string>
     <string name="text_dialog_gameover_heading">FIN DE LA PARTIDA</string>
     <string name="text_dialog_gameover_summary1">Has terminado con %1$d puntos en la stage %2$d.</string>
+    <string name="text_dialog_gameover_reason">Motivo: %1$s</string>
     <string name="text_dialog_gameover_summary2">Has conseguido el puesto %1$d de tu lista personal de r&#x00E9;cords.</string>
+    <string name="feedback_reason_mamba_hit">La Mamba te toc&#x00F3;</string>
+    <string name="feedback_mamba_hit_life_lost">La Mamba te toc&#x00F3; &#x2013; pierdes una vida!</string>
+    <string name="feedback_mamba_hit_game_over">La Mamba te toc&#x00F3; &#x2013; fin de la partida!</string>
+    <string name="feedback_net_eaten">Telara&#x00F1;a devorada!</string>
+    <string name="feedback_trap_sticky">Trampa pegajosa &#x2013; vas m&#x00E1;s lento!</string>
+    <string name="feedback_trap_cutter">Trampa de tijeras &#x2013; telara&#x00F1;a cortada!</string>
+    <string name="feedback_trap_reset">V&#x00F3;rtice &#x2013; de vuelta al borde!</string>
     <string name="text_dialog_nohelp">La funci&#x00F3;n de ayuda no est&#x00E1; activada.\n\nPuedes activarla en &quot;Ajustes&quot; -&gt; &quot;Ayuda&quot;.\n\n</string>
     <string name="text_btn_finish">OK</string>
     <string name="text_meta_stage">Stage</string>

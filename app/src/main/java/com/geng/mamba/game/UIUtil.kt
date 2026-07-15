@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.app.AlertDialog
 import androidx.core.content.ContextCompat
 import android.graphics.Color
@@ -30,6 +31,88 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
 var gameoverShown = false
+private var hitFeedbackView: TextView? = null
+
+/**
+ * Zeigt eine kurze, klare Rueckmeldung direkt ueber dem Spielfeld.
+ */
+fun showHitFeedback(
+    activity: Activity,
+    messageResId: Int,
+    colorResId: Int = R.color.mamba_pink,
+) {
+    val message = activity.getString(messageResId)
+    activity.runOnUiThread {
+        val rootView = activity.findViewById<ViewGroup>(android.R.id.content) ?: return@runOnUiThread
+        val scale = MambaStyle.screenScale(activity)
+        val oldView = hitFeedbackView
+        if (oldView != null) {
+            (oldView.parent as? ViewGroup)?.removeView(oldView)
+        }
+
+        val gameArea = activity.findViewById<ViewGroup>(R.id.layout_game_main_view)
+        val topMargin = (gameArea?.top ?: MambaStyle.dp(activity, 112f, scale)) + MambaStyle.dp(activity, 14f, scale)
+        val horizontalPadding = MambaStyle.dp(activity, 16f, scale)
+        val verticalPadding = MambaStyle.dp(activity, 8f, scale)
+        val cornerRadius = MambaStyle.dp(activity, 16f, scale).toFloat()
+        val strokeWidth = MambaStyle.dp(activity, 2f, scale)
+        val shadowOffset = MambaStyle.dp(activity, 3f, scale).toFloat()
+        val maxFeedbackWidth = (activity.resources.displayMetrics.widthPixels * 0.88f).toInt()
+
+        val feedbackView = TextView(activity).apply {
+            text = message
+            gravity = Gravity.CENTER
+            setMaxWidth(maxFeedbackWidth)
+            setPadding(horizontalPadding, verticalPadding, horizontalPadding, verticalPadding)
+            setTextColor(ContextCompat.getColor(activity, R.color.mamba_ink))
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, MambaStyle.sp(18f, scale))
+            typeface = Typeface.create("casual", Typeface.BOLD)
+            includeFontPadding = false
+            background = GradientDrawable().apply {
+                setColor(ContextCompat.getColor(activity, colorResId))
+                setStroke(strokeWidth, ContextCompat.getColor(activity, R.color.mamba_ink))
+                this.cornerRadius = cornerRadius
+            }
+            elevation = Masterdata.elevation_mamba + 220f
+            alpha = 0f
+            translationY = -shadowOffset
+        }
+        hitFeedbackView = feedbackView
+
+        val params = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            this.topMargin = topMargin
+        }
+        rootView.addView(feedbackView, params)
+
+        feedbackView.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(120L)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
+
+        feedbackView.postDelayed({
+            if (hitFeedbackView != feedbackView) {
+                return@postDelayed
+            }
+            feedbackView.animate()
+                .alpha(0f)
+                .translationY(-shadowOffset)
+                .setDuration(260L)
+                .withEndAction {
+                    if (hitFeedbackView == feedbackView) {
+                        (feedbackView.parent as? ViewGroup)?.removeView(feedbackView)
+                        hitFeedbackView = null
+                    }
+                }
+                .start()
+        }, 1_500L)
+    }
+}
 
 /**
  * Zeigt nacheinander animierte Text-Overlays und blockiert bis die Sequenz beendet ist.
@@ -158,6 +241,7 @@ fun gameover(
     points: Int,
     stage: Int,
     highscorePlace: Int,
+    deathReasonResId: Int? = null,
 ) {
     if (gameoverShown){
         return
@@ -252,6 +336,26 @@ fun gameover(
             }
             summaryView1.setTextColor(bodyTextColor)
             layout.addView(summaryView1)
+
+            if (deathReasonResId != null) {
+                val reasonText = activity.getString(
+                    R.string.text_dialog_gameover_reason,
+                    activity.getString(deathReasonResId)
+                )
+                val reasonView = TextView(activity).apply {
+                    text = reasonText
+                    layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                    textSize = bodyTextSizeSp
+                    typeface = Typeface.create("casual", Typeface.BOLD)
+                    includeFontPadding = false
+                    gravity = Gravity.CENTER
+                }
+                reasonView.setTextColor(bodyTextColor)
+                layout.addView(reasonView)
+            }
 
             val summaryText2 = activity.getString(
                 R.string.text_dialog_gameover_summary2,

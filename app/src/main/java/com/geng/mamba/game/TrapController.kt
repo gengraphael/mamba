@@ -333,14 +333,17 @@ class TrapController(
     private fun applyTrap(type: TrapType): Boolean {
         return when (type) {
             TrapType.STICKY -> {
+                showHitFeedback(activity, R.string.feedback_trap_sticky, R.color.mamba_yellow)
                 spider.applyStickyTrap(2_600L)
                 false
             }
             TrapType.CUTTER -> {
+                showHitFeedback(activity, R.string.feedback_trap_cutter, R.color.mamba_pink)
                 cutCurrentSpiderLine()
                 false
             }
             TrapType.RESET -> {
+                showHitFeedback(activity, R.string.feedback_trap_reset, R.color.mamba_blue)
                 cutCurrentSpiderLine()
                 spider.respawnOnRandomBorder()
                 true

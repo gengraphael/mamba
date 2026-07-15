@@ -67,7 +67,15 @@
     <string name="text_dialog_gameover">Partie termin&#x00E9;e.\n\n</string>
     <string name="text_dialog_gameover_heading">PARTIE TERMIN&#x00C9;E</string>
     <string name="text_dialog_gameover_summary1">Vous terminez avec %1$d points &#x00E0; la stage %2$d !</string>
+    <string name="text_dialog_gameover_reason">Raison&#x00A0;: %1$s</string>
     <string name="text_dialog_gameover_summary2">Vous &#x00EA;tes num&#x00E9;ro %1$d de votre classement personnel !</string>
+    <string name="feedback_reason_mamba_hit">Le Mamba vous a touch&#x00E9;</string>
+    <string name="feedback_mamba_hit_life_lost">Le Mamba vous a touch&#x00E9; &#x2013; vie perdue&#x00A0;!</string>
+    <string name="feedback_mamba_hit_game_over">Le Mamba vous a touch&#x00E9; &#x2013; partie termin&#x00E9;e&#x00A0;!</string>
+    <string name="feedback_net_eaten">Toile mang&#x00E9;e&#x00A0;!</string>
+    <string name="feedback_trap_sticky">Pi&#x00E8;ge collant &#x2013; vous ralentissez&#x00A0;!</string>
+    <string name="feedback_trap_cutter">Pi&#x00E8;ge ciseaux &#x2013; toile coup&#x00E9;e&#x00A0;!</string>
+    <string name="feedback_trap_reset">Tourbillon &#x2013; retour &#x00E0; la bordure&#x00A0;!</string>
     <string name="text_dialog_nohelp">La fonction d&#x2019;aide n&#x2019;est pas activ&#x00E9;e.\n\nElle peut &#x00EA;tre activ&#x00E9;e dans &quot;Param&#x00E8;tres&quot; -&gt; &quot;Aide&quot;.\n\n</string>
     <string name="text_btn_finish">OK</string>
     <string name="text_meta_stage">Stage</string>

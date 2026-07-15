@@ -320,9 +320,12 @@ class Gameplay(
             return
         }
         if (!Masterdata.spendLife(activity)) {
-            finishGame()
+            showHitFeedback(activity, R.string.feedback_mamba_hit_game_over, R.color.mamba_pink)
+            finishGame(R.string.feedback_reason_mamba_hit)
             return
         }
+
+        showHitFeedback(activity, R.string.feedback_mamba_hit_life_lost, R.color.mamba_pink)
 
         paused = true
         resumeCountdownRunning = true
@@ -351,7 +354,7 @@ class Gameplay(
         }.start()
     }
 
-    private fun finishGame() {
+    private fun finishGame(deathReasonResId: Int? = null) {
         if (!active) {
             return
         }
@@ -364,7 +367,7 @@ class Gameplay(
         val stage = currentStageIndex + 1
         val highscorePlace = getHighscorePlace(points, lastHighscoreTimestamp)
             .coerceAtLeast(1)
-        gameover(activity, points, stage, highscorePlace)
+        gameover(activity, points, stage, highscorePlace, deathReasonResId)
         mamba.stopMamba()
         spider.stopSpider()
         stopStageSystems()
@@ -421,6 +424,7 @@ class Gameplay(
                 if (!active) {
                     return@runOnUiThread
                 }
+                showHitFeedback(activity, R.string.feedback_net_eaten, R.color.mamba_orange)
                 line.setPoints(emptyList())
             }
         }

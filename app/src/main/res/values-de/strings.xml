@@ -67,7 +67,15 @@
     <string name="text_dialog_gameover">Spiel beendet.\n\n</string>
     <string name="text_dialog_gameover_heading">SPIEL BEENDET</string>
     <string name="text_dialog_gameover_summary1">Du hast das Spiel mit %1$d Punkten in der %2$d. Stage beendet!</string>
+    <string name="text_dialog_gameover_reason">Grund: %1$s</string>
     <string name="text_dialog_gameover_summary2">Das ist Platz %1$d in deiner pers&#x00F6;nlichen Bestenliste!</string>
+    <string name="feedback_reason_mamba_hit">Mamba ber&#x00FC;hrt</string>
+    <string name="feedback_mamba_hit_life_lost">Mamba ber&#x00FC;hrt &#x2013; Leben verloren!</string>
+    <string name="feedback_mamba_hit_game_over">Mamba ber&#x00FC;hrt &#x2013; Spiel vorbei!</string>
+    <string name="feedback_net_eaten">Netz gefressen!</string>
+    <string name="feedback_trap_sticky">Klebefalle &#x2013; du bist langsamer!</string>
+    <string name="feedback_trap_cutter">Scherenfalle &#x2013; Netz getrennt!</string>
+    <string name="feedback_trap_reset">Wirbel &#x2013; zur&#x00FC;ck an den Rand!</string>
     <string name="text_dialog_nohelp">Die Hilfefunktion ist nicht aktiviert!\n\nDu kannst sie unter &quot;Einstellungen&quot; -&gt; &quot;Hilfe&quot; einschalten.\n\n</string>
     <string name="text_btn_finish">OK</string>
     <string name="text_meta_stage">Stage</string>
