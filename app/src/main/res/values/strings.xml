@@ -23,7 +23,7 @@
     <string name="howto_pause_title">PAUSE</string>
     <string name="howto_pause_body">Quickly double-tap your screen to get a breather!</string>
     <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>
-    <string name="howto_stages_body">Choose one of the playfields in Settings: Square, Curve, Dumbbell, Cross, Ehhhhhhh or Zigzag. With every stage you pass, the game gets faster. Use the short break and the countdown to get ready.</string>
+    <string name="howto_stages_body">Choose one of the playfields in Settings, including Mixed. Mixed starts with a random shape right away and changes to a different random shape after every stage. With every stage you pass, the game gets faster.</string>
     <string name="howto_continue_title">SAVE &amp; CONTINUE</string>
     <string name="howto_continue_body">Save your running game with the back button. Your game progress is saved and you can continue it later. If you change the playfield type, you have to start over.</string>
     <string name="howto_highscore_title">POINTS &amp; HIGHSCORE</string>
@@ -45,6 +45,7 @@
     <string name="playfield_plus_shape">Cross</string>
     <string name="playfield_e_shape">Ehhhhhhh</string>
     <string name="playfield_zigzag_shape">Zigzag</string>
+    <string name="playfield_mixed">Mixed</string>
 
     <string name="text_settings_addfree">AD-FREE</string>
     <string name="text_settings_addfree_sub">Thank you for playing with my app.\nHere you can deactivate the advertising banner until the next time you start the app.</string>

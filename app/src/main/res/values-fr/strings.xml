@@ -23,7 +23,7 @@
     <string name="howto_pause_title">PAUSE</string>
     <string name="howto_pause_body">Touchez rapidement deux fois l&#x2019;&#x00E9;cran pour prendre une petite pause&#x00A0;!</string>
     <string name="howto_stages_title">FORMES ET PROGRESSION</string>
-    <string name="howto_stages_body">Choisissez l&#x2019;un des terrains dans les param&#x00E8;tres&#x00A0;: Carr&#x00E9;, Curve, Dumbbell, Cross, Ehhhhhhh ou Zigzag. &#x00C0; chaque stage r&#x00E9;ussie, le jeu devient plus rapide. Profitez de la courte pause et du compte &#x00E0; rebours pour vous pr&#x00E9;parer.</string>
+    <string name="howto_stages_body">Choisissez un terrain dans les param&#x00E8;tres, y compris Mixte. Mixte commence imm&#x00E9;diatement avec une forme al&#x00E9;atoire et passe &#x00E0; une autre forme al&#x00E9;atoire apr&#x00E8;s chaque stage. &#x00C0; chaque stage r&#x00E9;ussie, le jeu devient plus rapide.</string>
     <string name="howto_continue_title">SAUVEGARDE ET REPRISE</string>
     <string name="howto_continue_body">Sauvegardez votre partie en cours avec le bouton Retour. Votre progression est enregistr&#x00E9;e et vous pouvez la continuer plus tard. Si vous changez le type de terrain, vous devez recommencer depuis le d&#x00E9;but.</string>
     <string name="howto_highscore_title">POINTS ET CLASSEMENT</string>
@@ -44,6 +44,7 @@
     <string name="playfield_plus_shape">Cross</string>
     <string name="playfield_e_shape">Ehhhhhhh</string>
     <string name="playfield_zigzag_shape">Zigzag</string>
+    <string name="playfield_mixed">Mixte</string>
     <string name="text_settings_addfree">SANS PUBLICIT&#x00C9;</string>
     <string name="text_settings_addfree_sub">Merci de jouer &#x00E0; mon application.\nVous pouvez d&#x00E9;sactiver la banni&#x00E8;re publicitaire jusqu&#x2019;au prochain d&#x00E9;marrage.</string>
     <string name="text_settings_addfree_off">AVEC PUBLICIT&#x00C9;</string>

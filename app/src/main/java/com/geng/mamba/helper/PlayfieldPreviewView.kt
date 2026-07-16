@@ -80,6 +80,10 @@ class PlayfieldPreviewView(
         if (fieldBounds.width <= 0 || fieldBounds.height <= 0) {
             return
         }
+        if (playfieldType == PlayfieldType.MIXED) {
+            drawMixedPreview(canvas, fieldBounds)
+            return
+        }
         val polygon = playfieldType.createPolygon(fieldBounds)
         val path = Path().apply {
             moveTo(polygon.first().x.toFloat(), polygon.first().y.toFloat())
@@ -90,5 +94,22 @@ class PlayfieldPreviewView(
         }
         canvas.drawPath(path, fieldPaint)
         canvas.drawPath(path, fieldBorderPaint)
+    }
+
+    private fun drawMixedPreview(canvas: Canvas, bounds: PlayfieldBounds) {
+        val types = listOf(PlayfieldType.SQUARE, PlayfieldType.U_SHAPE, PlayfieldType.PLUS_SHAPE)
+        val gap = MambaStyle.dp(context, 5f).coerceAtLeast(2)
+        val itemWidth = (bounds.width - gap * 2) / 3
+        types.forEachIndexed { index, type ->
+            val left = bounds.minX + index * (itemWidth + gap)
+            val polygon = type.createPolygon(PlayfieldBounds(left, left + itemWidth, bounds.minY, bounds.maxY))
+            val path = Path().apply {
+                moveTo(polygon.first().x.toFloat(), polygon.first().y.toFloat())
+                polygon.drop(1).forEach { point -> lineTo(point.x.toFloat(), point.y.toFloat()) }
+                close()
+            }
+            canvas.drawPath(path, fieldPaint)
+            canvas.drawPath(path, fieldBorderPaint)
+        }
     }
 }

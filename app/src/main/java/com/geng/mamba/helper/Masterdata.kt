@@ -1237,6 +1237,9 @@ object Masterdata {
                 ?: return@runOnUiThread
 
             // äußere begrenzungslinie des spielfeldes
+            innerGamefield?.let { previous ->
+                (previous.parent as? ViewGroup)?.removeView(previous)
+            }
             val innerGamefieldPoints = playableArea.map { it.deepCopy() }
             innerGamefield = GameNet(activity, innerGamefieldPoints, R.color.mamba_paper)
             innerGamefield?.elevation = elevation_background

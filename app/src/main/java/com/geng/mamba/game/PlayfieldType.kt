@@ -2,6 +2,7 @@ package com.geng.mamba.game
 
 import com.geng.mamba.R
 import kotlin.math.roundToInt
+import kotlin.random.Random
 
 data class PlayfieldBounds(
     val minX: Int,
@@ -50,6 +51,9 @@ enum class PlayfieldType(
     },
     ZIGZAG_SHAPE("zigzag-shape", R.string.playfield_zigzag_shape) {
         override fun createPolygon(bounds: PlayfieldBounds): MutableList<Point> = zigzagPolygon(bounds)
+    },
+    MIXED("mixed", R.string.playfield_mixed) {
+        override fun createPolygon(bounds: PlayfieldBounds): MutableList<Point> = rectangle(bounds)
     };
 
     abstract fun createPolygon(bounds: PlayfieldBounds): MutableList<Point>
@@ -64,8 +68,14 @@ enum class PlayfieldType(
                     "plus", "plusshape" -> PLUS_SHAPE
                     "e", "eshape" -> E_SHAPE
                     "zigzag", "zigzagshape", "zshape" -> ZIGZAG_SHAPE
+                    "random" -> MIXED
                     else -> SQUARE
                 }
+        }
+
+        fun randomConcrete(excluding: PlayfieldType? = null, random: Random = Random.Default): PlayfieldType {
+            val concreteTypes = entries.filter { it != MIXED && it != excluding }
+            return concreteTypes[random.nextInt(concreteTypes.size)]
         }
 
         fun indexOf(value: PlayfieldType): Int {

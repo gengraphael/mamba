@@ -23,7 +23,7 @@
     <string name="howto_pause_title">PAUSIEREN</string>
     <string name="howto_pause_body">Tippe zweimal schnell auf dein Display, um eine Verschnaufpause zu bekommen!</string>
     <string name="howto_stages_title">STAGE-FORMEN &amp; FORTSCHRITT</string>
-    <string name="howto_stages_body">W&#x00E4;hle in den Einstellungen eines der Spielfelder aus: Quadrat, Curve, Dumbbell, Cross, Ehhhhhhh oder Zigzag. Mit jeder gewonnenen Stage wird das Spiel schneller. Nutze die kurze Unterbrechung und den Countdown zur Vorbereitung.</string>
+    <string name="howto_stages_body">W&#x00E4;hle in den Einstellungen ein Spielfeld aus, darunter Mixed. Bei Mixed startet sofort eine zuf&#x00E4;llige Form und nach jeder Stage folgt garantiert eine andere zuf&#x00E4;llige Form. Mit jeder gewonnenen Stage wird das Spiel schneller.</string>
     <string name="howto_continue_title">SPEICHERN &amp; FORTSETZEN</string>
     <string name="howto_continue_body">Speichere dein laufendes Spiel &#x00FC;ber den Zur&#x00FC;ck-Button. Dein Spielfortschritt wird gespeichert und du kannst ihn fortsetzen. &#x00C4;nderst du den Spielfeld-Typ, musst du von vorne beginnen.</string>
     <string name="howto_highscore_title">PUNKTE &amp; BESTENLISTE</string>
@@ -44,6 +44,7 @@
     <string name="playfield_plus_shape">Cross</string>
     <string name="playfield_e_shape">Ehhhhhhh</string>
     <string name="playfield_zigzag_shape">Zigzag</string>
+    <string name="playfield_mixed">Mixed</string>
     <string name="text_settings_addfree">WERBEFREI</string>
     <string name="text_settings_addfree_sub">Danke, dass du meine App spielst.\nHier kannst du das Werbebanner bis zum n&#x00E4;chsten App-Start deaktivieren.</string>
     <string name="text_settings_addfree_off">MIT WERBUNG</string>

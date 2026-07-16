@@ -567,7 +567,11 @@ class Gameplay(
                 return@Thread
             }
 
+            if (ConfigMainHelper().readPlayfieldType(activity) == PlayfieldType.MIXED) {
+                Masterdata.playfieldType = PlayfieldType.randomConcrete(excluding = Masterdata.playfieldType)
+            }
             Masterdata.defaults(activity)
+            Masterdata.setGameArea(activity)
             currentStageIndex += 1
             val currentStageText = (currentStageIndex + 1).toString()
             val nextStage = stageConfig.ensureStage(allStages, currentStageIndex)
@@ -634,7 +638,7 @@ class Gameplay(
             Masterdata.totalPoints,
             timestamp,
             config.readDifficulty(activity),
-            Masterdata.playfieldType.storageValue
+            config.readPlayfieldType(activity).storageValue
         )
     }
 
@@ -682,7 +686,7 @@ class Gameplay(
     private fun getHighscorePlace(points: Int, timestamp: Long?): Int {
         val config = ConfigMainHelper()
         val difficulty = config.normalizeDifficulty(config.readDifficulty(activity))
-        val playfieldType = Masterdata.playfieldType.storageValue
+        val playfieldType = config.readPlayfieldType(activity).storageValue
         val highscores = config.readHighscores(activity)
             .filter {
                 config.normalizeDifficulty(it.difficulty) == difficulty &&

@@ -6,11 +6,14 @@ import android.util.TypedValue
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.widget.TextViewCompat
 import com.geng.mamba.R
 import com.geng.mamba.game.Gameplay
 import com.geng.mamba.game.StageConfig
+import com.geng.mamba.game.PlayfieldType
 import com.geng.mamba.game.Mamba
 import com.geng.mamba.game.Spider
 import com.geng.mamba.game.wordart
@@ -34,6 +37,7 @@ class ManagerGame(private val activity: Activity) {
     private lateinit var mamba: Mamba
     private lateinit var spider: Spider
     private lateinit var gp: Gameplay
+    private var systemBackCallback: OnBackPressedCallback? = null
     @Volatile
     private var timerPausedForBackground: Boolean = false
 
@@ -54,9 +58,10 @@ class ManagerGame(private val activity: Activity) {
         MambaStyle.applyToTree(activity.window.decorView)
         configureResponsiveGameChrome()
 
-        // listener back button
-        val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
-        btn_back.setOnClickListener {
+        // Both back buttons leave and save the running game in exactly the same way.
+        fun leaveGame() {
+            systemBackCallback?.remove()
+            systemBackCallback = null
             cancelStartupThread()
             stopAds()
             if (this::gp.isInitialized) {
@@ -65,6 +70,20 @@ class ManagerGame(private val activity: Activity) {
             }
             manager.clearActiveGame(this@ManagerGame)
             manager.mainPage()
+        }
+        val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
+        btn_back.setOnClickListener { leaveGame() }
+        (activity as? AppCompatActivity)?.let { appCompatActivity ->
+            systemBackCallback?.remove()
+            systemBackCallback = object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    leaveGame()
+                }
+            }
+            appCompatActivity.onBackPressedDispatcher.addCallback(
+                appCompatActivity,
+                systemBackCallback!!
+            )
         }
 
 
@@ -183,7 +202,12 @@ class ManagerGame(private val activity: Activity) {
         val stages = StageConfig().getStages()
 
         Masterdata.reset(activity)
-        Masterdata.playfieldType = ConfigMainHelper().readPlayfieldType(activity)
+        val configuredPlayfieldType = ConfigMainHelper().readPlayfieldType(activity)
+        Masterdata.playfieldType = if (configuredPlayfieldType == PlayfieldType.MIXED) {
+            PlayfieldType.randomConcrete()
+        } else {
+            configuredPlayfieldType
+        }
         Masterdata.initializeLives(activity, ConfigMainHelper().extraLivesForDifficulty(ConfigMainHelper().readDifficulty(activity)))
         mamba = Mamba(activity, stages[0])
         spider = Spider(activity, stages[0], mamba)

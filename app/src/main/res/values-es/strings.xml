@@ -23,7 +23,7 @@
     <string name="howto_pause_title">PAUSA</string>
     <string name="howto_pause_body">Toca dos veces r&#x00E1;pido la pantalla para tomarte un respiro.</string>
     <string name="howto_stages_title">FORMAS Y PROGRESO</string>
-    <string name="howto_stages_body">Elige uno de los campos de juego en Ajustes: Cuadrado, Curve, Dumbbell, Cross, Ehhhhhhh o Zigzag. Con cada stage superada, el juego se vuelve m&#x00E1;s r&#x00E1;pido. Usa la breve pausa y la cuenta atr&#x00E1;s para prepararte.</string>
+    <string name="howto_stages_body">Elige un campo en Ajustes, incluido Mixto. Mixto comienza inmediatamente con una forma aleatoria y cambia a otra forma aleatoria diferente despu&#x00E9;s de cada stage. Con cada stage superada, el juego se vuelve m&#x00E1;s r&#x00E1;pido.</string>
     <string name="howto_continue_title">GUARDAR Y CONTINUAR</string>
     <string name="howto_continue_body">Guarda tu partida en curso con el bot&#x00F3;n Atr&#x00E1;s. Tu progreso se guarda y puedes continuarlo m&#x00E1;s tarde. Si cambias el tipo de campo de juego, tienes que empezar de nuevo.</string>
     <string name="howto_highscore_title">PUNTOS Y R&#x00C9;CORDS</string>
@@ -44,6 +44,7 @@
     <string name="playfield_plus_shape">Cross</string>
     <string name="playfield_e_shape">Ehhhhhhh</string>
     <string name="playfield_zigzag_shape">Zigzag</string>
+    <string name="playfield_mixed">Mixto</string>
     <string name="text_settings_addfree">SIN PUBLICIDAD</string>
     <string name="text_settings_addfree_sub">Gracias por jugar con mi aplicaci&#x00F3;n.\nAqu&#x00ED; puedes desactivar el anuncio hasta la pr&#x00F3;xima vez que inicies la aplicaci&#x00F3;n.</string>
     <string name="text_settings_addfree_off">CON PUBLICIDAD</string>
