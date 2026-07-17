@@ -331,7 +331,8 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             //    Log.d("Mamba", "gp - Mamba: move ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
             //}
             val startTimestamp = System.currentTimeMillis()
-            val distance = mambaStepCalculation(currentSpeedMultiplier()).second
+            val visualSpeedMultiplier = currentSpeedMultiplier()
+            val distance = mambaStepCalculation(visualSpeedMultiplier).second
             var movex = 0
             var movey = 0
             when (newDirection) {
@@ -381,6 +382,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                         return@Runnable
                     }
                     //movedots(mambapoint.circleX-distance, mambapoint.circleY)
+                    mambapoint.setSpeedMultiplier(visualSpeedMultiplier)
                     mambapoint.updatePosition(
                         visualTargetPosition.x.toFloat(),
                         visualTargetPosition.y.toFloat()

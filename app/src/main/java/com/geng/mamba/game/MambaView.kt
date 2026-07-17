@@ -2,6 +2,7 @@ package com.geng.mamba.game
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
@@ -9,10 +10,12 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import com.geng.mamba.R
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
@@ -85,6 +88,12 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val faceDetailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val eyeGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.RED
+    }
+    private var speedMultiplier = 1f
+    private var fastIntensity = 0f
     private var tonguePhase = 0f
     private var lastMovement = 0f
     private var moving = true
@@ -224,6 +233,17 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         invalidate()
     }
 
+    fun setSpeedMultiplier(multiplier: Double) {
+        val normalized = multiplier.toFloat().coerceIn(0.8f, 1.2f)
+        if (kotlin.math.abs(normalized - speedMultiplier) < 0.002f) {
+            return
+        }
+        speedMultiplier = normalized
+        fastIntensity = ((normalized - 1f) / 0.2f).coerceIn(0f, 1f)
+        updateDynamicColors()
+        invalidate()
+    }
+
     fun setMoving(isMoving: Boolean) {
         moving = isMoving
         if (!isMoving) {
@@ -261,6 +281,7 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         canvas.drawPath(bodyPath, bodyHighlightPaint)
         drawHead(canvas, headX, headY, nextX, nextY)
     }
+
 
     /**
      * Zeichnet den Kopf in Bewegungsrichtung inklusive Augen und Zunge.
@@ -310,9 +331,18 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         pupilRadius: Float,
         pupilShift: Float
     ) {
-        eyeRect.set(centerX - radiusX, centerY - radiusY, centerX + radiusX, centerY + radiusY)
+        val eyeScale = 1f + fastIntensity * 0.38f
+        val scaledRadiusX = radiusX * eyeScale
+        val scaledRadiusY = radiusY * eyeScale
+        if (fastIntensity > 0f) {
+            eyeGlowPaint.alpha = (45 + fastIntensity * 105).roundToInt()
+            canvas.drawCircle(centerX, centerY, maxOf(scaledRadiusX, scaledRadiusY) * 1.75f, eyeGlowPaint)
+            eyeGlowPaint.alpha = (90 + fastIntensity * 130).roundToInt()
+            canvas.drawCircle(centerX, centerY, maxOf(scaledRadiusX, scaledRadiusY) * 1.28f, eyeGlowPaint)
+        }
+        eyeRect.set(centerX - scaledRadiusX, centerY - scaledRadiusY, centerX + scaledRadiusX, centerY + scaledRadiusY)
         canvas.drawOval(eyeRect, eyePaint)
-        canvas.drawCircle(centerX + pupilShift, centerY, pupilRadius, pupilPaint)
+        canvas.drawCircle(centerX + pupilShift, centerY, pupilRadius * eyeScale, pupilPaint)
         canvas.drawCircle(
             centerX + pupilShift * 0.55f,
             centerY - pupilRadius * 0.30f,
@@ -446,6 +476,22 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         pupilPaint.color = ContextCompat.getColor(context, R.color.mamba_pupil)
         eyeGlintPaint.color = ContextCompat.getColor(context, R.color.white)
         faceDetailPaint.color = ContextCompat.getColor(context, R.color.mamba_ink)
+        updateDynamicColors()
+    }
+
+    private fun updateDynamicColors() {
+        bodyOutlinePaint.color = ContextCompat.getColor(context, R.color.mamba_ink)
+        bodyPaint.color = ContextCompat.getColor(context, R.color.mamba_head)
+        bodyHighlightPaint.color = ContextCompat.getColor(context, R.color.mamba_highlight)
+        headOutlinePaint.color = bodyOutlinePaint.color
+        headPaint.color = bodyPaint.color
+        muzzlePaint.color = ContextCompat.getColor(context, R.color.mamba_green)
+        eyePaint.color = if (fastIntensity > 0f) {
+            ColorUtils.blendARGB(Color.rgb(255, 92, 75), Color.RED, fastIntensity)
+        } else {
+            ContextCompat.getColor(context, R.color.white)
+        }
+        pupilPaint.color = if (fastIntensity > 0f) Color.rgb(65, 0, 0) else ContextCompat.getColor(context, R.color.mamba_pupil)
     }
 
     /**
