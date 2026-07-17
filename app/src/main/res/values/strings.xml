@@ -60,6 +60,7 @@
     <string name="wordart_continue">CONTINUE</string>
 
     <string name="game_mission_gold">Mission: gold</string>
+    <string name="game_mission_catch">Mission: catch</string>
     <string name="game_mission_combo">Mission: combo x3</string>
     <string name="game_mission_capture">Mission: big area</string>
     <string name="game_mission_mini_capture">Mission: mini catch</string>

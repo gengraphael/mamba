@@ -34,6 +34,12 @@ private data class GoldZone(
     fun isExpired(nowMillis: Long): Boolean = nowMillis > expiresAtMillis
 }
 
+private data class CatchTarget(
+    val center: Point,
+    val radius: Float,
+    val appearedAtMillis: Long
+)
+
 private data class BonusNote(
     val text: String,
     val center: Point,
@@ -46,11 +52,13 @@ private data class BonusNote(
 
 private data class GameplayExtrasSnapshot(
     val goldZone: GoldZone?,
+    val catchTarget: CatchTarget?,
     val note: BonusNote?
 )
 
 private enum class MissionType(@StringRes val titleRes: Int) {
     GOLD(R.string.game_mission_gold),
+    CATCH(R.string.game_mission_catch),
     COMBO(R.string.game_mission_combo),
     BIG_CAPTURE(R.string.game_mission_capture),
     MINI_CAPTURE(R.string.game_mission_mini_capture),
@@ -59,6 +67,7 @@ private enum class MissionType(@StringRes val titleRes: Int) {
 
 private enum class MissionEvent {
     GOLD_COLLECTED,
+    CATCH_TARGET_COLLECTED,
     NET_CLOSED
 }
 
@@ -83,6 +92,8 @@ class GameplayExtrasController(
     private var nextGoldId = 1L
     private var activeGoldZone: GoldZone? = null
     private var lastGoldCenter: Point? = null
+    private var activeCatchTarget: CatchTarget? = null
+    private var lastCatchCenter: Point? = null
     private var activeNote: BonusNote? = null
     private var currentMission: MissionType = MissionType.BIG_CAPTURE
     private var comboCount = 0
@@ -98,6 +109,28 @@ class GameplayExtrasController(
     private val noteVisibleMillis = 1_150L
     private val huntModeDurationMillis = 2_400L
     private val huntModeCooldownMillis = 12_000L
+    private val catchPositionDurationMillis = 2_000L
+    private val CATCH_MISSION_BONUS_POINTS = 10_000
+
+    private val moveCatchTargetRunnable = object : Runnable {
+        override fun run() {
+            if (!started || currentMission != MissionType.CATCH) {
+                return
+            }
+            if (isGameActive() && !isGamePaused()) {
+                val target = createCatchTarget()
+                synchronized(lock) {
+                    activeCatchTarget = target
+                    target?.let { lastCatchCenter = it.center.deepCopy() }
+                }
+                ensureOverlay()
+                invalidateOverlay()
+                handler.postDelayed(this, catchPositionDurationMillis)
+            } else {
+                handler.postDelayed(this, 250L)
+            }
+        }
+    }
 
     private val spawnGoldRunnable = object : Runnable {
         override fun run() {
@@ -134,8 +167,10 @@ class GameplayExtrasController(
     fun stop() {
         started = false
         handler.removeCallbacks(spawnGoldRunnable)
+        handler.removeCallbacks(moveCatchTargetRunnable)
         synchronized(lock) {
             activeGoldZone = null
+            activeCatchTarget = null
             activeNote = null
         }
         activity.runOnUiThread {
@@ -153,12 +188,17 @@ class GameplayExtrasController(
         resetRouteTracking()
         synchronized(lock) {
             activeGoldZone = null
+            activeCatchTarget = null
             activeNote = null
         }
         invalidateOverlay()
         handler.removeCallbacks(spawnGoldRunnable)
+        handler.removeCallbacks(moveCatchTargetRunnable)
         if (started) {
             scheduleNextGoldSpawn(randomNextGoldDelay())
+            if (currentMission == MissionType.CATCH) {
+                handler.post(moveCatchTargetRunnable)
+            }
         }
     }
 
@@ -168,6 +208,26 @@ class GameplayExtrasController(
         }
         trackSpiderRoute(previousPosition, currentPosition)
         val now = System.currentTimeMillis()
+        val caughtTarget = synchronized(lock) {
+            val target = activeCatchTarget
+            if (target != null && movementTouchesTarget(previousPosition, currentPosition, target.center, target.radius)) {
+                activeCatchTarget = null
+                target
+            } else {
+                null
+            }
+        }
+        if (caughtTarget != null) {
+            val missionBonus = completeMissionIfNeeded(MissionEvent.CATCH_TARGET_COLLECTED, 0.0, now)
+            addPoints(missionBonus)
+            showNote(
+                activity.getString(R.string.game_note_mission_bonus, missionBonus),
+                caughtTarget.center,
+                Color.rgb(151, 71, 190)
+            )
+            invalidateOverlay()
+            return
+        }
         val collectedZone = synchronized(lock) {
             val zone = activeGoldZone
             if (zone != null && zone.isActive(now) && movementTouchesGold(previousPosition, currentPosition, zone)) {
@@ -278,6 +338,7 @@ class GameplayExtrasController(
     ): Int {
         val completed = when (currentMission) {
             MissionType.GOLD -> event == MissionEvent.GOLD_COLLECTED
+            MissionType.CATCH -> event == MissionEvent.CATCH_TARGET_COLLECTED
             MissionType.COMBO -> event == MissionEvent.NET_CLOSED && comboCount >= 3
             MissionType.BIG_CAPTURE -> event == MissionEvent.NET_CLOSED && deltaOccupiedArea >= 7.5
             MissionType.MINI_CAPTURE -> event == MissionEvent.NET_CLOSED && deltaOccupiedArea > 0.0 && deltaOccupiedArea <= 3.5
@@ -290,7 +351,11 @@ class GameplayExtrasController(
         chooseNextMission(excluding = previousMission)
         updateMissionText()
         invalidateOverlay()
-        return missionBonusPoints()
+        return if (previousMission == MissionType.CATCH) {
+            CATCH_MISSION_BONUS_POINTS
+        } else {
+            missionBonusPoints()
+        }
     }
 
     private fun maybeSpawnGoldZone(): Boolean {
@@ -399,6 +464,26 @@ class GameplayExtrasController(
         )
     }
 
+    private fun createCatchTarget(): CatchTarget? {
+        val radius = goldRadiusPx() * 0.70f
+        val minX = Masterdata.minimalX + radius.roundToInt()
+        val maxX = Masterdata.maximalX - radius.roundToInt()
+        val minY = Masterdata.minimalY + radius.roundToInt()
+        val maxY = Masterdata.maximalY - radius.roundToInt()
+        if (minX >= maxX || minY >= maxY) {
+            return null
+        }
+        repeat(90) {
+            val candidate = Point(random.nextInt(minX, maxX + 1), random.nextInt(minY, maxY + 1))
+            val previous = lastCatchCenter
+            val movedFarEnough = previous == null || candidate.distanceTo(previous) >= radius * 4.0
+            if (movedFarEnough && isGoodGoldPosition(candidate, radius)) {
+                return CatchTarget(candidate, radius, System.currentTimeMillis())
+            }
+        }
+        return null
+    }
+
     private fun goldBonusPoints(): Int {
         return ((260 + stageNumberProvider().coerceAtLeast(1) * 38) * Masterdata.currentStagePointMultiplier())
             .roundToInt()
@@ -423,6 +508,13 @@ class GameplayExtrasController(
     private fun chooseNextMission(excluding: MissionType?) {
         val pool = MissionType.entries.filterNot { it == excluding }.ifEmpty { MissionType.entries }
         currentMission = pool[random.nextInt(pool.size)]
+        handler.removeCallbacks(moveCatchTargetRunnable)
+        synchronized(lock) {
+            activeCatchTarget = null
+        }
+        if (started && currentMission == MissionType.CATCH) {
+            handler.post(moveCatchTargetRunnable)
+        }
     }
 
     private fun trackSpiderRoute(previousPosition: Point, currentPosition: Point) {
@@ -507,16 +599,24 @@ class GameplayExtrasController(
         currentPosition: Point,
         zone: GoldZone,
         touchRadius: Float = GameVisualTuning.spiderSizePx() * 0.42f
+    ): Boolean = movementTouchesTarget(previousPosition, currentPosition, zone.center, zone.radius, touchRadius)
+
+    private fun movementTouchesTarget(
+        previousPosition: Point,
+        currentPosition: Point,
+        center: Point,
+        radius: Float,
+        touchRadius: Float = GameVisualTuning.spiderSizePx() * 0.42f
     ): Boolean {
         val distance = distancePointToSegment(
-            zone.center.x.toDouble(),
-            zone.center.y.toDouble(),
+            center.x.toDouble(),
+            center.y.toDouble(),
             previousPosition.x.toDouble(),
             previousPosition.y.toDouble(),
             currentPosition.x.toDouble(),
             currentPosition.y.toDouble()
         )
-        return distance <= (zone.radius + touchRadius).toDouble()
+        return distance <= (radius + touchRadius).toDouble()
     }
 
     private fun distancePointToSegment(
@@ -569,6 +669,7 @@ class GameplayExtrasController(
         synchronized(lock) {
             return GameplayExtrasSnapshot(
                 goldZone = activeGoldZone?.takeIf { it.isActive(now) },
+                catchTarget = activeCatchTarget,
                 note = activeNote?.takeIf { it.isActive(now) }
             )
         }
@@ -599,11 +700,36 @@ private class GameplayExtrasOverlayView(
         super.onDraw(canvas)
         val snapshot = snapshotProvider()
         snapshot.goldZone?.let { drawGoldZone(canvas, it) }
+        snapshot.catchTarget?.let {
+            drawCatchTarget(canvas, it)
+            postInvalidateOnAnimation()
+        }
         val note = snapshot.note
         if (note != null) {
             drawNote(canvas, note)
             postInvalidateOnAnimation()
         }
+    }
+
+    private fun drawCatchTarget(canvas: Canvas, target: CatchTarget) {
+        val elapsed = (System.currentTimeMillis() - target.appearedAtMillis).coerceAtLeast(0L)
+        val pulse = ((sin(elapsed / 170.0) + 1.0) * 0.5).toFloat()
+        val radius = target.radius * (0.88f + pulse * 0.18f)
+        val cx = target.center.x.toFloat()
+        val cy = target.center.y.toFloat()
+        fillPaint.color = Color.rgb(178, 104, 214)
+        fillPaint.alpha = (55 + pulse * 55).roundToInt()
+        canvas.drawCircle(cx, cy, radius * 1.55f, fillPaint)
+        fillPaint.color = Color.rgb(151, 71, 190)
+        fillPaint.alpha = 235
+        canvas.drawCircle(cx, cy, radius, fillPaint)
+        fillPaint.color = white
+        fillPaint.alpha = 175
+        canvas.drawCircle(cx - radius * 0.22f, cy - radius * 0.25f, radius * 0.25f, fillPaint)
+        strokePaint.color = ink
+        strokePaint.alpha = 225
+        strokePaint.strokeWidth = (radius * 0.09f).coerceAtLeast(2f)
+        canvas.drawCircle(cx, cy, radius, strokePaint)
     }
 
     private fun drawGoldZone(canvas: Canvas, zone: GoldZone) {

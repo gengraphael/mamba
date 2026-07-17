@@ -56,6 +56,7 @@
     <string name="wordart_continue">FORTSETZEN</string>
 
     <string name="game_mission_gold">Mission: Gold</string>
+    <string name="game_mission_catch">Mission: Fangen</string>
     <string name="game_mission_combo">Mission: 3er-Combo</string>
     <string name="game_mission_capture">Mission: gro&#x00DF;e Fl&#x00E4;che</string>
     <string name="game_mission_mini_capture">Mission: Mini-Fang</string>

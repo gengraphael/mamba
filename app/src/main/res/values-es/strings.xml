@@ -56,6 +56,7 @@
     <string name="wordart_continue">CONTINUAR</string>
 
     <string name="game_mission_gold">Misi&#x00F3;n: oro</string>
+    <string name="game_mission_catch">Misi&#x00F3;n: atrapar</string>
     <string name="game_mission_combo">Misi&#x00F3;n: combo x3</string>
     <string name="game_mission_capture">Misi&#x00F3;n: zona grande</string>
     <string name="game_mission_mini_capture">Misi&#x00F3;n: mini captura</string>
