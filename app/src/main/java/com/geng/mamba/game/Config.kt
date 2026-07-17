@@ -33,19 +33,24 @@ class StageConfig {
      * Baut die Geschwindigkeitskonfiguration fuer eine einzelne Stage.
      */
     private fun createStage(stageIndex: Int): Stage {
-        if (stageIndex == 0) {
-            return Stage(
-                mambaspeed = firstStageMambaSpeed,
-                mambaamount = 1,
-                spiderspeed = firstStageSpiderSpeed
-            )
-        }
-
+        val rampStartStageIndex = (stageIndex - 2).coerceAtLeast(0)
         return Stage(
-            mambaspeed = speedFromIncrement(stageIndex, incrementsMamba, minimumMambaSpeed),
+            mambaspeed = mambaSpeedForStage(stageIndex),
             mambaamount = 1,
-            spiderspeed = speedFromIncrement(stageIndex, incrementsSpider, minimumSpiderSpeed)
+            spiderspeed = spiderSpeedForStage(stageIndex),
+            rampStartMambaSpeed = mambaSpeedForStage(rampStartStageIndex),
+            rampStartSpiderSpeed = spiderSpeedForStage(rampStartStageIndex)
         )
+    }
+
+    private fun mambaSpeedForStage(stageIndex: Int): Int {
+        return if (stageIndex == 0) firstStageMambaSpeed else
+            speedFromIncrement(stageIndex, incrementsMamba, minimumMambaSpeed)
+    }
+
+    private fun spiderSpeedForStage(stageIndex: Int): Int {
+        return if (stageIndex == 0) firstStageSpiderSpeed else
+            speedFromIncrement(stageIndex, incrementsSpider, minimumSpiderSpeed)
     }
 
     /**
@@ -63,6 +68,30 @@ class StageConfig {
     }
 }
 
-class Stage(val mambaspeed: Int, val mambaamount: Int, val spiderspeed: Int) {
+class Stage(
+    val mambaspeed: Int,
+    val mambaamount: Int,
+    val spiderspeed: Int,
+    val rampStartMambaSpeed: Int = mambaspeed,
+    val rampStartSpiderSpeed: Int = spiderspeed
+) {
+    fun currentMambaSpeed(stageElapsedMillis: Long): Int {
+        return rampedSpeed(rampStartMambaSpeed, mambaspeed, stageElapsedMillis)
+    }
 
+    fun currentSpiderSpeed(stageElapsedMillis: Long): Int {
+        return rampedSpeed(rampStartSpiderSpeed, spiderspeed, stageElapsedMillis)
+    }
+
+    private fun rampedSpeed(startSpeed: Int, targetSpeed: Int, elapsedMillis: Long): Int {
+        val progress = (elapsedMillis.toDouble() / SPEED_RAMP_DURATION_MILLIS.toDouble())
+            .coerceIn(0.0, 1.0)
+        return (startSpeed + (targetSpeed - startSpeed) * progress)
+            .toInt()
+            .coerceAtLeast(1)
+    }
+
+    private companion object {
+        const val SPEED_RAMP_DURATION_MILLIS = 5_000L
+    }
 }

@@ -540,7 +540,8 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     }
 
     private fun mambaStepCalculation(speedMultiplier: Double = 1.0): Pair<Long, Int> {
-        val adjustedTravelDuration = (currentStage.mambaspeed / speedMultiplier)
+        val stageBaseSpeed = currentStage.currentMambaSpeed(Masterdata.currentStageDurationMillis())
+        val adjustedTravelDuration = (stageBaseSpeed / speedMultiplier)
             .roundToInt()
             .coerceAtLeast(1)
         return MoveUtil.speedCalculation(

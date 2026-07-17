@@ -334,7 +334,11 @@ class Spider(
         if (!moving || !this::spiderView.isInitialized) {
             return
         }
-        val (speed:Long, distance:Int) = MoveUtil.speedCalculation(Masterdata.totalWidth, Masterdata.totalHeight, currentStage.spiderspeed)
+        val speed = MoveUtil.speedCalculation(
+            Masterdata.totalWidth,
+            Masterdata.totalHeight,
+            currentStage.spiderspeed
+        ).first
 
         var isBoundary = false
         var isBoundaryPrevious = false
@@ -351,7 +355,13 @@ class Spider(
                 Thread.sleep(16)
                 continue
             }
-            var startTimestamp = System.currentTimeMillis()
+            val startTimestamp = System.currentTimeMillis()
+            val currentSpiderSpeed = currentStage.currentSpiderSpeed(Masterdata.currentStageDurationMillis())
+            val distance = MoveUtil.speedCalculation(
+                Masterdata.totalWidth,
+                Masterdata.totalHeight,
+                currentSpiderSpeed
+            ).second
             var movex = 0
             var movey = 0
             when (spiderMovementDirection) {
