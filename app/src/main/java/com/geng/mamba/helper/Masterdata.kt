@@ -1,5 +1,6 @@
 package com.geng.mamba.helper
 
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.graphics.Path
 import android.graphics.Rect
@@ -8,6 +9,7 @@ import android.graphics.Region
 import android.graphics.RegionIterator
 import android.os.SystemClock
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
@@ -24,6 +26,7 @@ import com.geng.mamba.game.isPointInsidePolygon
 import com.geng.mamba.game.simplifyPoints
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 
 object Masterdata {
@@ -87,6 +90,9 @@ object Masterdata {
     var occupiedAreaPercentageLast: Double = 0.0
     var occupiedAreaGoal: Double = 0.0
     var totalPoints: Int =0
+    private var displayedPoints: Int = 0
+    private var pointsAnimator: ValueAnimator? = null
+    private var pointsAnimationGeneration: Long = 0L
     var remainingLives: Int = 0
     var lifeBonusAwardedForCurrentStage: Boolean = false
 
@@ -871,6 +877,7 @@ object Masterdata {
         defaults(activity)
         occupiedAreaPercentageLast = 0.0
         totalPoints = 0
+        resetPointsDisplay(activity)
         remainingLives = 0
         lifeBonusAwardedForCurrentStage = false
         spiderPosition =  Point(0,0)
@@ -1033,23 +1040,57 @@ object Masterdata {
      * Aktualisiert die Punkteanzeige im Spielkopf.
      */
     fun updatePointsText(activity: Activity, points: Int) {
-        val pointsText = activity.getString(
-            R.string.text_points_value,
-            points.coerceAtLeast(0)
-        )
-
+        val targetPoints = points.coerceAtLeast(0)
         activity.runOnUiThread {
-            val pointsView = activity.findViewById<TextView>(R.id.text_points)
-            pointsView?.text = pointsText
-            val params = pointsView?.layoutParams as? LinearLayout.LayoutParams
+            val pointsView = activity.findViewById<TextView>(R.id.text_points) ?: return@runOnUiThread
+            pointsAnimator?.cancel()
+            val generation = ++pointsAnimationGeneration
+            val startPoints = displayedPoints.coerceAtMost(targetPoints)
+            val difference = targetPoints - startPoints
+
+            fun showPoints(value: Int) {
+                displayedPoints = value
+                pointsView.text = activity.getString(R.string.text_points_value, value)
+            }
+
+            if (difference <= 0) {
+                showPoints(targetPoints)
+            } else {
+                pointsAnimator = ValueAnimator.ofInt(startPoints, targetPoints).apply {
+                    duration = (320.0 + sqrt(difference.toDouble()) * 6.0)
+                        .roundToInt()
+                        .coerceIn(320, 1_100)
+                        .toLong()
+                    interpolator = DecelerateInterpolator(1.35f)
+                    addUpdateListener { animator ->
+                        if (generation == pointsAnimationGeneration) {
+                            showPoints(animator.animatedValue as Int)
+                        }
+                    }
+                    start()
+                }
+            }
+
+            val params = pointsView.layoutParams as? LinearLayout.LayoutParams
             if (params != null) {
                 params.weight = when {
-                    points >= 1_000_000 -> 1.30f
-                    points >= 1_000 -> 1.18f
+                    targetPoints >= 1_000_000 -> 1.30f
+                    targetPoints >= 1_000 -> 1.18f
                     else -> 1.0f
                 }
                 pointsView.layoutParams = params
             }
+        }
+    }
+
+    private fun resetPointsDisplay(activity: Activity) {
+        displayedPoints = 0
+        pointsAnimationGeneration += 1L
+        activity.runOnUiThread {
+            pointsAnimator?.cancel()
+            pointsAnimator = null
+            activity.findViewById<TextView>(R.id.text_points)?.text =
+                activity.getString(R.string.text_points_initial)
         }
     }
 

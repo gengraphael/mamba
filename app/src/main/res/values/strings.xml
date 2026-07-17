@@ -98,9 +98,9 @@
     <string name="text_occupied_area_goal_initial">Goal: 0%</string>
     <string name="text_stage_initial">Stage: 1</string>
     <string name="text_stage">Stage: </string>
-    <string name="text_points">&#x2211; </string>
-    <string name="text_points_value">&#x2211; %1$d</string>
-    <string name="text_points_initial">&#x2211; 0</string>
+    <string name="text_points">P: </string>
+    <string name="text_points_value">P: %1$d</string>
+    <string name="text_points_initial">P: 0</string>
     <string name="text_lives">&#x2665; %1$d</string>
     <string name="text_lives_initial">&#x2665; 0</string>
     <string name="text_duration_initial">Time: 00:00</string>
