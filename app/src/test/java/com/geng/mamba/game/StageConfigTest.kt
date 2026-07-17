@@ -42,8 +42,8 @@ class StageConfigTest {
         val stages = config.getStages()
         val stageSeven = config.ensureStage(stages, 6)
 
-        assertEquals(3299, stageSeven.mambaspeed)
-        assertEquals(3600, stageSeven.spiderspeed)
+        assertEquals(3900, stageSeven.mambaspeed)
+        assertEquals(4200, stageSeven.spiderspeed)
         assertTrue(stageSeven.mambaspeed < stageSeven.spiderspeed)
     }
 

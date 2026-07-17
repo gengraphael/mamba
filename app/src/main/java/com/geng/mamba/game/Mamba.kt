@@ -768,7 +768,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     }
 
     private companion object {
-        const val SPIDER_SEARCH_CHANCE = 0.24
+        const val SPIDER_SEARCH_CHANCE = 0.40
         const val ESCAPE_DISTANCE_EPSILON_PX = 0.5
         const val MIN_SPEED_MULTIPLIER = 0.80
         const val MAX_SPEED_MULTIPLIER = 1.20
