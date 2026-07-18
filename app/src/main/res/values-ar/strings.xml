@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="btn_main_page_newgame">الجديدة
+متابعة</string>
+    <string name="btn_main_page_continue">إعدادات</string>
+    <string name="btn_main_page_settings">الإعدادات</string>
+    <string name="btn_main_page_highscore">أعلى الدرجات
+كيفية استخدام</string>
+    <string name="btn_main_page_howto">طريقة اللعب</string>
+    <string name="howto_title">كيفية اللعب</string>
+    <string name="howto_intro">عشر خطوات قصيرة تشرح كل ما تحتاجه في أول جولة ناجحة لك.</string>
+    <string name="howto_goal_title">الهدف</string>
+    <string name="howto_goal_body">قم بتوجيه العنكبوت من حدود إلى أخرى. ثم يتم إغلاق الويب الخاص بك وتقترب من النصر. قم بالوصول إلى الهدف الموضح في الأعلى للتقدم بجولة واحدة.</string>
+    <string name="howto_difficulty_title">الصعوبة والحياة</string>
+    <string name="howto_difficulty_body" formatted="false">اختر بين مستويات الصعوبة السهلة والمتوسطة والصعبة. كلما زادت الصعوبة، زادت المساحة التي يجب عليك التقاطها بالعنكبوت باستخدام الويب الخاص بك، وقل عدد الأرواح التي لديك.
+التحكم والتقاط</string>
+    <string name="howto_controls_title">التحكم والالتقاط</string>
+    <string name="howto_controls_body">اسحب في الاتجاه الذي تريد أن يتحرك فيه العنكبوت. عبور المناطق المفتوحة والعودة إلى الحدود لإغلاق شبكة الإنترنت. نصيحتي: &quot;الشبكات الأكبر حجمًا تكسب المزيد من النقاط.&quot;</string>
+    <string name="howto_danger_title">شاهد المامبا</string>
+    <string name="howto_danger_body">فقط على الحدود أو في المناطق خارج الحقل المفتوح، أنت في مأمن من المامبا. لا تلمس المامبا. وإلا فإنك تفقد الحياة وقد تنتهي اللعبة. تأكل المامبا أيضًا شبكة الويب الخاصة بك بينما تكون غير مكتملة. ثم يجب عليك العودة إلى الحدود وتدور مرة أخرى.
+الفخاخ والتحذيرات</string>
+    <string name="howto_traps_title">تظهر مصائد</string>
+    <string name="howto_traps_body">في الملعب. ابتعد عنهم، لأنهم قد يقطعون شبكتك، أو يبطئون سرعتك، أو يجعلونك تهبط في مكان ما في الحقل.</string>
+    <string name="howto_bonus_title">المكافآت والمهام
+توفر مناطق غنائم الذهب</string>
+    <string name="howto_bonus_body">نقاطًا إضافية محفوفة بالمخاطر. إذا لمست المامبا إحداها أولاً، فإنها تختفي. يؤدي إغلاق المناطق في تتابع سريع إلى إنشاء مجموعة من السرد. يظهر خط المهمة في منطقة المعلومات العليا هدفًا متغيرًا. انتبه جيدًا لما عليك القيام به للحصول على نقاط إضافية.
+إيقاف مؤقت</string>
+    <string name="howto_pause_title">إيقاف مؤقت</string>
+    <string name="howto_pause_body">انقر نقرًا مزدوجًا على شاشتك بسرعة للحصول على استراحة!</string>
+    <string name="howto_stages_title">أشكال المرحلة والتقدم</string>
+    <string name="howto_stages_body">اختر أحد ساحات اللعب في الإعدادات، بما في ذلك ملاعب اللعب المختلطة. يبدأ المختلط بشكل عشوائي على الفور ويتغير إلى شكل عشوائي مختلف بعد كل مرحلة. مع كل مرحلة تمر بها، تصبح اللعبة أسرع.</string>
+    <string name="howto_continue_title">احفظ واستمر</string>
+    <string name="howto_continue_body">احفظ لعبة الجري باستخدام زر الرجوع. يتم حفظ تقدمك في اللعبة ويمكنك الاستمرار فيه لاحقًا. إذا قمت بتغيير نوع ساحة اللعب، عليك أن تبدأ من جديد.
+نقاط</string>
+    <string name="howto_highscore_title">وأعلى الدرجات</string>
+    <string name="howto_highscore_body">تعرض الشاشة ∑ نقاطك. تنقلك المساحات الكبيرة سريعًا إلى المرحلة التالية وتملأ درجاتك بسرعة. خلال أول 60 ثانية، تحصل على مضاعف نقاط آخر. في قائمة أعلى الدرجات، يمكنك رؤية إنجازاتك.</string>
+    <string name="howto_footer">تذكير سريع 
+ • شاهد المنطقة والهدف في الأعلى. 
+ • الحدود هي نقاط التخطيط الأكثر أمانًا. 
+ • غالبًا ما يكون الطريق القصير الهادئ أفضل من خطوة واحدة جشعة.</string>
+    <string name="btn_newgame_page_l1">سهل للغاية</string>
+    <string name="btn_newgame_page_l2">سهل</string>
+    <string name="btn_newgame_page_l3">متوسط</string>
+    <string name="btn_newgame_page_l4">صعب</string>
+    <string name="btn_newgame_page_l5">صعب للغاية
+لغة</string>
+    <string name="text_settings_language">صعوبة</string>
+    <string name="text_settings_difficultie">نوع</string>
+    <string name="text_settings_playfield_type">مربع</string>
+    <string name="playfield_square">منحنى</string>
+    <string name="playfield_u_shape">منحنى</string>
+    <string name="playfield_h_shape">الدمبل</string>
+    <string name="playfield_plus_shape">كروس</string>
+    <string name="playfield_e_shape">اهههههه</string>
+    <string name="playfield_zigzag_shape">متعرج</string>
+    <string name="playfield_mixed">مختلط</string>
+    <string name="text_settings_addfree">خالية من الإعلانات</string>
+    <string name="text_settings_addfree_sub">شكرًا لك على اللعب بتطبيقي. \n هنا يمكنك إلغاء تنشيط لافتة الإعلانات حتى المرة التالية التي تقوم فيها بتشغيل التطبيق.</string>
+    <string name="text_settings_addfree_off">مع الإضافات</string>
+    <string name="text_settings_addfree_on">خالية من الإعلانات</string>
+    <string name="text_highscore_rank_header">#</string>
+    <string name="wordart_stage">المرحلة %1$s
+اكتملت مرحلة</string>
+    <string name="wordart_stage_passed">اكتملت المرحلة</string>
+    <string name="wordart_in">في
+بداية</string>
+    <string name="wordart_start">متابعة</string>
+    <string name="wordart_continue">متابعة</string>
+    <string name="game_mission_gold">: الذهب
+مهمة</string>
+    <string name="game_mission_catch">: الصيد
+مهمة</string>
+    <string name="game_mission_combo">: كومبو x3
+مهمة</string>
+    <string name="game_mission_capture">: مساحة كبيرة
+مهمة</string>
+    <string name="game_mission_mini_capture">: صيد صغير
+مهمة</string>
+    <string name="game_mission_edge_to_edge">: الحافة → الحافة</string>
+    <string name="game_note_gold_bonus">ذهبي +%1$d</string>
+    <string name="game_note_combo_bonus">كومبو x%1$d +%2$d
+مهمة</string>
+    <string name="game_note_mission_bonus">+%1$d</string>
+    <string name="game_note_hunt_mode">مطاردة مامبا!</string>
+    <string name="text_dialog_gameover">انتهت اللعبة.\n\n
+انتهت اللعبة</string>
+    <string name="text_dialog_gameover_heading">انتهت اللعبة</string>
+    <string name="text_dialog_gameover_summary1">لقد أنهيت اللعبة بنقاط %1$d في %2$d. منصة!</string>
+    <string name="text_dialog_gameover_reason">السبب: %1$s</string>
+    <string name="text_dialog_gameover_summary2">هذا هو %1$d. مكان في قائمة أعلى الدرجات الشخصية الخاصة بك!</string>
+    <string name="feedback_reason_mamba_hit">مامبا لمستك</string>
+    <string name="feedback_mamba_hit_life_lost">مامبا لمستك - فقدت الحياة!
+لقد لمستك</string>
+    <string name="feedback_mamba_hit_game_over">Mamba - انتهت اللعبة!</string>
+    <string name="feedback_net_eaten">أكل الويب!</string>
+    <string name="feedback_trap_sticky">المصيدة اللاصقة – أنت أبطأ!</string>
+    <string name="feedback_trap_cutter">مصيدة مقص – قطع الويب!</string>
+    <string name="feedback_trap_reset">Vortex – العودة إلى الحدود!</string>
+    <string name="text_dialog_nohelp">وظيفة المساعدة غير مفعلة! \n\n يمكن تشغيله ضمن &quot;الإعدادات&quot; -&gt; &quot;مساعدة&quot;.\n\nثم يمكنك استخدام هذا الزر لملء الحقول تلقائيًا وسيتم وضع علامة على الأخطاء باللون الأحمر.\n\n</string>
+    <string name="text_btn_finish">حسنًا
+مرحلة</string>
+    <string name="text_meta_stage">أخطاء</string>
+    <string name="text_meta_mistakes">توقيت</string>
+    <string name="text_meta_time">الوقت</string>
+    <string name="text_meta_open">مفتوح
+منطقة</string>
+    <string name="text_occupied_area_percentage">: %1$s%%
+منطقة</string>
+    <string name="text_occupied_area_percentage_initial">: 0.0%
+الهدف</string>
+    <string name="text_occupied_area_goal">: %1$s%%
+هدف</string>
+    <string name="text_occupied_area_goal_initial">: 0%
+المرحلة</string>
+    <string name="text_stage_initial">: 1
+المرحلة</string>
+    <string name="text_stage">:</string>
+    <string name="text_points">ص:</string>
+    <string name="text_points_value">P: %1$d</string>
+    <string name="text_points_initial">ص: 0</string>
+    <string name="text_lives">♥ %1$d</string>
+    <string name="text_lives_initial">♥ 0</string>
+    <string name="text_duration_initial">الوقت: 00:00</string>
+    <string name="text_duration">الوقت: %1$s</string>
+    <string name="text_highscore_title">أعلى الدرجات</string>
+    <string name="text_highscore_empty">لا توجد نتائج حتى الآن.</string>
+    <string name="text_highscore_datetime">التاريخ/الوقت
+نقاط</string>
+    <string name="text_highscore_points_header">النقاط</string>
+    <string name="text_highscore_easy">سهل</string>
+    <string name="text_highscore_medium">متوسط</string>
+    <string name="text_highscore_difficult">صعب</string>
+    <string name="adfree_1">ادفع 0.20 يورو مجانًا</string>
+    <string name="adfree_2">ادفع 0.50 يورو مجانًا</string>
+    <string name="adfree_3">ادفع 1.00 يورو مجانًا</string>
+    <string name="adfree_4">ادفع 2.00 يورو مجانًا</string>
+    <string name="adfree_5">ادفع 5.00 يورو مجانًا</string>
+    <string name="adfree_6">ادفع 10.00 يورو مجانًا</string>
+</resources>

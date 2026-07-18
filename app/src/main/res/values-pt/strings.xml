@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="btn_main_page_newgame">NOVO JOGO</string>
+    <string name="btn_main_page_continue">CONTINUAR
+CONFIGURAÇÕES</string>
+    <string name="btn_main_page_settings">Pontuação</string>
+    <string name="btn_main_page_highscore">CLASSIFICAÇÃO</string>
+    <string name="btn_main_page_howto">COMO FAZER</string>
+    <string name="howto_title">COMO JOGAR</string>
+    <string name="howto_intro">Dez passos curtos explicam tudo que você precisa para sua primeira corrida bem-sucedida.</string>
+    <string name="howto_goal_title">O OBJETIVO</string>
+    <string name="howto_goal_body">Guie o spider de um limite para outro. Então sua teia se fecha e você se aproxima da vitória. Alcance a meta mostrada no topo para avançar uma rodada.</string>
+    <string name="howto_difficulty_title">DIFICULDADE E VIDAS</string>
+    <string name="howto_difficulty_body" formatted="false">Escolha entre os níveis de dificuldade FÁCIL, MÉDIO e DIFÍCIL. Quanto mais difícil a dificuldade, mais área você deve capturar com a aranha usando sua teia e menos vidas você terá.
+CONTROLE E CAPTURA</string>
+    <string name="howto_controls_title">CONTROLE E CAPTURA</string>
+    <string name="howto_controls_body">Deslize na direção em que deseja que sua aranha se mova. Atravesse áreas abertas e volte a um limite para fechar uma teia. Minha dica: “Webs maiores ganham mais pontos”.</string>
+    <string name="howto_danger_title">ASSISTA A MAMBA</string>
+    <string name="howto_danger_body">Somente em um limite ou em áreas fora do campo aberto você está protegido do Mamba. Não toque no Mamba. Caso contrário você perde uma vida e o jogo pode acabar. O Mamba também come sua teia enquanto ela está inacabada. Então você deve retornar a um limite e girar novamente.</string>
+    <string name="howto_traps_title">ARMADILHAS E AVISOS
+Armadilhas</string>
+    <string name="howto_traps_body">aparecem no campo de jogo. Fique longe deles, pois eles podem cortar sua teia, atrasá-lo ou fazer você cair em algum lugar do campo.
+BÔNUS E MISSÕES</string>
+    <string name="howto_bonus_title">BÔNUS E MISSÕES</string>
+    <string name="howto_bonus_body">As zonas de saque de ouro oferecem pontos extras arriscados. Se o Mamba tocar primeiro em um deles, ele desaparece. Fechar áreas em rápida sucessão cria um combo. A linha da missão na área de informações superior mostra um objetivo em mudança. Preste muita atenção ao que você precisa fazer para ganhar pontos extras.
+PAUSA</string>
+    <string name="howto_pause_title">PAUSA</string>
+    <string name="howto_pause_body">Toque duas vezes rapidamente na tela para respirar!
+FORMAS E PROGRESSO DO ESTÁGIO</string>
+    <string name="howto_stages_title">FORMAS DAS FASES E PROGRESSO</string>
+    <string name="howto_stages_body">Escolha um dos campos de jogo em Configurações, incluindo Misto. O Mixed começa imediatamente com uma forma aleatória e muda para uma forma aleatória diferente após cada estágio. A cada fase que você passa, o jogo fica mais rápido.</string>
+    <string name="howto_continue_title">SALVAR E CONTINUAR</string>
+    <string name="howto_continue_body">Salve seu jogo em execução com o botão Voltar. O progresso do seu jogo é salvo e você pode continuar mais tarde. Se você alterar o tipo de campo de jogo, terá que recomeçar.
+PONTOS E RECORDES</string>
+    <string name="howto_highscore_title">PONTOS E CLASSIFICAÇÃO</string>
+    <string name="howto_highscore_body">O display ∑ mostra seus pontos. Grandes áreas aproximam você rapidamente do próximo estágio e preenchem sua pontuação rapidamente. Durante os primeiros 60 segundos, você ganha outro multiplicador de pontos. Na lista de recordes, você pode ver suas conquistas.</string>
+    <string name="howto_footer">LEMBRETE RÁPIDO
+• Observe a área e a meta na parte superior.
+• Os limites são seus pontos de planejamento mais seguros.
+• Uma rota curta e calma geralmente é melhor do que um movimento ganancioso.</string>
+    <string name="btn_newgame_page_l1">SUPER FÁCIL</string>
+    <string name="btn_newgame_page_l2">FÁCIL</string>
+    <string name="btn_newgame_page_l3">MÉDIO</string>
+    <string name="btn_newgame_page_l4">DURO</string>
+    <string name="btn_newgame_page_l5">SUPER DURO
+IDIOMA</string>
+    <string name="text_settings_language">DIFICULDADE</string>
+    <string name="text_settings_difficultie">TIPO</string>
+    <string name="text_settings_playfield_type">TIPO</string>
+    <string name="playfield_square">Quadrado
+Curva</string>
+    <string name="playfield_u_shape">Haltere</string>
+    <string name="playfield_h_shape">Cruz</string>
+    <string name="playfield_plus_shape">Cruz</string>
+    <string name="playfield_e_shape">Ehhhhhhh</string>
+    <string name="playfield_zigzag_shape">Ziguezague</string>
+    <string name="playfield_mixed">Misto</string>
+    <string name="text_settings_addfree">SEM ANÚNCIOS</string>
+    <string name="text_settings_addfree_sub">Obrigado por brincar com meu aplicativo.\nAqui você pode desativar o banner publicitário até a próxima vez que iniciar o aplicativo.</string>
+    <string name="text_settings_addfree_off">COM ADICIONAMENTOS</string>
+    <string name="text_settings_addfree_on">SEM ANÚNCIOS</string>
+    <string name="text_highscore_rank_header">#</string>
+    <string name="wordart_stage">ESTÁGIO %1$s
+Estágio</string>
+    <string name="wordart_stage_passed">concluído</string>
+    <string name="wordart_in">IN</string>
+    <string name="wordart_start">INICIAR</string>
+    <string name="wordart_continue">CONTINUAR</string>
+    <string name="game_mission_gold">: ouro
+Missão</string>
+    <string name="game_mission_catch">: capturar
+Missão</string>
+    <string name="game_mission_combo">: combinação x3
+Missão</string>
+    <string name="game_mission_capture">: grande área
+Missão</string>
+    <string name="game_mission_mini_capture">: mini captura
+Missão</string>
+    <string name="game_mission_edge_to_edge">: borda → borda</string>
+    <string name="game_note_gold_bonus">Ouro +%1$d</string>
+    <string name="game_note_combo_bonus">Combo x%1$d +%2$d
+Missão</string>
+    <string name="game_note_mission_bonus">+%1$d</string>
+    <string name="game_note_hunt_mode">Caça à mamba!</string>
+    <string name="text_dialog_gameover">Fim do jogo.\n\n</string>
+    <string name="text_dialog_gameover_heading">FIM DO JOGO</string>
+    <string name="text_dialog_gameover_summary1">Você terminou o jogo com pontos %1$d no %2$d. estágio!</string>
+    <string name="text_dialog_gameover_reason">Motivo: %1$s</string>
+    <string name="text_dialog_gameover_summary2">Este é o %1$d. coloque em sua lista pessoal de recordes!</string>
+    <string name="feedback_reason_mamba_hit">Mamba tocou em você</string>
+    <string name="feedback_mamba_hit_life_lost">Mamba tocou em você – vida perdida!</string>
+    <string name="feedback_mamba_hit_game_over">Mamba tocou em você – fim do jogo!</string>
+    <string name="feedback_net_eaten">Teia comida!</string>
+    <string name="feedback_trap_sticky">Armadilha pegajosa – você é mais lento!</string>
+    <string name="feedback_trap_cutter">Armadilha de tesoura – corte de teia!</string>
+    <string name="feedback_trap_reset">Vortex – de volta à fronteira!</string>
+    <string name="text_dialog_nohelp">A função de ajuda não está ativada! \n\nPode ser ativado em &quot;Configurações&quot; -&gt; &quot;Ajuda&quot;.\n\nEntão você pode usar este botão para preencher automaticamente os campos e os erros serão marcados em vermelho.\n\n</string>
+    <string name="text_btn_finish">OK
+Estágio</string>
+    <string name="text_meta_stage">Erros</string>
+    <string name="text_meta_mistakes">Hora</string>
+    <string name="text_meta_time">Tempo</string>
+    <string name="text_meta_open">Aberto
+Área</string>
+    <string name="text_occupied_area_percentage">: %1$s%%
+Área</string>
+    <string name="text_occupied_area_percentage_initial">: 0,0%
+Objetivo</string>
+    <string name="text_occupied_area_goal">: %1$s%%
+Meta</string>
+    <string name="text_occupied_area_goal_initial">: 0%
+Estágio</string>
+    <string name="text_stage_initial">: 1
+Estágio</string>
+    <string name="text_stage">:</string>
+    <string name="text_points">P:</string>
+    <string name="text_points_value">P: %1$d</string>
+    <string name="text_points_initial">P: 0</string>
+    <string name="text_lives">♥ %1$d</string>
+    <string name="text_lives_initial">♥ 0</string>
+    <string name="text_duration_initial">Hora: 00:00
+Hora</string>
+    <string name="text_duration">: %1$s</string>
+    <string name="text_highscore_title">RECORDE</string>
+    <string name="text_highscore_empty">Ainda sem pontuações.</string>
+    <string name="text_highscore_datetime">Data/Hora
+Pontos</string>
+    <string name="text_highscore_points_header">Pontos</string>
+    <string name="text_highscore_easy">FÁCIL</string>
+    <string name="text_highscore_medium">MÉDIO</string>
+    <string name="text_highscore_difficult">DIFÍCIL</string>
+    <string name="adfree_1">Pague 0,20€ SEM ANÚNCIOS</string>
+    <string name="adfree_2">Pague 0,50€ SEM ANÚNCIOS</string>
+    <string name="adfree_3">Pague 1,00€ SEM ANÚNCIOS</string>
+    <string name="adfree_4">Pague 2,00€ SEM ANÚNCIOS</string>
+    <string name="adfree_5">Pague 5,00€ SEM ANÚNCIOS</string>
+    <string name="adfree_6">Pague 10,00€ SEM ANÚNCIOS</string>
+</resources>

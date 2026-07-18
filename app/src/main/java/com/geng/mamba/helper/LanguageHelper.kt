@@ -4,47 +4,55 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
-private val availableLanguages = listOf("en", "de", "fr", "es")
+private val languageNamesByLocale = linkedMapOf(
+    "de" to "Deutsch",
+    "en" to "English",
+    "fr" to "Fran\u00E7ais",
+    "es" to "Espa\u00F1ol",
+    "zh" to "\u7B80\u4F53\u4E2D\u6587",
+    "hi" to "\u0939\u093F\u0928\u094D\u0926\u0940",
+    "ar" to "\u0627\u0644\u0639\u0631\u0628\u064A\u0629",
+    "bn" to "\u09AC\u09BE\u0982\u09B2\u09BE",
+    "pt" to "Portugu\u00EAs",
+    "ru" to "\u0420\u0443\u0441\u0441\u043A\u0438\u0439",
+    "ur" to "\u0627\u0631\u062F\u0648",
+    "id" to "Bahasa Indonesia",
+    "mr" to "\u092E\u0930\u093E\u0920\u0940",
+    "te" to "\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41",
+    "ja" to "\u65E5\u672C\u8A9E",
+    "tr" to "T\u00FCrk\u00E7e"
+)
 
-/**
- * Ermittelt den Anzeigenamen der Standardsprache aus der Geraete-Locale.
- */
-fun getDefaultLanguage(): String {
-    return when (Locale.getDefault().language.takeIf { it in availableLanguages }) {
-        "de" -> "Deutsch"
-        "fr" -> "Fran\u00E7ais"
-        "es" -> "Espa\u00F1ol"
-        else -> "English"
-    }
+private val localeTagsByLanguageName = languageNamesByLocale.entries.associate { (locale, name) ->
+    name to if (locale == "zh") "zh-CN" else locale
 }
 
-/**
- * Uebersetzt den gespeicherten Sprachnamen in einen stabilen Locale-Code.
- */
+/** Ermittelt einmalig die passende App-Sprache aus der Geraete-Locale. */
+fun getDefaultLanguage(): String {
+    return languageNamesByLocale[Locale.getDefault().language] ?: "English"
+}
+
+/** Uebersetzt den gespeicherten Sprachnamen in einen stabilen Locale-Code. */
 fun languageToLocale(language: String): String {
-    return when (language) {
-        "undefined" -> Locale.getDefault().language.takeIf { it in availableLanguages } ?: "en"
-        "Deutsch" -> "de"
-        "Fran\u00E7ais", "Fran\u00C3\u00A7ais" -> "fr"
-        "Espa\u00F1ol", "Espa\u00C3\u00B1ol" -> "es"
-        else -> "en"
+    if (language == "undefined") {
+        val deviceLanguage = Locale.getDefault().language
+        return if (deviceLanguage == "zh") "zh-CN"
+            else deviceLanguage.takeIf { it in languageNamesByLocale } ?: "en"
     }
+    return localeTagsByLanguageName[language]
+        ?: when (language) {
+            "Fran\u00C3\u00A7ais" -> "fr"
+            "Espa\u00C3\u00B1ol" -> "es"
+            else -> "en"
+        }
 }
 
 fun normalizedLanguageName(language: String): String {
-    return when (languageToLocale(language)) {
-        "de" -> "Deutsch"
-        "fr" -> "Fran\u00E7ais"
-        "es" -> "Espa\u00F1ol"
-        else -> "English"
-    }
+    val locale = languageToLocale(language).substringBefore('-')
+    return languageNamesByLocale[locale] ?: "English"
 }
 
 class LanguageHelper {
-    /**
-     * Setzt die AppCompat-Locale. Bei einer Aenderung wird die Activity automatisch neu erstellt,
-     * sodass alle Views Ressourcen aus dem passenden values-Ordner erhalten.
-     */
     fun changeLanguage(selectedLanguage: String): Boolean {
         val languageTag = languageToLocale(selectedLanguage)
         val currentTags = AppCompatDelegate.getApplicationLocales().toLanguageTags()

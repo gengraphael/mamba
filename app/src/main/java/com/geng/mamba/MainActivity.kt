@@ -21,7 +21,7 @@ class MainActivity : AppCompatActivity() {
      */
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
-        ConfigMainHelper().readLanguage(this)?.let { LanguageHelper().changeLanguage(it) }
+        LanguageHelper().changeLanguage(ConfigMainHelper().initializeLanguage(this))
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 

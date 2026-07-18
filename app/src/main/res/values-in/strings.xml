@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="btn_main_page_newgame">PERMAINAN BARU</string>
+    <string name="btn_main_page_continue">LANJUTKAN
+PENGATURAN</string>
+    <string name="btn_main_page_settings">PENGATURAN</string>
+    <string name="btn_main_page_highscore">skor tertinggi</string>
+    <string name="btn_main_page_howto">CARANYA</string>
+    <string name="howto_title">CARA BERMAIN</string>
+    <string name="howto_intro">Sepuluh langkah singkat menjelaskan semua yang Anda perlukan untuk kesuksesan pertama Anda.</string>
+    <string name="howto_goal_title">TUJUAN</string>
+    <string name="howto_goal_body">Pandu laba-laba dari satu batas ke batas lainnya. Kemudian jaring Anda tertutup dan Anda semakin dekat menuju kemenangan. Capai tujuan yang ditunjukkan di atas untuk maju satu putaran.</string>
+    <string name="howto_difficulty_title">KESULITAN &amp; KEHIDUPAN</string>
+    <string name="howto_difficulty_body" formatted="false">Pilih antara tingkat kesulitan MUDAH, SEDANG, dan KERAS. Semakin sulit tingkat kesulitannya, semakin banyak area yang harus Anda tangkap dengan laba-laba menggunakan jaring Anda, dan semakin sedikit nyawa yang Anda miliki.
+KONTROL &amp; PENANGKAPAN</string>
+    <string name="howto_controls_title">KONTROL &amp; PENANGKAPAN</string>
+    <string name="howto_controls_body">Gesek ke arah yang Anda inginkan agar laba-laba Anda bergerak. Seberangi area terbuka dan kembali ke batas untuk menutup jaring. Tip saya: “Jaring yang lebih besar menghasilkan lebih banyak poin.”</string>
+    <string name="howto_danger_title">PERHATIKAN MAMBA</string>
+    <string name="howto_danger_body">Hanya di perbatasan atau di area luar lapangan terbuka Anda aman dari Mamba. Jangan sentuh Mamba. Jika tidak, Anda akan kehilangan nyawa dan permainan mungkin akan berakhir. Mamba juga memakan jaring Anda saat masih belum selesai. Kemudian Anda harus kembali ke batas dan berputar lagi.
+PERANGKAT &amp; PERINGATAN</string>
+    <string name="howto_traps_title">JEBAKAN &amp; PERINGATAN</string>
+    <string name="howto_traps_body">Perangkap muncul di lapangan permainan. Jauhi mereka, karena mereka dapat memotong jaring Anda, memperlambat Anda, atau membuat Anda mendarat di suatu tempat di lapangan.</string>
+    <string name="howto_bonus_title">BONUS &amp; MISI</string>
+    <string name="howto_bonus_body">Zona penjarahan emas menawarkan poin ekstra yang berisiko. Jika Mamba menyentuhnya terlebih dahulu, ia akan menghilang. Menutup area secara berurutan akan menghasilkan kombo. Garis misi di area info atas menunjukkan tujuan yang berubah. Perhatikan baik-baik apa yang perlu Anda lakukan untuk mendapatkan poin tambahan.</string>
+    <string name="howto_pause_title">JEDA</string>
+    <string name="howto_pause_body">Ketuk dua kali layar Anda dengan cepat untuk beristirahat!
+BENTUK &amp; KEMAJUAN TAHAP</string>
+    <string name="howto_stages_title">BENTUK STAGE &amp; PROGRES</string>
+    <string name="howto_stages_body">Pilih salah satu playfield di Pengaturan, termasuk Campuran. Campuran dimulai dengan bentuk acak segera dan berubah menjadi bentuk acak yang berbeda setelah setiap tahapan. Dengan setiap tahap yang Anda lewati, permainan menjadi lebih cepat.</string>
+    <string name="howto_continue_title">SIMPAN &amp; LANJUTKAN</string>
+    <string name="howto_continue_body">Simpan game Anda yang sedang berjalan dengan tombol kembali. Kemajuan game Anda disimpan dan Anda dapat melanjutkannya nanti. Jika Anda mengubah jenis lapangan bermain, Anda harus memulai dari awal.</string>
+    <string name="howto_highscore_title">POIN &amp; SKOR TINGGI</string>
+    <string name="howto_highscore_body">Tampilan ∑ menunjukkan poin Anda. Area yang luas membuat Anda semakin dekat ke tahap berikutnya dan mengisi skor Anda dengan cepat. Selama 60 detik pertama, Anda mendapatkan pengganda poin lainnya. Di daftar skor tertinggi, Anda dapat melihat pencapaian Anda.</string>
+    <string name="howto_footer">PENGINGAT CEPAT
+• Perhatikan Area dan Sasaran di atas.
+• Batas adalah titik perencanaan teraman Anda.
+• Rute pendek yang tenang seringkali lebih baik daripada satu langkah serakah.</string>
+    <string name="btn_newgame_page_l1">SANGAT MUDAH</string>
+    <string name="btn_newgame_page_l2">MUDAH</string>
+    <string name="btn_newgame_page_l3">SEDANG</string>
+    <string name="btn_newgame_page_l4">KERAS</string>
+    <string name="btn_newgame_page_l5">SANGAT KERAS
+BAHASA</string>
+    <string name="text_settings_language">KESULITAN</string>
+    <string name="text_settings_difficultie">JENIS</string>
+    <string name="text_settings_playfield_type">TIPE</string>
+    <string name="playfield_square">Persegi
+Kurva</string>
+    <string name="playfield_u_shape">Lengkung</string>
+    <string name="playfield_h_shape">Halter</string>
+    <string name="playfield_plus_shape">Salib</string>
+    <string name="playfield_e_shape">Ehhhhhhhh</string>
+    <string name="playfield_zigzag_shape">Zigzag</string>
+    <string name="playfield_mixed">Campuran</string>
+    <string name="text_settings_addfree">BEBAS IKLAN</string>
+    <string name="text_settings_addfree_sub">Terima kasih telah bermain dengan aplikasi saya.\nDi sini Anda dapat menonaktifkan spanduk iklan hingga Anda memulai aplikasi berikutnya.</string>
+    <string name="text_settings_addfree_off">DENGAN TAMBAHAN</string>
+    <string name="text_settings_addfree_on">BEBAS IKLAN</string>
+    <string name="text_highscore_rank_header">#</string>
+    <string name="wordart_stage">TAHAP %1$s</string>
+    <string name="wordart_stage_passed">Tahap selesai</string>
+    <string name="wordart_in">MASUK</string>
+    <string name="wordart_start">MULAI</string>
+    <string name="wordart_continue">LANJUTKAN</string>
+    <string name="game_mission_gold">Misi: emas</string>
+    <string name="game_mission_catch">Misi: menangkap</string>
+    <string name="game_mission_combo">Misi: kombo x3</string>
+    <string name="game_mission_capture">Misi: area luas</string>
+    <string name="game_mission_mini_capture">Misi: tangkapan mini</string>
+    <string name="game_mission_edge_to_edge">Misi: tepi→tepi</string>
+    <string name="game_note_gold_bonus">Emas +%1$d
+Kombo</string>
+    <string name="game_note_combo_bonus">x%1$d +%2$d
+Misi</string>
+    <string name="game_note_mission_bonus">+%1$d</string>
+    <string name="game_note_hunt_mode">Perburuan mamba!</string>
+    <string name="text_dialog_gameover">Permainan Berakhir.\n\n
+PERMAINAN</string>
+    <string name="text_dialog_gameover_heading">BERAKHIR</string>
+    <string name="text_dialog_gameover_summary1">Anda menyelesaikan permainan dengan poin %1$d di %2$d. panggung!</string>
+    <string name="text_dialog_gameover_reason">Alasan: %1$s</string>
+    <string name="text_dialog_gameover_summary2">Ini adalah %1$d. tempatkan di daftar skor tertinggi pribadi Anda!</string>
+    <string name="feedback_reason_mamba_hit">Mamba menyentuhmu</string>
+    <string name="feedback_mamba_hit_life_lost">Mamba menyentuh Anda – nyawa hilang!</string>
+    <string name="feedback_mamba_hit_game_over">Mamba menyentuh Anda – permainan berakhir!</string>
+    <string name="feedback_net_eaten">Web dimakan!</string>
+    <string name="feedback_trap_sticky">Perangkap lengket – Anda lebih lambat!
+Perangkap gunting</string>
+    <string name="feedback_trap_cutter">– potongan jaring!</string>
+    <string name="feedback_trap_reset">Vortex – kembali ke batas!</string>
+    <string name="text_dialog_nohelp">Fungsi bantuan tidak diaktifkan! \n\nIni dapat diaktifkan di bawah &quot;Pengaturan&quot; -&gt; &quot;Bantuan&quot;.\n\nKemudian Anda dapat menggunakan tombol ini untuk mengisi kolom secara otomatis dan kesalahan akan ditandai dengan warna merah.\n\n</string>
+    <string name="text_btn_finish">Oke
+Tahap</string>
+    <string name="text_meta_stage">Kesalahan</string>
+    <string name="text_meta_mistakes">Kesalahan</string>
+    <string name="text_meta_time">Waktu</string>
+    <string name="text_meta_open">Terbuka</string>
+    <string name="text_occupied_area_percentage">Kawasan: %1$s%%</string>
+    <string name="text_occupied_area_percentage_initial">Kawasan: 0,0%</string>
+    <string name="text_occupied_area_goal">Sasaran: %1$s%%</string>
+    <string name="text_occupied_area_goal_initial">Sasaran: 0%</string>
+    <string name="text_stage_initial">Tahap: 1
+Tahap</string>
+    <string name="text_stage">:</string>
+    <string name="text_points">P:</string>
+    <string name="text_points_value">P: %1$d</string>
+    <string name="text_points_initial">P: 0</string>
+    <string name="text_lives">♥ %1$d</string>
+    <string name="text_lives_initial">♥ 0</string>
+    <string name="text_duration_initial">Waktu: 00:00</string>
+    <string name="text_duration">Waktu: %1$s</string>
+    <string name="text_highscore_title">skor tinggi</string>
+    <string name="text_highscore_empty">Belum ada skor.</string>
+    <string name="text_highscore_datetime">Tanggal/Waktu</string>
+    <string name="text_highscore_points_header">Poin</string>
+    <string name="text_highscore_easy">MUDAH</string>
+    <string name="text_highscore_medium">SEDANG</string>
+    <string name="text_highscore_difficult">SULIT</string>
+    <string name="adfree_1">Bayar 0,20€ untuk BEBAS IKLAN</string>
+    <string name="adfree_2">Bayar 0,50€ untuk BEBAS IKLAN</string>
+    <string name="adfree_3">Bayar 1,00€ untuk BEBAS IKLAN</string>
+    <string name="adfree_4">Bayar 2,00€ untuk BEBAS IKLAN</string>
+    <string name="adfree_5">Bayar 5,00€ untuk BEBAS IKLAN</string>
+    <string name="adfree_6">Bayar 10.00€ untuk BEBAS IKLAN</string>
+</resources>

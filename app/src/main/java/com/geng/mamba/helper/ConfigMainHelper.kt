@@ -235,6 +235,19 @@ class ConfigMainHelper{
     }
 
     /**
+     * Speichert beim ersten App-Start einmalig die passende Geraetesprache.
+     */
+    fun initializeLanguage(activity: Activity): String {
+        val preferences = activity.getSharedPreferences(preferenceName, Context.MODE_PRIVATE)
+        if (preferences.contains(preferenceKeyLanguage)) {
+            return preferences.getString(preferenceKeyLanguage, "English") ?: "English"
+        }
+        val initialLanguage = getDefaultLanguage()
+        preferences.edit().putString(preferenceKeyLanguage, initialLanguage).apply()
+        return initialLanguage
+    }
+
+    /**
      * Speichert die ausgewaehlte Sprache.
      */
     @SuppressLint("CommitPrefEdits")

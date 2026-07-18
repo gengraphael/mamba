@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="languages_array">
-        <item>Deutsch</item>
-        <item>English</item>
-        <item>Fran&#x00E7;ais</item>
-        <item>Espa&#x00F1;ol</item>
+        <item>Deutsch</item><item>English</item><item>Fran&#x00E7;ais</item><item>Espa&#x00F1;ol</item>
+        <item>&#x7B80;&#x4F53;&#x4E2D;&#x6587;</item><item>&#x0939;&#x093F;&#x0928;&#x094D;&#x0926;&#x0940;</item>
+        <item>&#x0627;&#x0644;&#x0639;&#x0631;&#x0628;&#x064A;&#x0629;</item><item>&#x09AC;&#x09BE;&#x0982;&#x09B2;&#x09BE;</item>
+        <item>Portugu&#x00EA;s</item><item>&#x0420;&#x0443;&#x0441;&#x0441;&#x043A;&#x0438;&#x0439;</item>
+        <item>&#x0627;&#x0631;&#x062F;&#x0648;</item><item>Bahasa Indonesia</item>
+        <item>&#x092E;&#x0930;&#x093E;&#x0920;&#x0940;</item><item>&#x0C24;&#x0C46;&#x0C32;&#x0C41;&#x0C17;&#x0C41;</item>
+        <item>&#x65E5;&#x672C;&#x8A9E;</item><item>T&#x00FC;rk&#x00E7;e</item>
     </string-array>
 </resources>
