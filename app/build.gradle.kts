@@ -6,14 +6,14 @@ plugins {
 
 android {
     namespace = "com.geng.mamba"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.geng.mamba"
+        applicationId = "com.rg.trapora"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 3
-        versionName = "1.0"
+        targetSdk = 37
+        versionCode = 4
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
