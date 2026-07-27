@@ -4,6 +4,8 @@ import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.geng.mamba.helper.ConfigMainHelper
 import com.geng.mamba.helper.LanguageHelper
 import com.geng.mamba.helper.Manager
@@ -16,6 +18,8 @@ class MainActivity : AppCompatActivity() {
 
     val manager: Manager = Manager(this)
 
+    private var gameImmersiveMode: Boolean = false
+
     /**
      * Initialisiert App-Kontext, Sprache, Schwierigkeit und die Hauptseite.
      */
@@ -25,7 +29,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 
-        keepLayoutBelowSystemBars()
+        applySystemBarMode()
 
         (SystemApplication.instance as SystemApplication).context = this
         (SystemApplication.instance as SystemApplication).density = resources.displayMetrics.density
@@ -52,22 +56,37 @@ class MainActivity : AppCompatActivity() {
      */
     override fun onResume() {
         super.onResume()
-        keepLayoutBelowSystemBars()
+        applySystemBarMode()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            keepLayoutBelowSystemBars()
+            applySystemBarMode()
         }
     }
 
-    /**
-     * Laesst Android Platz fuer Status- und Navigationsleiste reservieren, damit Buttons frei bleiben.
-     */
-    private fun keepLayoutBelowSystemBars(){
+    fun enterGameImmersiveMode() {
+        gameImmersiveMode = true
+        applySystemBarMode()
+    }
+
+    fun exitGameImmersiveMode() {
+        gameImmersiveMode = false
+        applySystemBarMode()
+    }
+
+    private fun applySystemBarMode() {
         supportActionBar?.hide()
         WindowCompat.setDecorFitsSystemWindows(window, true)
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        if (gameImmersiveMode) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.navigationBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.navigationBars())
+        }
     }
 
 }

@@ -2,6 +2,7 @@ package com.geng.mamba.helper
 
 import android.app.Activity
 import android.util.Log
+import com.geng.mamba.MainActivity
 import com.geng.mamba.R
 import com.geng.mamba.isAdfree
 import com.google.android.gms.ads.AdError
@@ -33,6 +34,7 @@ class Manager(private val activity: Activity) {
      * Oeffnet die Hauptseite, startet Bannerwerbung und zeigt optional eine Gameover-Werbung.
      */
     fun mainPage(){
+        (activity as? MainActivity)?.exitGameImmersiveMode()
         if (activeGameManager?.isGameActive() != true) {
             activeGameManager = null
         }

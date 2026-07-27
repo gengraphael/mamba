@@ -3,6 +3,7 @@ package com.geng.mamba.helper
 import android.app.Activity
 import android.os.Looper
 import android.util.TypedValue
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
@@ -10,6 +11,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.widget.TextViewCompat
+import com.geng.mamba.MainActivity
 import com.geng.mamba.R
 import com.geng.mamba.game.Gameplay
 import com.geng.mamba.game.StageConfig
@@ -54,6 +56,7 @@ class ManagerGame(private val activity: Activity) {
         ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
 
         // game page
+        (activity as? MainActivity)?.enterGameImmersiveMode()
         activity.setContentView(R.layout.game_page)
         MambaStyle.applyToTree(activity.window.decorView)
         configureResponsiveGameChrome()
@@ -93,10 +96,11 @@ class ManagerGame(private val activity: Activity) {
         }
 
 
-        // adds banner
+        // Reserve the fixed FULL_BANNER height before the playfield is measured.
+        adView = activity.findViewById(R.id.addGamePageView)
+        adView.visibility = if (isAdfree) View.GONE else View.VISIBLE
         if (!isAdfree){
             MobileAds.initialize(activity)
-            adView = activity.findViewById(R.id.addGamePageView)
             adJob = CoroutineScope(Dispatchers.Main).launch {
                 val adRequest = AdRequest.Builder().build()
                 adView.loadAd(adRequest)
