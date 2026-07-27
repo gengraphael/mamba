@@ -73,6 +73,12 @@ class ManagerGame(private val activity: Activity) {
         }
         val btn_back: ImageButton = activity.findViewById(R.id.btn_back)
         btn_back.setOnClickListener { leaveGame() }
+        val btnPause: ImageButton = activity.findViewById(R.id.btn_pause)
+        btnPause.setOnClickListener {
+            if (this::gp.isInitialized) {
+                gp.pauseGame()
+            }
+        }
         (activity as? AppCompatActivity)?.let { appCompatActivity ->
             systemBackCallback?.remove()
             systemBackCallback = object : OnBackPressedCallback(true) {
@@ -148,6 +154,14 @@ class ManagerGame(private val activity: Activity) {
                 params.setMargins(statMargin, statMargin, statMargin, statMargin)
                 textView.layoutParams = params
             }
+        }
+        val pauseButton: ImageButton = activity.findViewById(R.id.btn_pause)
+        val pauseVerticalPadding = MambaStyle.dp(activity, 3f, scale).coerceAtLeast(2)
+        pauseButton.setPadding(horizontalPadding, pauseVerticalPadding, horizontalPadding, pauseVerticalPadding)
+        (pauseButton.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+            params.height = chipHeight
+            params.setMargins(statMargin, statMargin, statMargin, statMargin)
+            pauseButton.layoutParams = params
         }
     }
 

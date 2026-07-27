@@ -72,6 +72,11 @@ class SpiderView(context: Context, attrs: AttributeSet?) : View(context, attrs) 
         color = 0xFFFFFFFF.toInt()
     }
 
+    private val stoppedIndicatorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = 0xCCFFFFFF.toInt()
+        strokeWidth = 3f
+    }
     private val legPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         color = 0xFF1B1B1B.toInt()

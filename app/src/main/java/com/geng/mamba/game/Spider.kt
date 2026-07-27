@@ -41,6 +41,8 @@ class Spider(
     @Volatile
     private var pausedByDoubleTap: Boolean = false
     @Volatile
+    private var linkedPauseActive: Boolean = false
+    @Volatile
     private var pausedByGame: Boolean = false
     @Volatile
     private var pendingPauseLikeDoubleTap: Boolean = false
@@ -803,9 +805,6 @@ class Spider(
 
     private var downX: Float = 0f
     private var downY: Float = 0f
-    private var lastTapUpTime: Long = 0L
-    private var lastTapX: Float = 0f
-    private var lastTapY: Float = 0f
     private var ignoreNextSingleFingerUp: Boolean = false
     /**
      * Registriert die Swipe-Steuerung fuer die Spinnenbewegung genau einmal.
@@ -823,9 +822,6 @@ class Spider(
             val viewConfiguration = ViewConfiguration.get(activity)
             val touchSlop = viewConfiguration.scaledTouchSlop.toFloat()
             val touchSlopSquared = touchSlop * touchSlop
-            val doubleTapSlop = viewConfiguration.scaledDoubleTapSlop.toFloat()
-            val doubleTapSlopSquared = doubleTapSlop * doubleTapSlop
-            val doubleTapTimeout = ViewConfiguration.getDoubleTapTimeout().toLong()
             getLayout()?.setOnTouchListener { _, event ->
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> {
@@ -836,7 +832,6 @@ class Spider(
 
                     MotionEvent.ACTION_POINTER_DOWN -> {
                         ignoreNextSingleFingerUp = true
-                        lastTapUpTime = 0L
                         true
                     }
 
@@ -855,16 +850,12 @@ class Spider(
                             val deltaY = downY - upY
 
                             if (isTapGesture(deltaX, deltaY, touchSlopSquared)) {
-                                if (isDoubleTapGesture(upX, upY, event.eventTime, doubleTapSlopSquared, doubleTapTimeout)) {
-                                    lastTapUpTime = 0L
-                                    pauseSpiderAtCurrentPoint()
+                                if (pausedByDoubleTap || waitingForSwipeToStart) {
+                                    resumeSpiderAfterSwipe()
                                 } else {
-                                    lastTapUpTime = event.eventTime
-                                    lastTapX = upX
-                                    lastTapY = upY
+                                    pauseSpiderAtCurrentPoint()
                                 }
                             } else if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                                lastTapUpTime = 0L
                                 if (deltaX > 0) {
                                     // Left swipe detected
                                     spiderMovementDirection = Masterdata.MoveDirection.WEST
@@ -874,7 +865,6 @@ class Spider(
                                 }
                                 resumeSpiderAfterSwipe()
                             } else {
-                                lastTapUpTime = 0L
                                 if (deltaY > 0) {
                                     // Up swipe detected
                                     spiderMovementDirection = Masterdata.MoveDirection.NORTH
@@ -889,7 +879,6 @@ class Spider(
                     }
 
                     MotionEvent.ACTION_CANCEL -> {
-                        lastTapUpTime = 0L
                         ignoreNextSingleFingerUp = false
                         true
                     }
@@ -909,48 +898,36 @@ class Spider(
     }
 
     /**
-     * Erkennt einen zweiten Tap in kurzer Zeit und nahe genug am ersten Tap.
-     */
-    private fun isDoubleTapGesture(
-        upX: Float,
-        upY: Float,
-        eventTime: Long,
-        doubleTapSlopSquared: Float,
-        doubleTapTimeout: Long
-    ): Boolean {
-        if (lastTapUpTime <= 0L) {
-            return false
-        }
-        val timeSinceLastTap = eventTime - lastTapUpTime
-        if (timeSinceLastTap !in 0L..doubleTapTimeout) {
-            return false
-        }
-        val tapDistanceX = upX - lastTapX
-        val tapDistanceY = upY - lastTapY
-        return tapDistanceX * tapDistanceX + tapDistanceY * tapDistanceY <= doubleTapSlopSquared
-    }
-
-    /**
      * Friert die Spinne ein, ohne den Spielstopp fuer Gameover oder Navigation zu verwenden.
      */
     fun pauseLikeDoubleTap() {
         if (pausedByGame) {
             return
         }
+        if (pausedByDoubleTap) {
+            if (!linkedPauseActive) {
+                linkedPauseActive = true
+                linkedMambaPauseCallback?.invoke(true)
+            }
+            return
+        }
         if (!moving) {
             pendingPauseLikeDoubleTap = true
             return
         }
-        pauseSpiderAtCurrentPoint()
+        pauseSpiderAtCurrentPoint(linkMamba = true)
     }
 
-    private fun pauseSpiderAtCurrentPoint() {
+    private fun pauseSpiderAtCurrentPoint(linkMamba: Boolean = false) {
         if (!moving || pausedByDoubleTap || pausedByGame) {
             return
         }
         pendingPauseLikeDoubleTap = false
         pausedByDoubleTap = true
-        linkedMambaPauseCallback?.invoke(true)
+        linkedPauseActive = linkMamba
+        if (linkMamba) {
+            linkedMambaPauseCallback?.invoke(true)
+        }
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
@@ -978,7 +955,10 @@ class Spider(
         waitingForSwipeToStart = false
         if (wasPausedByDoubleTap) {
             pausedByDoubleTap = false
-            linkedMambaPauseCallback?.invoke(false)
+            if (linkedPauseActive) {
+                linkedMambaPauseCallback?.invoke(false)
+            }
+            linkedPauseActive = false
         }
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
@@ -999,9 +979,10 @@ class Spider(
         pendingPauseLikeDoubleTap = false
         pausedByDoubleTap = false
         pausedByGame = false
-        if (wasPausedByDoubleTap) {
+        if (wasPausedByDoubleTap && linkedPauseActive) {
             linkedMambaPauseCallback?.invoke(false)
         }
+        linkedPauseActive = false
         if (this::spiderView.isInitialized) {
             activity.runOnUiThread {
                 if (this::spiderView.isInitialized) {
@@ -1021,6 +1002,7 @@ class Spider(
         pausedByDoubleTap = applyPendingPause
         pausedByGame = false
         if (applyPendingPause) {
+            linkedPauseActive = true
             linkedMambaPauseCallback?.invoke(true)
         }
         if (this::spiderView.isInitialized) {

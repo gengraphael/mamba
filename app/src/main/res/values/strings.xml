@@ -13,7 +13,7 @@
     <string name="howto_difficulty_title">DIFFICULTY &amp; LIVES</string>
     <string name="howto_difficulty_body" formatted="false">Choose between the difficulty levels EASY, MEDIUM and HARD. The harder the difficulty, the more area you must capture with the spider using your web, and the fewer lives you have.</string>
     <string name="howto_controls_title">CONTROL &amp; CAPTURE</string>
-    <string name="howto_controls_body">Swipe in the direction you want your spider to move. Cross open areas and make it back to a boundary to close a web. My tip: &#x201C;Larger webs earn more points.&#x201D;</string>
+    <string name="howto_controls_body">Swipe in the direction you want your spider to move. Tap once to stop only the spider while the game continues. Swipe or tap again to keep moving. Cross open areas and make it back to a boundary to close a web.</string>
     <string name="howto_danger_title">WATCH THE MAMBA</string>
     <string name="howto_danger_body">Only on a boundary or on areas outside the open field are you safe from the Mamba. Do not touch the Mamba. Otherwise you lose a life and the game may be over. The Mamba also eats your web while it is unfinished. Then you must return to a boundary and spin again.</string>
     <string name="howto_traps_title">TRAPS &amp; WARNINGS</string>
@@ -21,7 +21,8 @@
     <string name="howto_bonus_title">BONUS &amp; MISSIONS</string>
     <string name="howto_bonus_body">Gold loot zones offer risky extra points. If the Mamba touches one first, it disappears. Closing areas in quick succession builds a combo. The mission line in the top info area shows a changing goal. Pay close attention to what you need to do for extra points.</string>
     <string name="howto_pause_title">PAUSE</string>
-    <string name="howto_pause_body">Quickly double-tap your screen to get a breather!</string>
+    <string name="howto_pause_body">Use the pause button to pause the entire game.</string>
+    <string name="text_btn_pause">Pause game</string>
     <string name="howto_stages_title">STAGE SHAPES &amp; PROGRESS</string>
     <string name="howto_stages_body">Choose one of the playfields in Settings, including Mixed. Mixed starts with a random shape right away and changes to a different random shape after every stage. With every stage you pass, the game gets faster.</string>
     <string name="howto_continue_title">SAVE &amp; CONTINUE</string>

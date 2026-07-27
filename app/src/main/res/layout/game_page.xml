@@ -99,6 +99,22 @@
             app:layout_constraintBottom_toBottomOf="@id/text_points"
             app:layout_constraintTop_toTopOf="@id/text_points" />
 
+        <ImageButton
+            android:id="@+id/btn_pause"
+            style="@style/MambaStat"
+            android:layout_height="24dp"
+            android:background="@drawable/mamba_pause_chip"
+            android:contentDescription="@string/text_btn_pause"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/text_mission"
+            app:layout_constraintHorizontal_chainStyle="spread"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text_points"
+            app:srcCompat="@drawable/mamba_pause_button" />
+
         <TextView
             android:id="@+id/text_mission"
             style="@style/MambaStat"
@@ -107,7 +123,8 @@
             android:text="@string/game_mission_capture"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintHorizontal_weight="2"
+            app:layout_constraintStart_toEndOf="@id/btn_pause"
             app:layout_constraintTop_toBottomOf="@id/text_points" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 

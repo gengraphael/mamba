@@ -13,7 +13,7 @@
     <string name="howto_difficulty_title">SCHWIERIGKEIT &amp; LEBEN</string>
     <string name="howto_difficulty_body" formatted="false">W&#x00E4;hle zwischen den Schwierigkeitsstufen EASY, MEDIUM und HARD. Je schwieriger die Stufe ist, desto mehr Fl&#x00E4;che musst du mit der Spinne durch dein Netz erobern und desto weniger Leben hast du.</string>
     <string name="howto_controls_title">STEUERUNG &amp; EROBERN</string>
-    <string name="howto_controls_body">Wische in die Richtung, in die deine Spinne laufen soll. Durchquere freie Fl&#x00E4;chen und rette dich bis zum Rand, um ein Netz zu schlie&#x00DF;en. Mein Tipp: &#x201E;Gr&#x00F6;&#x00DF;ere Netze bringen mehr Punkte.&#x201C;</string>
+    <string name="howto_controls_body">Wische in die Richtung, in die deine Spinne laufen soll. Tippe einmal, damit nur die Spinne stehen bleibt, w&#x00E4;hrend das Spiel weiterl&#x00E4;uft. Wische oder tippe erneut, um weiterzulaufen. Erreiche wieder einen Rand, um ein Netz zu schlie&#x00DF;en.</string>
     <string name="howto_danger_title">ACHTE AUF DIE MAMBA</string>
     <string name="howto_danger_body">Nur am Rand oder auf Fl&#x00E4;chen au&#x00DF;erhalb der freien Spielfl&#x00E4;che bist du sicher vor der Mamba. Du darfst die Mamba nicht ber&#x00FC;hren. Sonst verlierst du ein Leben und das Spiel k&#x00F6;nnte vorbei sein. Die Mamba frisst auch dein Netz, solange du noch nicht fertig bist. Dann musst du zur&#x00FC;ck zum Rand und wieder neu spinnen.</string>
     <string name="howto_traps_title">FALLEN &amp; WARNUNGEN</string>
@@ -21,7 +21,8 @@
     <string name="howto_bonus_title">BONUS &amp; MISSIONEN</string>
     <string name="howto_bonus_body">Goldene Beute-Zonen bringen riskante Extra-Punkte. Ber&#x00FC;hrt die Mamba eine davon zuerst, verschwindet sie. Schlie&#x00DF;t du Fl&#x00E4;chen schnell hintereinander, baust du eine Combo auf. Die Missionszeile oben im Infobereich zeigt ein wechselndes Ziel. Achte gut darauf, was du f&#x00FC;r Extra-Punkte tun musst.</string>
     <string name="howto_pause_title">PAUSIEREN</string>
-    <string name="howto_pause_body">Tippe zweimal schnell auf dein Display, um eine Verschnaufpause zu bekommen!</string>
+    <string name="howto_pause_body">Mit der Pausentaste h&#x00E4;ltst du das gesamte Spiel an.</string>
+    <string name="text_btn_pause">Spiel pausieren</string>
     <string name="howto_stages_title">STAGE-FORMEN &amp; FORTSCHRITT</string>
     <string name="howto_stages_body">W&#x00E4;hle in den Einstellungen ein Spielfeld aus, darunter Mixed. Bei Mixed startet sofort eine zuf&#x00E4;llige Form und nach jeder Stage folgt garantiert eine andere zuf&#x00E4;llige Form. Mit jeder gewonnenen Stage wird das Spiel schneller.</string>
     <string name="howto_continue_title">SPEICHERN &amp; FORTSETZEN</string>
