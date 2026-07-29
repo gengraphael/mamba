@@ -1128,6 +1128,7 @@ object Masterdata {
         }
     }
 
+    @Synchronized
     fun startGameTimer(activity: Activity, restoredDurationMillis: Long = 0L) {
         gameStartedAtMillis = SystemClock.elapsedRealtime() - restoredDurationMillis.coerceAtLeast(0L)
         pausedStartedAtMillis = 0L
@@ -1136,6 +1137,7 @@ object Masterdata {
         updateDurationText(activity)
     }
 
+    @Synchronized
     fun pauseGameTimer(activity: Activity? = null) {
         if (gameStartedAtMillis == 0L || pausedStartedAtMillis != 0L) {
             return
@@ -1146,6 +1148,7 @@ object Masterdata {
         activity?.let { updateDurationText(it) }
     }
 
+    @Synchronized
     fun resumeGameTimer(activity: Activity? = null) {
         if (gameStartedAtMillis == 0L || pausedStartedAtMillis == 0L) {
             return
@@ -1156,6 +1159,7 @@ object Masterdata {
         activity?.let { updateDurationText(it) }
     }
 
+    @Synchronized
     fun stopGameTimer(activity: Activity? = null) {
         gameDurationMillis = currentGameDurationMillis()
         gameStartedAtMillis = 0L
@@ -1165,6 +1169,7 @@ object Masterdata {
         activity?.let { updateDurationText(it) }
     }
 
+    @Synchronized
     fun startStageTimer(restoredStageDurationMillis: Long = 0L) {
         val duration = restoredStageDurationMillis.coerceAtLeast(0L)
         stageStartedAtMillis = SystemClock.elapsedRealtime() - duration
@@ -1177,6 +1182,7 @@ object Masterdata {
         }
     }
 
+    @Synchronized
     fun currentStageDurationMillis(): Long {
         if (stageStartedAtMillis == 0L) {
             return stageDurationMillis.coerceAtLeast(0L)
@@ -1201,6 +1207,7 @@ object Masterdata {
             ).coerceIn(STAGE_POINT_BONUS_END_MULTIPLIER, STAGE_POINT_BONUS_START_MULTIPLIER)
     }
 
+    @Synchronized
     private fun pauseStageTimer() {
         if (stageStartedAtMillis == 0L || stagePausedStartedAtMillis != 0L) {
             return
@@ -1209,6 +1216,7 @@ object Masterdata {
         stagePausedStartedAtMillis = SystemClock.elapsedRealtime()
     }
 
+    @Synchronized
     private fun resumeStageTimer() {
         if (stageStartedAtMillis == 0L || stagePausedStartedAtMillis == 0L) {
             return
@@ -1217,6 +1225,7 @@ object Masterdata {
         stagePausedStartedAtMillis = 0L
     }
 
+    @Synchronized
     private fun stopStageTimer() {
         stageDurationMillis = currentStageDurationMillis()
         stageStartedAtMillis = 0L
@@ -1224,6 +1233,7 @@ object Masterdata {
         stageAccumulatedPausedMillis = 0L
     }
 
+    @Synchronized
     fun currentGameDurationMillis(): Long {
         if (gameStartedAtMillis == 0L) {
             return gameDurationMillis.coerceAtLeast(0L)
@@ -1247,6 +1257,7 @@ object Masterdata {
         }
     }
 
+    @Synchronized
     private fun resetGameTimer() {
         gameStartedAtMillis = 0L
         pausedStartedAtMillis = 0L

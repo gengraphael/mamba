@@ -10,9 +10,7 @@ import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlin.properties.Delegates
 import kotlin.random.Random
 
 
@@ -38,6 +36,13 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     @Volatile
     var initialized: Boolean = false
     private val walkGeneration = AtomicInteger(0)
+    private val pendingVisualUpdate = LatestPendingUpdate<MambaVisualUpdate>()
+
+    private data class MambaVisualUpdate(
+        val generation: Int,
+        val position: Point,
+        val speedMultiplier: Double,
+    )
 //    private var width:Int = 0
 //    private var height:Int = 0
 //    private var minx:Int = 0
@@ -63,17 +68,15 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     private var initialDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.EAST
     @Volatile
     private var huntModeUntilMillis: Long = 0L
-    private var speedMultiplier = 1.0
-    private var speedTransitionStartMultiplier = 1.0
-    private var speedTargetMultiplier = 1.0
-    private var speedPhaseStartedAtMillis = SystemClock.elapsedRealtime()
-    private var speedPhaseDurationMillis = randomSpeedHoldDurationMillis()
-    private var speedPhase = SpeedPhase.HOLDING
 
-
-    var currentStage: Stage by Delegates.observable(currentStage) { _, _, _ ->
-        resetMamba()
-    }
+    @Volatile
+    private var stageState: Stage = currentStage
+    var currentStage: Stage
+        get() = stageState
+        set(value) {
+            stageState = value
+            resetMamba()
+        }
     private fun getLayout(): RelativeLayout? {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
     }
@@ -82,6 +85,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
      * Setzt die Mamba auf eine zufaellige Startposition und startet ihre Bewegung wieder.
      */
     fun resetMamba(){
+        walkGeneration.incrementAndGet()
         if (!this::mambapoint.isInitialized) {
             return
         }
@@ -330,7 +334,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
             //if (Masterdata.writelog){
             //    Log.d("Mamba", "gp - Mamba: move ${LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"))}")
             //}
-            val startTimestamp = System.currentTimeMillis()
+            val startTimestamp = SystemClock.elapsedRealtime()
             val visualSpeedMultiplier = currentSpeedMultiplier()
             val distance = mambaStepCalculation(visualSpeedMultiplier).second
             var movex = 0
@@ -377,17 +381,13 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 val visualTargetPosition = targetPosition.deepCopy()
 
 
-                activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    if (!isActiveWalkGeneration(generation) || !this::mambapoint.isInitialized) {
-                        return@Runnable
-                    }
-                    //movedots(mambapoint.circleX-distance, mambapoint.circleY)
-                    mambapoint.setSpeedMultiplier(visualSpeedMultiplier)
-                    mambapoint.updatePosition(
-                        visualTargetPosition.x.toFloat(),
-                        visualTargetPosition.y.toFloat()
+                enqueueMambaVisualUpdate(
+                    MambaVisualUpdate(
+                        generation = generation,
+                        position = visualTargetPosition,
+                        speedMultiplier = visualSpeedMultiplier,
                     )
-                })
+                )
 
                 if (isActiveWalkGeneration(generation) && this::callback.isInitialized) {
                     callback.movement(
@@ -426,7 +426,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
                 return
             }
 
-            val diffStartEnd =  System.currentTimeMillis() - startTimestamp
+            val diffStartEnd =  SystemClock.elapsedRealtime() - startTimestamp
             val remainingSleep = speed-diffStartEnd
             if(remainingSleep>0){
                 Thread.sleep(remainingSleep)
@@ -434,6 +434,35 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         }
     }
 
+    private fun enqueueMambaVisualUpdate(update: MambaVisualUpdate) {
+        if (!pendingVisualUpdate.offer(update)) {
+            return
+        }
+        postMambaVisualDrain()
+    }
+
+    private fun postMambaVisualDrain() {
+        val layout = getLayout()
+        if (layout == null) {
+            pendingVisualUpdate.discardAll()
+            return
+        }
+        layout.post { drainMambaVisualUpdate() }
+    }
+
+    private fun drainMambaVisualUpdate() {
+        val update = pendingVisualUpdate.takeLatest()
+        if (
+            update != null && isActiveWalkGeneration(update.generation) &&
+            this::mambapoint.isInitialized
+        ) {
+            mambapoint.setSpeedMultiplier(update.speedMultiplier)
+            mambapoint.updatePosition(update.position.x.toFloat(), update.position.y.toFloat())
+        }
+        if (pendingVisualUpdate.releaseAndShouldReschedule()) {
+            postMambaVisualDrain()
+        }
+    }
     /**
      * Berechnet die maximal moegliche Wegstrecke bis zum Spielfeldrand in einer Richtung.
      */
@@ -555,53 +584,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
      * Liefert einen weich und linear veraenderten Faktor rund um das Stage-Grundtempo.
      * Jede Zielgeschwindigkeit wird hoechstens drei Sekunden gehalten.
      */
-    private fun currentSpeedMultiplier(nowMillis: Long = SystemClock.elapsedRealtime()): Double {
-        val phaseElapsed = (nowMillis - speedPhaseStartedAtMillis).coerceAtLeast(0L)
-        when (speedPhase) {
-            SpeedPhase.HOLDING -> {
-                if (phaseElapsed >= speedPhaseDurationMillis) {
-                    speedTransitionStartMultiplier = speedMultiplier
-                    speedTargetMultiplier = nextSpeedTarget(speedMultiplier)
-                    speedPhase = SpeedPhase.TRANSITIONING
-                    speedPhaseStartedAtMillis = nowMillis
-                    speedPhaseDurationMillis = Random.nextLong(
-                        MIN_SPEED_TRANSITION_DURATION_MILLIS,
-                        MAX_SPEED_TRANSITION_DURATION_MILLIS + 1L
-                    )
-                }
-            }
-            SpeedPhase.TRANSITIONING -> {
-                val progress = (phaseElapsed.toDouble() / speedPhaseDurationMillis.toDouble())
-                    .coerceIn(0.0, 1.0)
-                speedMultiplier = speedTransitionStartMultiplier +
-                    (speedTargetMultiplier - speedTransitionStartMultiplier) * progress
-                if (progress >= 1.0) {
-                    speedMultiplier = speedTargetMultiplier
-                    speedPhase = SpeedPhase.HOLDING
-                    speedPhaseStartedAtMillis = nowMillis
-                    speedPhaseDurationMillis = randomSpeedHoldDurationMillis()
-                }
-            }
-        }
-        return speedMultiplier.coerceIn(MIN_SPEED_MULTIPLIER, MAX_SPEED_MULTIPLIER)
-    }
-
-    private fun nextSpeedTarget(currentMultiplier: Double): Double {
-        repeat(8) {
-            val candidate = Random.nextDouble(MIN_SPEED_MULTIPLIER, MAX_SPEED_MULTIPLIER)
-            if (abs(candidate - currentMultiplier) >= MIN_SPEED_TARGET_DIFFERENCE) {
-                return candidate
-            }
-        }
-        return if (currentMultiplier >= 1.0) MIN_SPEED_MULTIPLIER else MAX_SPEED_MULTIPLIER
-    }
-
-    private fun randomSpeedHoldDurationMillis(): Long {
-        return Random.nextLong(
-            MIN_SPEED_HOLD_DURATION_MILLIS,
-            MAX_SPEED_HOLD_DURATION_MILLIS + 1L
-        )
-    }
+    private fun currentSpeedMultiplier(): Double = 1.0
 
     private fun minimumTravelDistancePx(): Int {
         return GameVisualTuning.mambaMinimumTravelPx()
@@ -674,6 +657,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
      */
     fun stopMamba() {
         walkGeneration.incrementAndGet()
+        pendingVisualUpdate.discardAll()
         moving = false
         pausedByGame = false
         pausedBySpider = false
@@ -690,12 +674,12 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         }
         huntModeUntilMillis = maxOf(
             huntModeUntilMillis,
-            System.currentTimeMillis() + durationMillis
+            SystemClock.elapsedRealtime() + durationMillis
         )
     }
 
     private fun isHuntModeActive(): Boolean {
-        return System.currentTimeMillis() < huntModeUntilMillis
+        return SystemClock.elapsedRealtime() < huntModeUntilMillis
     }
 
     /**
@@ -762,20 +746,8 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         }
     }
 
-    private enum class SpeedPhase {
-        HOLDING,
-        TRANSITIONING
-    }
-
     private companion object {
         const val SPIDER_SEARCH_CHANCE = 0.40
         const val ESCAPE_DISTANCE_EPSILON_PX = 0.5
-        const val MIN_SPEED_MULTIPLIER = 0.80
-        const val MAX_SPEED_MULTIPLIER = 1.20
-        const val MIN_SPEED_TARGET_DIFFERENCE = 0.04
-        const val MIN_SPEED_HOLD_DURATION_MILLIS = 250L
-        const val MAX_SPEED_HOLD_DURATION_MILLIS = 3_000L
-        const val MIN_SPEED_TRANSITION_DURATION_MILLIS = 600L
-        const val MAX_SPEED_TRANSITION_DURATION_MILLIS = 1_500L
     }
 }

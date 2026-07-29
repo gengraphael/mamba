@@ -65,8 +65,10 @@ class Gameplay(
     private val isCutCheckInProgress = AtomicBoolean(false)
     private val isOccupiedCheckInProgress = AtomicBoolean(false)
     private val isCatchedCheckInProgress = AtomicBoolean(false)
-    private val movementCheckScheduled = AtomicBoolean(false)
+    private val pendingMovementCheck = LatestPendingUpdate<MovementCheck>()
+    private data class MovementCheck(val mambaPosition: Point, val spiderPosition: Point)
     private val spiderNetClosureInProgress = AtomicBoolean(false)
+    private val netInteractionArbiter = NetInteractionArbiter()
     private val mambaCollisionResolving = AtomicBoolean(false)
     private val movementExecutor = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "mamba-gameplay-checks").apply {
@@ -141,14 +143,19 @@ class Gameplay(
                 val movementEnd = currentPosition.deepCopy()
                 try {
                     movementExecutor.execute {
-                        if (!active || paused || mambaCollisionResolving.get() || spiderNetClosureInProgress.get()) {
+                        if (!active || paused || mambaCollisionResolving.get()) {
                             return@execute
                         }
-                        if (isCutCheckInProgress.compareAndSet(false, true)) {
-                            try {
-                                cutSpiderLineByMamba(movementStart, movementEnd)
-                            } finally {
-                                isCutCheckInProgress.set(false)
+                        netInteractionArbiter.tryCut {
+                            if (!active || paused || mambaCollisionResolving.get()) {
+                                return@tryCut
+                            }
+                            if (isCutCheckInProgress.compareAndSet(false, true)) {
+                                try {
+                                    cutSpiderLineByMamba(movementStart, movementEnd)
+                                } finally {
+                                    isCutCheckInProgress.set(false)
+                                }
                             }
                         }
                 }
@@ -156,51 +163,9 @@ class Gameplay(
                     return true
                 }
             }
-            if (!movementCheckScheduled.compareAndSet(false, true)) {
-                return true
-            }
-            try {
-                movementExecutor.execute {
-                try {
-                    if (!active || paused || mambaCollisionResolving.get()) {
-                        return@execute
-                    }
-                    val netClosureActive = spiderNetClosureInProgress.get()
-                    // check if the mamba catched the spider
-                    if(!netClosureActive && active && !paused && isCatchedCheckInProgress.compareAndSet(false, true)){
-                        try {
-                            if (checkCatched(mambaPositionForChecks, spiderPositionForChecks)) {
-                                val currentMambaPosition = Masterdata.mambaPosition.deepCopy()
-                                val currentSpiderPosition = Masterdata.spiderPosition.deepCopy()
-                                if (checkCatched(currentMambaPosition, currentSpiderPosition)) {
-                                    handleMambaSpiderCollision()
-                                }
-                            }
-                        } finally {
-                            isCatchedCheckInProgress.set(false)
-                        }
-                    }
-
-                    // check if the spider occupied enough of the playfield to get the next stage
-                    if (!netClosureActive && active && !paused && isOccupiedCheckInProgress.compareAndSet(false, true)){
-                        try {
-                            Masterdata.grantLastLifeBonusIfEligible(activity)
-                            if(checkOccupied()){
-                                handleOccupied()
-                            }
-                        } finally {
-                            isOccupiedCheckInProgress.set(false)
-                        }
-                    }
-                } catch (e: Exception){
-                    print("Exception: "+e)
-                } finally {
-                    movementCheckScheduled.set(false)
-                }
-                }
-            } catch (e: RejectedExecutionException) {
-                movementCheckScheduled.set(false)
-                return true
+            val movementCheck = MovementCheck(mambaPositionForChecks, spiderPositionForChecks)
+            if (pendingMovementCheck.offer(movementCheck)) {
+                submitLatestMovementCheck()
             }
             return true
         }
@@ -212,11 +177,16 @@ class Gameplay(
             if (!active || paused || resumeCountdownRunning || mambaCollisionResolving.get()) {
                 return false
             }
+            if (!netInteractionArbiter.tryBeginClosure()) {
+                return false
+            }
             if (!spiderNetClosureInProgress.compareAndSet(false, true)) {
+                netInteractionArbiter.finishClosure()
                 return false
             }
             if (!active || paused || resumeCountdownRunning || mambaCollisionResolving.get()) {
                 spiderNetClosureInProgress.set(false)
+                netInteractionArbiter.finishClosure()
                 return false
             }
             return true
@@ -224,8 +194,9 @@ class Gameplay(
 
         override fun completeSpiderNetClosure(closed: Boolean) {
             spiderNetClosureInProgress.set(false)
+            netInteractionArbiter.finishClosure()
             if (closed) {
-                movementCheckScheduled.set(false)
+                pendingMovementCheck.discardAll()
             }
         }
 
@@ -234,6 +205,58 @@ class Gameplay(
         }
     }
 
+    private fun submitLatestMovementCheck() {
+        try {
+            movementExecutor.execute {
+                val check = pendingMovementCheck.takeLatest()
+                try {
+                    if (
+                        check == null || !active || paused || mambaCollisionResolving.get() ||
+                        spiderNetClosureInProgress.get()
+                    ) {
+                        return@execute
+                    }
+                    if (isCatchedCheckInProgress.compareAndSet(false, true)) {
+                        try {
+                            val snapshotHit = checkCatched(check.mambaPosition, check.spiderPosition)
+                            val currentMambaPosition = Masterdata.mambaPosition.deepCopy()
+                            val currentSpiderPosition = Masterdata.spiderPosition.deepCopy()
+                            val currentHit = checkCatched(currentMambaPosition, currentSpiderPosition)
+                            if (
+                                shouldResolveSpiderCatch(
+                                    snapshotHit = snapshotHit,
+                                    currentHit = currentHit,
+                                    netClosureActive = spiderNetClosureInProgress.get(),
+                                )
+                            ) {
+                                handleMambaSpiderCollision()
+                            }
+                        } finally {
+                            isCatchedCheckInProgress.set(false)
+                        }
+                    }
+                    if (active && !paused && isOccupiedCheckInProgress.compareAndSet(false, true)) {
+                        try {
+                            Masterdata.grantLastLifeBonusIfEligible(activity)
+                            if (checkOccupied()) {
+                                handleOccupied()
+                            }
+                        } finally {
+                            isOccupiedCheckInProgress.set(false)
+                        }
+                    }
+                } catch (_: Exception) {
+                    // A failed check must never terminate movement or leave an atomic guard set.
+                } finally {
+                    if (pendingMovementCheck.releaseAndShouldReschedule()) {
+                        submitLatestMovementCheck()
+                    }
+                }
+            }
+        } catch (_: RejectedExecutionException) {
+            pendingMovementCheck.discardAll()
+        }
+    }
     /**
      * Pausiert das Spiel und zeigt das Pause-Overlay.
      */
@@ -717,6 +740,9 @@ class Gameplay(
         Masterdata.stopGameTimer(activity)
         mainHandler.removeCallbacks(durationTicker)
         movementExecutor.shutdownNow()
+        pendingMovementCheck.discardAll()
+        spiderNetClosureInProgress.set(false)
+        netInteractionArbiter.finishClosure()
         hidePauseOverlay()
         mamba.stopMamba()
         spider.stopSpider()

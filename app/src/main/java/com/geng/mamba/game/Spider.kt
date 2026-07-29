@@ -2,6 +2,7 @@ package com.geng.mamba.game
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.widget.RelativeLayout
@@ -14,7 +15,6 @@ import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
-import kotlin.properties.Delegates
 
 
 enum class BorderSide { LEFT, RIGHT, TOP, BOTTOM, NONE }
@@ -50,8 +50,18 @@ class Spider(
     private var waitingForSwipeToStart: Boolean = false
     @Volatile
     private var stickyTrapUntilMillis: Long = 0L
+    @Volatile
     private var spiderMovementDirection: Masterdata.MoveDirection = Masterdata.MoveDirection.WEST
     private var spiderNetsView: SpiderNetsView? = null
+    private val visualGeneration = LatestMovementGeneration()
+    private val pendingVisualUpdate = LatestPendingUpdate<SpiderVisualUpdate>()
+
+    private data class SpiderVisualUpdate(
+        val generation: Long,
+        val position: Point,
+        val moveX: Float,
+        val moveY: Float,
+    )
 
     @Volatile
     var isSpiderInitialized: Boolean = false
@@ -60,10 +70,15 @@ class Spider(
     lateinit var callback: MovementCallback
     var linkedMambaPauseCallback: ((Boolean) -> Unit)? = null
 
-    var currentStage: Stage by Delegates.observable(currentStage) { _, _, _ ->
-        Masterdata.occupiedAreaPercentageLast=0.0
-        resetSpider()
-    }
+    @Volatile
+    private var stageState: Stage = currentStage
+    var currentStage: Stage
+        get() = stageState
+        set(value) {
+            stageState = value
+            Masterdata.occupiedAreaPercentageLast = 0.0
+            resetSpider()
+        }
 
     private fun getLayout(): RelativeLayout? {
         return activity.findViewById<RelativeLayout>(R.id.layout_game_main_view)
@@ -142,6 +157,7 @@ class Spider(
      * Setzt Spinne, Netzlinie und Startbewegung fuer eine neue Stage zurueck.
      */
     fun resetSpider(){
+        visualGeneration.next()
         clearTrapEffects()
         resetSpiderNets()
         resetSpiderWayLine()
@@ -159,6 +175,7 @@ class Spider(
     }
 
     fun respawnOnRandomBorder() {
+        visualGeneration.next()
         clearTrapEffects()
         resetSpiderWayLine()
         Masterdata.clearSpiderWayPoints()
@@ -300,6 +317,7 @@ class Spider(
      * Uebernimmt eine gespeicherte Spinnenposition und aktualisiert die View.
      */
     fun setPosition(position: Point) {
+        visualGeneration.next()
         if (!this::spiderView.isInitialized) {
             return
         }
@@ -357,7 +375,7 @@ class Spider(
                 Thread.sleep(16)
                 continue
             }
-            val startTimestamp = System.currentTimeMillis()
+            val startTimestamp = SystemClock.elapsedRealtime()
             val currentSpiderSpeed = currentStage.currentSpiderSpeed(Masterdata.currentStageDurationMillis())
             val distance = MoveUtil.speedCalculation(
                 Masterdata.totalWidth,
@@ -496,18 +514,14 @@ class Spider(
                     Masterdata.clearSpiderWayPoints()
                 }
 
-                activity.runOnUiThread(kotlinx.coroutines.Runnable {
-                    if (!moving || !this::spiderView.isInitialized) {
-                        return@Runnable
-                    }
-                    // redraw spider and its current trail in the same UI turn
-                    spiderView.setMovementVector(moveX, moveY)
-                    spiderView.updatePosition(
-                        currentSpiderPosition.x.toFloat(),
-                        currentSpiderPosition.y.toFloat()
+                enqueueSpiderVisualUpdate(
+                    SpiderVisualUpdate(
+                        generation = visualGeneration.current(),
+                        position = currentSpiderPosition.deepCopy(),
+                        moveX = moveX,
+                        moveY = moveY,
                     )
-                    drawSpiderWayLine()
-                })
+                )
 
 
                 // check if spider is again at the border and then fill the polygone
@@ -546,7 +560,7 @@ class Spider(
             }
 
 
-            val diffStartEnd =  System.currentTimeMillis() - startTimestamp
+            val diffStartEnd =  SystemClock.elapsedRealtime() - startTimestamp
             val effectiveSpeed = (speed * currentStickyDelayMultiplier()).roundToLong()
             val remainingSleep = effectiveSpeed-diffStartEnd
             if(remainingSleep>0){
@@ -555,6 +569,36 @@ class Spider(
         }
     }
 
+    private fun enqueueSpiderVisualUpdate(update: SpiderVisualUpdate) {
+        if (!pendingVisualUpdate.offer(update)) {
+            return
+        }
+        postSpiderVisualDrain()
+    }
+
+    private fun postSpiderVisualDrain() {
+        val layout = getLayout()
+        if (layout == null) {
+            pendingVisualUpdate.discardAll()
+            return
+        }
+        layout.post { drainSpiderVisualUpdate() }
+    }
+
+    private fun drainSpiderVisualUpdate() {
+        val update = pendingVisualUpdate.takeLatest()
+        if (
+            update != null && moving && visualGeneration.isCurrent(update.generation) &&
+            this::spiderView.isInitialized
+        ) {
+            spiderView.setMovementVector(update.moveX, update.moveY)
+            spiderView.updatePosition(update.position.x.toFloat(), update.position.y.toFloat())
+            drawSpiderWayLine()
+        }
+        if (pendingVisualUpdate.releaseAndShouldReschedule()) {
+            postSpiderVisualDrain()
+        }
+    }
     /**
      * Berechnet neue Punkte aus dem zuletzt gewonnenen Flaechenfortschritt.
      */
@@ -593,7 +637,7 @@ class Spider(
      * Verlangsamt die Spinne kurzzeitig, ohne die Schrittweite zu veraendern.
      */
     fun applyStickyTrap(durationMillis: Long) {
-        val untilMillis = System.currentTimeMillis() + durationMillis.coerceAtLeast(0L)
+        val untilMillis = SystemClock.elapsedRealtime() + durationMillis.coerceAtLeast(0L)
         stickyTrapUntilMillis = maxOf(stickyTrapUntilMillis, untilMillis)
     }
 
@@ -602,7 +646,7 @@ class Spider(
     }
 
     private fun currentStickyDelayMultiplier(): Double {
-        return if (System.currentTimeMillis() < stickyTrapUntilMillis) {
+        return if (SystemClock.elapsedRealtime() < stickyTrapUntilMillis) {
             1.85
         } else {
             1.0
@@ -974,6 +1018,7 @@ class Spider(
      * Stoppt die Spinnenbewegung und deaktiviert die Bewegungsanimation.
      */
     fun stopSpider() {
+        visualGeneration.next()
         moving = false
         val wasPausedByDoubleTap = pausedByDoubleTap
         pendingPauseLikeDoubleTap = false
