@@ -8,6 +8,7 @@ import android.view.ViewConfiguration
 import android.widget.RelativeLayout
 import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.random.Random
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -55,6 +56,12 @@ class Spider(
     private var spiderNetsView: SpiderNetsView? = null
     private val visualGeneration = LatestMovementGeneration()
     private val pendingVisualUpdate = LatestPendingUpdate<SpiderVisualUpdate>()
+    private val walkGeneration = LatestMovementGeneration()
+    private val walkStartLock = Any()
+    private val activeWalkThread = AtomicReference<Thread?>(null)
+    private val worldStateCommitGate = LifecycleCommitGate()
+    private val pointsCommitGate = LifecycleCommitGate()
+    private val movementLifecycleTransition = MovementLifecycleTransition()
 
     private data class SpiderVisualUpdate(
         val generation: Long,
@@ -175,25 +182,32 @@ class Spider(
     }
 
     fun respawnOnRandomBorder() {
-        visualGeneration.next()
-        clearTrapEffects()
-        resetSpiderWayLine()
-        Masterdata.clearSpiderWayPoints()
-        Masterdata.setSpiderWayLineUnbiten(true)
-        val (spawnPosition, outwardDirection) = safeRandomBoundarySpawn()
-        Masterdata.spiderPosition = spawnPosition
-        spiderMovementDirection = outwardDirection
-        waitForNextSwipe()
-        addPoint2SpiderWay(Masterdata.spiderPosition)
+        val (respawnPosition, respawnGeneration) = worldStateCommitGate.runIfOpen {
+            val generation = visualGeneration.next()
+            clearTrapEffects()
+            resetSpiderWayLine()
+            Masterdata.clearSpiderWayPoints()
+            Masterdata.setSpiderWayLineUnbiten(true)
+            val (spawnPosition, outwardDirection) = safeRandomBoundarySpawn()
+            Masterdata.spiderPosition = spawnPosition
+            spiderMovementDirection = outwardDirection
+            waitForNextSwipe()
+            addPoint2SpiderWay(Masterdata.spiderPosition)
+            spawnPosition.deepCopy() to generation
+        } ?: return
 
         activity.runOnUiThread {
-            if (!this::spiderView.isInitialized) {
+            if (
+                !visualGeneration.isCurrent(respawnGeneration) ||
+                !moving ||
+                !this::spiderView.isInitialized
+            ) {
                 return@runOnUiThread
             }
             spiderView.setMovementVector(0f, 0f)
             spiderView.updatePosition(
-                Masterdata.spiderPosition.x.toFloat(),
-                Masterdata.spiderPosition.y.toFloat()
+                respawnPosition.x.toFloat(),
+                respawnPosition.y.toFloat()
             )
             ensureSpiderNetsView()
         }
@@ -335,176 +349,226 @@ class Spider(
     }
 
     /**
-     * Startet die Bewegungssteuerung und bewegt die Spinne fortlaufend.
+     * Startet genau eine aktuelle Bewegungssteuerung. Ein neuer Starter macht den alten
+     * generationsbasiert ungueltig, bevor einer der beiden World-State schreiben darf.
      */
     @SuppressLint("ClickableViewAccessibility")
     fun walk() {
-        touchMovementGeastureListener()
-
-        // move until wall
-        while (moving){
-            moveSpider()
+        val currentThread = Thread.currentThread()
+        val expectedGeneration = synchronized(walkStartLock) {
+            val generation = walkGeneration.next()
+            activeWalkThread.getAndSet(currentThread)
+                ?.takeIf { it !== currentThread }
+                ?.interrupt()
+            generation
+        }
+        try {
+            touchMovementGeastureListener()
+            while (
+                moving &&
+                walkGeneration.isCurrent(expectedGeneration) &&
+                !currentThread.isInterrupted
+            ) {
+                if (pausedByDoubleTap || pausedByGame || waitingForSwipeToStart) {
+                    Thread.sleep(16L)
+                    continue
+                }
+                val remainingSleep = moveSpiderStep(expectedGeneration)
+                if (remainingSleep > 0L) {
+                    Thread.sleep(remainingSleep)
+                }
+            }
+        } catch (_: InterruptedException) {
+            currentThread.interrupt()
+        } finally {
+            activeWalkThread.compareAndSet(currentThread, null)
         }
     }
 
-    /**
-     * Fuehrt die naechsten Spinnen-Schritte aus und aktualisiert Netzlinie, Punkte und Kollisionen.
-     */
-    private fun moveSpider() {
-        if (!moving || !this::spiderView.isInitialized) {
-            return
+    /** Fuehrt hoechstens einen begrenzten, atomaren World-State-Schritt aus. */
+    private fun moveSpiderStep(expectedGeneration: Long): Long {
+        if (
+            !moving ||
+            !walkGeneration.isCurrent(expectedGeneration) ||
+            !this::spiderView.isInitialized
+        ) {
+            return 0L
         }
-        val speed = MoveUtil.speedCalculation(
+        val startedAtMillis = SystemClock.elapsedRealtime()
+        val baseSpeedMillis = MoveUtil.speedCalculation(
             Masterdata.totalWidth,
             Masterdata.totalHeight,
             currentStage.spiderspeed
         ).first
 
-        var isBoundary = false
-        var isBoundaryPrevious = false
+        return worldStateCommitGate.runIfOpen {
+            if (
+                !moving ||
+                !walkGeneration.isCurrent(expectedGeneration) ||
+                pausedByDoubleTap ||
+                pausedByGame ||
+                waitingForSwipeToStart ||
+                !this::spiderView.isInitialized
+            ) {
+                return@runIfOpen 0L
+            }
 
-        while (true){
-            if (!moving) {
-                return
-            }
-            if (pausedByDoubleTap || pausedByGame) {
-                Thread.sleep(16)
-                continue
-            }
-            if (waitingForSwipeToStart) {
-                Thread.sleep(16)
-                continue
-            }
-            val startTimestamp = SystemClock.elapsedRealtime()
-            val currentSpiderSpeed = currentStage.currentSpiderSpeed(Masterdata.currentStageDurationMillis())
+            val currentSpiderSpeed = currentStage.currentSpiderSpeed(
+                Masterdata.currentStageDurationMillis()
+            )
             val distance = MoveUtil.speedCalculation(
                 Masterdata.totalWidth,
                 Masterdata.totalHeight,
                 currentSpiderSpeed
             ).second
-            var movex = 0
-            var movey = 0
+            var moveX = 0
+            var moveY = 0
             when (spiderMovementDirection) {
                 Masterdata.MoveDirection.NORTH -> {
-                    if (Masterdata.spiderPosition.y > minimalYSpider){
-                        movex = 0
-                        movey = -distance
+                    if (Masterdata.spiderPosition.y > minimalYSpider) {
+                        moveY = -distance
                     }
-                    if (Masterdata.spiderPosition.x==maximalXSpider || Masterdata.spiderPosition.x==minimalXSpider){
+                    if (
+                        Masterdata.spiderPosition.x == maximalXSpider ||
+                        Masterdata.spiderPosition.x == minimalXSpider
+                    ) {
                         Masterdata.clearSpiderWayPoints()
                     }
                 }
+
                 Masterdata.MoveDirection.SOUTH -> {
-                    if (Masterdata.spiderPosition.y < maximalYSpider){
-                        movex = 0
-                        movey = distance
+                    if (Masterdata.spiderPosition.y < maximalYSpider) {
+                        moveY = distance
                     }
-                    if (Masterdata.spiderPosition.x==maximalXSpider || Masterdata.spiderPosition.x==minimalXSpider){
+                    if (
+                        Masterdata.spiderPosition.x == maximalXSpider ||
+                        Masterdata.spiderPosition.x == minimalXSpider
+                    ) {
                         Masterdata.clearSpiderWayPoints()
                     }
                 }
+
                 Masterdata.MoveDirection.EAST -> {
-                    if (Masterdata.spiderPosition.x < maximalXSpider){
-                        movex = distance
-                        movey = 0
+                    if (Masterdata.spiderPosition.x < maximalXSpider) {
+                        moveX = distance
                     }
-                    if (Masterdata.spiderPosition.y==minimalYSpider || Masterdata.spiderPosition.y==maximalYSpider){
+                    if (
+                        Masterdata.spiderPosition.y == minimalYSpider ||
+                        Masterdata.spiderPosition.y == maximalYSpider
+                    ) {
                         Masterdata.clearSpiderWayPoints()
                     }
                 }
+
                 Masterdata.MoveDirection.WEST -> {
-                    if (Masterdata.spiderPosition.x > minimalXSpider){
-                        movex = -distance
-                        movey = 0
+                    if (Masterdata.spiderPosition.x > minimalXSpider) {
+                        moveX = -distance
                     }
-                    if (Masterdata.spiderPosition.y==minimalYSpider || Masterdata.spiderPosition.y==maximalYSpider){
+                    if (
+                        Masterdata.spiderPosition.y == minimalYSpider ||
+                        Masterdata.spiderPosition.y == maximalYSpider
+                    ) {
                         Masterdata.clearSpiderWayPoints()
                     }
                 }
             }
 
-
-            if (movex!=0 || movey!=0){
-                if (!moving || !this::spiderView.isInitialized) {
-                    return
+            if (moveX != 0 || moveY != 0) {
+                if (!moving || !walkGeneration.isCurrent(expectedGeneration)) {
+                    return@runIfOpen 0L
                 }
-
                 val previousSpiderPosition = Masterdata.spiderPosition.deepCopy()
                 val boundarySegments = Masterdata.closureBoundarySegmentsSnapshot()
-                isBoundaryPrevious = isClosureBoundaryPoint(previousSpiderPosition, boundarySegments)
-                if (isBoundaryPrevious && !Masterdata.hasSpiderWayPoints()) {
+                val wasOnBoundary = isClosureBoundaryPoint(
+                    previousSpiderPosition,
+                    boundarySegments
+                )
+                if (wasOnBoundary && !Masterdata.hasSpiderWayPoints()) {
                     addPoint2SpiderWay(previousSpiderPosition)
                 }
                 val targetPosition = Point(
-                    Masterdata.spiderPosition.x + movex,
-                    Masterdata.spiderPosition.y + movey
+                    Masterdata.spiderPosition.x + moveX,
+                    Masterdata.spiderPosition.y + moveY
                 )
+                targetPosition.x = targetPosition.x.coerceIn(minimalXSpider, maximalXSpider)
+                targetPosition.y = targetPosition.y.coerceIn(minimalYSpider, maximalYSpider)
 
-                // check if mamba is not outside of limits
-                if(targetPosition.x>maximalXSpider){
-                    targetPosition.x=maximalXSpider
-                }
-                if(targetPosition.x<minimalXSpider){
-                    targetPosition.x=minimalXSpider
-                }
-                if(targetPosition.y>maximalYSpider){
-                    targetPosition.y=maximalYSpider
-                }
-                if(targetPosition.y<minimalYSpider){
-                    targetPosition.y=minimalYSpider
-                }
-
-                if (!isBoundaryPrevious) {
-                    findFirstClosureIntersection(previousSpiderPosition, targetPosition, boundarySegments)?.let { intersection ->
+                if (!wasOnBoundary) {
+                    findFirstClosureIntersection(
+                        previousSpiderPosition,
+                        targetPosition,
+                        boundarySegments
+                    )?.let { intersection ->
                         targetPosition.x = intersection.x
                         targetPosition.y = intersection.y
                     }
                 }
+                if (!moving || !walkGeneration.isCurrent(expectedGeneration)) {
+                    return@runIfOpen 0L
+                }
 
                 Masterdata.spiderPosition = targetPosition.deepCopy()
-
-                val moveX = (targetPosition.x - previousSpiderPosition.x).toFloat()
-                val moveY = (targetPosition.y - previousSpiderPosition.y).toFloat()
-                isBoundary = isClosureBoundaryPoint(Masterdata.spiderPosition, boundarySegments)
-                val currentSpiderPosition = Masterdata.spiderPosition.deepCopy()
-                val isInsidePlayableArea = Masterdata.isPointInsidePlayableArea(currentSpiderPosition)
+                val actualMoveX = (targetPosition.x - previousSpiderPosition.x).toFloat()
+                val actualMoveY = (targetPosition.y - previousSpiderPosition.y).toFloat()
+                val isOnBoundary = isClosureBoundaryPoint(targetPosition, boundarySegments)
+                val currentSpiderPosition = targetPosition.deepCopy()
+                val isInsidePlayableArea = Masterdata.isPointInsidePlayableArea(
+                    currentSpiderPosition
+                )
                 val isInsideOccupiedArea = Masterdata.isPointInsideSpiderOccupiedRegion(
                     currentSpiderPosition
                 )
-                if (isBoundaryPrevious && isBoundary) {
+                if (wasOnBoundary && isOnBoundary) {
                     Masterdata.clearSpiderWayPoints()
                 }
 
-                val mayCloseNetOnThisMove = Masterdata.isSpiderWayLineUnbiten() &&
+                val mayCloseNet = Masterdata.isSpiderWayLineUnbiten() &&
                     Masterdata.hasSpiderWayPoints() &&
-                    isBoundary &&
-                    !isBoundaryPrevious
-                val reservesNetClosure = mayCloseNetOnThisMove &&
+                    isOnBoundary &&
+                    !wasOnBoundary
+                val reservesNetClosure = mayCloseNet &&
                     moving &&
+                    walkGeneration.isCurrent(expectedGeneration) &&
                     this::callback.isInitialized &&
-                    callback.tryReserveSpiderNetClosure(
-                        previousSpiderPosition,
-                        currentSpiderPosition
-                    )
-                val canTryCloseNetOnThisMove = mayCloseNetOnThisMove &&
+                    try {
+                        callback.tryReserveSpiderNetClosure(
+                            previousSpiderPosition,
+                            currentSpiderPosition
+                        )
+                    } catch (_: Exception) {
+                        // If reservation state is ambiguous, resolve the step in favour of the spider.
+                        true
+                    }
+                val canTryCloseNet = mayCloseNet &&
                     (!this::callback.isInitialized || reservesNetClosure)
 
-                // callback e.g. check clash of spider and mamba
-                if (moving && this::callback.isInitialized && !reservesNetClosure) {
-                    val shouldContinueMove = callback.movement(
-                        CallbackCaller.Spider,
-                        previousSpiderPosition,
-                        currentSpiderPosition
-                    )
+                if (
+                    moving &&
+                    walkGeneration.isCurrent(expectedGeneration) &&
+                    this::callback.isInitialized &&
+                    !reservesNetClosure
+                ) {
+                    val shouldContinueMove = try {
+                        callback.movement(
+                            CallbackCaller.Spider,
+                            previousSpiderPosition,
+                            currentSpiderPosition
+                        )
+                    } catch (_: Exception) {
+                        true
+                    }
                     if (!shouldContinueMove) {
-                        continue
+                        return@runIfOpen remainingSpiderStepDelay(
+                            baseSpeedMillis,
+                            startedAtMillis
+                        )
                     }
                 }
-                // save the current point for the polygone filling
+
                 val lineIsUnbiten = Masterdata.isSpiderWayLineUnbiten()
                 if (!lineIsUnbiten) {
                     Masterdata.clearSpiderWayPoints()
-                    if (isBoundary) {
+                    if (isOnBoundary) {
                         Masterdata.setSpiderWayLineUnbiten(true)
                         addPoint2SpiderWay(currentSpiderPosition)
                     }
@@ -518,57 +582,71 @@ class Spider(
                     SpiderVisualUpdate(
                         generation = visualGeneration.current(),
                         position = currentSpiderPosition.deepCopy(),
-                        moveX = moveX,
-                        moveY = moveY,
+                        moveX = actualMoveX,
+                        moveY = actualMoveY,
                     )
                 )
 
-
-                // check if spider is again at the border and then fill the polygone
-                if (canTryCloseNetOnThisMove) {
+                if (canTryCloseNet) {
                     var closedNet = false
                     try {
                         if (
                             Masterdata.spiderWayPointCount() > 1 &&
                             moving &&
+                            walkGeneration.isCurrent(expectedGeneration) &&
                             Masterdata.isSpiderWayLineUnbiten() &&
                             fillSpiderNet()
                         ) {
                             closedNet = true
+                            // A persisted region and its reward form one transaction. Lifecycle stop
+                            // already waits for this world-state step before closing the points gate.
                             updatePoints()
                             Masterdata.setSpiderWayLineUnbiten(true)
-                            Masterdata.drawBoarder(activity)
+                            try {
+                                Masterdata.drawBoarder(activity)
+                            } catch (_: Exception) {
+                                // Board rendering is optional after the committed region and points.
+                            }
                         }
                     } finally {
                         if (reservesNetClosure && this::callback.isInitialized) {
-                            callback.completeSpiderNetClosure(closedNet)
+                            try {
+                                callback.completeSpiderNetClosure(closedNet)
+                            } catch (_: Exception) {
+                                // The next closure attempt can recover; never strand the walk thread.
+                            }
                         }
                     }
-                    if (reservesNetClosure && moving && this::callback.isInitialized) {
-                        callback.movement(
-                            CallbackCaller.Spider,
-                            previousSpiderPosition,
-                            currentSpiderPosition
-                        )
+                    if (
+                        reservesNetClosure &&
+                        moving &&
+                        walkGeneration.isCurrent(expectedGeneration) &&
+                        this::callback.isInitialized
+                    ) {
+                        try {
+                            callback.movement(
+                                CallbackCaller.Spider,
+                                previousSpiderPosition,
+                                currentSpiderPosition
+                            )
+                        } catch (_: Exception) {
+                            // Collision/UI checks are optional after a successfully committed step.
+                        }
                     }
                 }
             }
 
-
-            if(!moving){
-                return
-            }
-
-
-            val diffStartEnd =  SystemClock.elapsedRealtime() - startTimestamp
-            val effectiveSpeed = (speed * currentStickyDelayMultiplier()).roundToLong()
-            val remainingSleep = effectiveSpeed-diffStartEnd
-            if(remainingSleep>0){
-                Thread.sleep(remainingSleep)
-            }
-        }
+            remainingSpiderStepDelay(baseSpeedMillis, startedAtMillis)
+        } ?: 0L
     }
 
+    private fun remainingSpiderStepDelay(baseSpeedMillis: Long, startedAtMillis: Long): Long {
+        val elapsedMillis = (SystemClock.elapsedRealtime() - startedAtMillis).coerceAtLeast(0L)
+        val targetDelayMillis = (
+            baseSpeedMillis * currentStickyDelayMultiplier()
+        ).roundToLong().coerceAtLeast(0L)
+        return (targetDelayMillis - elapsedMillis).coerceAtLeast(0L)
+    }
     private fun enqueueSpiderVisualUpdate(update: SpiderVisualUpdate) {
         if (!pendingVisualUpdate.offer(update)) {
             return
@@ -602,35 +680,75 @@ class Spider(
     /**
      * Berechnet neue Punkte aus dem zuletzt gewonnenen Flaechenfortschritt.
      */
-    private fun updatePoints() {
-        val currentOccupiedAreaPercentage = Masterdata.occupiedAreaPercentage
-        val deltaOccupiedArea = (currentOccupiedAreaPercentage - Masterdata.occupiedAreaPercentageLast).coerceAtLeast(0.0)
-        val stageMultiplier = 1.0 + (ln(currentStage.spiderspeed.toDouble() + 1.0) / 5.0)
-        val progressMultiplier = 1.0 + (currentOccupiedAreaPercentage / 100.0)
-        val stepMultiplier = 1.0 + (deltaOccupiedArea / 10.0)
+    private data class CommittedNetReward(
+        val reward: SpiderNetReward,
+        val totalPoints: Int
+    )
 
-        val earnedPoints = if (deltaOccupiedArea > 0.0) {
-            (
-                deltaOccupiedArea *
-                    10.0 *
-                    stageMultiplier *
-                    progressMultiplier *
-                    stepMultiplier *
-                    Masterdata.currentStagePointMultiplier()
-                )
-        } else {
-            0.0
-        }
+    private fun updatePoints(expectedWalkGeneration: Long? = null) {
+        val committed = pointsCommitGate.runIfOpen {
+            if (
+                expectedWalkGeneration != null &&
+                (!moving || !walkGeneration.isCurrent(expectedWalkGeneration))
+            ) {
+                return@runIfOpen null
+            }
+            val currentOccupiedAreaPercentage = Masterdata.occupiedAreaPercentage
+            val deltaOccupiedArea = (
+                currentOccupiedAreaPercentage - Masterdata.occupiedAreaPercentageLast
+            ).coerceAtLeast(0.0)
+            val stageMultiplier = 1.0 + (ln(currentStage.spiderspeed.toDouble() + 1.0) / 5.0)
+            val progressMultiplier = 1.0 + (currentOccupiedAreaPercentage / 100.0)
+            val stepMultiplier = 1.0 + (deltaOccupiedArea / 10.0)
 
-        val basePoints = earnedPoints.roundToInt()
-        val pointsToAdd = if (this::callback.isInitialized) {
-            callback.onSpiderNetClosed(deltaOccupiedArea, basePoints)
-        } else {
-            basePoints
+            val earnedPoints = if (deltaOccupiedArea > 0.0) {
+                (
+                    deltaOccupiedArea *
+                        10.0 *
+                        stageMultiplier *
+                        progressMultiplier *
+                        stepMultiplier *
+                        Masterdata.currentStagePointMultiplier()
+                    )
+            } else {
+                0.0
+            }
+            val basePoints = earnedPoints
+                .takeIf { it.isFinite() && it > 0.0 }
+                ?.coerceAtMost(Int.MAX_VALUE.toDouble())
+                ?.roundToInt()
+                ?: 0
+            val reward = if (this::callback.isInitialized) {
+                safeSpiderNetReward(basePoints) {
+                    callback.onSpiderNetClosed(deltaOccupiedArea, basePoints)
+                }
+            } else {
+                SpiderNetReward(basePoints)
+            }
+            val awardedPoints = reward.awardedPoints.coerceAtLeast(basePoints)
+            val committedTotalPoints = (
+                Masterdata.totalPoints.coerceAtLeast(0).toLong() + awardedPoints.toLong()
+            ).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            Masterdata.totalPoints = committedTotalPoints
+            Masterdata.occupiedAreaPercentageLast = currentOccupiedAreaPercentage
+            CommittedNetReward(
+                reward = reward.copy(awardedPoints = awardedPoints),
+                totalPoints = committedTotalPoints
+            )
+        } ?: return
+
+        try {
+            Masterdata.updatePointsText(activity, committed.totalPoints)
+        } catch (_: Exception) {
+            // A stale or detached HUD must never roll back an already committed net reward.
         }
-        Masterdata.totalPoints += pointsToAdd.coerceAtLeast(0)
-        Masterdata.occupiedAreaPercentageLast = currentOccupiedAreaPercentage
-        Masterdata.updatePointsText(activity, Masterdata.totalPoints)
+        if (this::callback.isInitialized) {
+            try {
+                callback.onSpiderNetRewardCommitted(committed.reward)
+            } catch (_: Exception) {
+                // Visual anchoring and feedback are optional after the state commit.
+            }
+        }
     }
 
     /**
@@ -1018,48 +1136,79 @@ class Spider(
      * Stoppt die Spinnenbewegung und deaktiviert die Bewegungsanimation.
      */
     fun stopSpider() {
-        visualGeneration.next()
-        moving = false
-        val wasPausedByDoubleTap = pausedByDoubleTap
-        pendingPauseLikeDoubleTap = false
-        pausedByDoubleTap = false
-        pausedByGame = false
-        if (wasPausedByDoubleTap && linkedPauseActive) {
-            linkedMambaPauseCallback?.invoke(false)
-        }
-        linkedPauseActive = false
-        if (this::spiderView.isInitialized) {
-            activity.runOnUiThread {
-                if (this::spiderView.isInitialized) {
-                    spiderView.setMoving(false)
+        movementLifecycleTransition.stopAndClose(
+            stopMovement = {
+                val lifecycleGeneration = visualGeneration.next()
+                synchronized(walkStartLock) {
+                    moving = false
+                    walkGeneration.next()
+                    activeWalkThread.getAndSet(null)?.interrupt()
                 }
+                val wasPausedByDoubleTap = pausedByDoubleTap
+                pendingPauseLikeDoubleTap = false
+                pausedByDoubleTap = false
+                pausedByGame = false
+                if (wasPausedByDoubleTap && linkedPauseActive) {
+                    linkedMambaPauseCallback?.invoke(false)
+                }
+                linkedPauseActive = false
+                if (this::spiderView.isInitialized) {
+                    activity.runOnUiThread {
+                        if (
+                            visualGeneration.isCurrent(lifecycleGeneration) &&
+                            !moving &&
+                            this::spiderView.isInitialized
+                        ) {
+                            spiderView.setMoving(false)
+                        }
+                    }
+                }
+            },
+            closeCommits = {
+                worldStateCommitGate.closeAndAwait()
+                pointsCommitGate.closeAndAwait()
             }
-        }
+        )
     }
 
     /**
      * Gibt die Spinnenbewegung frei und aktiviert die Bewegungsanimation.
      */
     fun startSpider() {
-        val applyPendingPause = pendingPauseLikeDoubleTap
-        pendingPauseLikeDoubleTap = false
-        moving = true
-        pausedByDoubleTap = applyPendingPause
-        pausedByGame = false
-        if (applyPendingPause) {
-            linkedPauseActive = true
-            linkedMambaPauseCallback?.invoke(true)
-        }
-        if (this::spiderView.isInitialized) {
-            activity.runOnUiThread {
+        movementLifecycleTransition.openAndStart(
+            openCommits = {
+                worldStateCommitGate.reopen()
+                pointsCommitGate.reopen()
+            },
+            startMovement = {
+                val lifecycleGeneration = visualGeneration.next()
+                val applyPendingPause = pendingPauseLikeDoubleTap
+                pendingPauseLikeDoubleTap = false
+                synchronized(walkStartLock) {
+                    moving = true
+                }
+                pausedByDoubleTap = applyPendingPause
+                pausedByGame = false
+                if (applyPendingPause) {
+                    linkedPauseActive = true
+                    linkedMambaPauseCallback?.invoke(true)
+                }
                 if (this::spiderView.isInitialized) {
-                    spiderView.setMoving(!waitingForSwipeToStart && !pausedByDoubleTap)
-                    if (waitingForSwipeToStart || pausedByDoubleTap) {
-                        spiderView.setMovementVector(0f, 0f)
+                    activity.runOnUiThread {
+                        if (
+                            visualGeneration.isCurrent(lifecycleGeneration) &&
+                            moving &&
+                            this::spiderView.isInitialized
+                        ) {
+                            spiderView.setMoving(!waitingForSwipeToStart && !pausedByDoubleTap)
+                            if (waitingForSwipeToStart || pausedByDoubleTap) {
+                                spiderView.setMovementVector(0f, 0f)
+                            }
+                        }
                     }
                 }
             }
-        }
+        )
     }
 
     /**

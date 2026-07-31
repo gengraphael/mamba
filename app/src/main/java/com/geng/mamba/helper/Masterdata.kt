@@ -18,6 +18,7 @@ import com.geng.mamba.game.Point
 import com.geng.mamba.game.GameLine
 import com.geng.mamba.game.GameNet
 import com.geng.mamba.game.GameVisualTuning
+import com.geng.mamba.game.NetClosureVisualAnchor
 import com.geng.mamba.game.PlayfieldType
 import com.geng.mamba.game.boarderratio
 import com.geng.mamba.game.createPlayfieldPolygon
@@ -405,6 +406,39 @@ object Masterdata {
         return synchronized(spiderStateLock) {
             spiderClosedNetRegions.map { region -> Region(region) }
         }
+    }
+    /**
+     * Liefert einen garantiert innerhalb liegenden Effektanker und die Bounds des letzten Netzes.
+     * Unter dem State-Lock wird nur eine Region kopiert; die Rechtecksuche laeuft danach lock-frei.
+     */
+    fun latestSpiderClosedNetVisualAnchorSnapshot(): NetClosureVisualAnchor? {
+        val latestRegion = synchronized(spiderStateLock) {
+            spiderClosedNetRegions.lastOrNull()?.let { region -> Region(region) }
+        } ?: return null
+        val bounds = Rect()
+        if (!latestRegion.getBounds(bounds)) {
+            return null
+        }
+
+        val iterator = RegionIterator(latestRegion)
+        val rect = Rect()
+        val bestRect = Rect()
+        var bestArea = -1L
+        while (iterator.next(rect)) {
+            val area = rect.width().toLong() * rect.height().toLong()
+            if (area > bestArea) {
+                bestArea = area
+                bestRect.set(rect)
+            }
+        }
+        if (bestArea <= 0L) {
+            return null
+        }
+        return NetClosureVisualAnchor(
+            center = Point(bestRect.centerX(), bestRect.centerY()),
+            widthPx = bounds.width(),
+            heightPx = bounds.height()
+        )
     }
 
     /**

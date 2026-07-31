@@ -19,7 +19,7 @@
     <string name="howto_traps_title">FALLEN &amp; WARNUNGEN</string>
     <string name="howto_traps_body">Auf dem Spielfeld erscheinen Fallen. Halte dich von ihnen fern, denn sie k&#x00F6;nnen dein Netz durchtrennen, dich verlangsamen oder dich irgendwo auf dem Spielfeld landen lassen.</string>
     <string name="howto_bonus_title">BONUS &amp; MISSIONEN</string>
-    <string name="howto_bonus_body">Goldene Beute-Zonen bringen riskante Extra-Punkte. Ber&#x00FC;hrt die Mamba eine davon zuerst, verschwindet sie. Schlie&#x00DF;t du Fl&#x00E4;chen schnell hintereinander, baust du eine Combo auf. Die Missionszeile oben im Infobereich zeigt ein wechselndes Ziel. Achte gut darauf, was du f&#x00FC;r Extra-Punkte tun musst.</string>
+    <string name="howto_bonus_body">Gr&#x00FC;ne Schmei&#x00DF;fliegen bringen riskante Extra-Punkte. Ber&#x00FC;hrt die Mamba eine davon zuerst, verschwindet sie. Schlie&#x00DF;t du Fl&#x00E4;chen schnell hintereinander, baust du eine Combo auf. Die Missionszeile oben im Infobereich zeigt ein wechselndes Ziel. Achte gut darauf, was du f&#x00FC;r Extra-Punkte tun musst.</string>
     <string name="howto_pause_title">PAUSIEREN</string>
     <string name="howto_pause_body">Mit der Pausentaste h&#x00E4;ltst du das gesamte Spiel an.</string>
     <string name="text_btn_pause">Spiel pausieren</string>
@@ -57,12 +57,14 @@
     <string name="wordart_continue">FORTSETZEN</string>
 
     <string name="game_mission_gold">Mission: Gold</string>
+    <string name="game_mission_fly">Mission: Fliege</string>
     <string name="game_mission_catch">Mission: Fangen</string>
     <string name="game_mission_combo">Mission: 3er-Combo</string>
     <string name="game_mission_capture">Mission: gro&#x00DF;e Fl&#x00E4;che</string>
     <string name="game_mission_mini_capture">Mission: Mini-Fang</string>
     <string name="game_mission_edge_to_edge">Mission: Rand&#x2192;Rand</string>
     <string name="game_note_gold_bonus">Gold +%1$d</string>
+    <string name="game_note_fly_bonus">Fliege +%1$d</string>
     <string name="game_note_combo_bonus">Combo x%1$d +%2$d</string>
     <string name="game_note_mission_bonus">Mission +%1$d</string>
     <string name="game_note_hunt_mode">Mamba-Jagd!</string>

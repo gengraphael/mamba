@@ -16,6 +16,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.animation.DecelerateInterpolator
 import com.geng.mamba.R
 import com.geng.mamba.helper.Continue
@@ -134,6 +135,7 @@ fun wordart(
 
     val metrics = activity.resources.displayMetrics
     val handler = Handler(Looper.getMainLooper())
+    val reducedMotion = shouldReduceGameMotion(activity)
 
     for(text in texts){
         if (!shouldContinue() || Thread.currentThread().isInterrupted) {
@@ -181,14 +183,22 @@ fun wordart(
             }
             rootView.addView(textView, params)
 
-            textView.scaleX = 1f
-            textView.scaleY = 1f
-            textView.animate()
-                .scaleX(1.5f)
-                .scaleY(1.5f)
+            val revealAnimator = textView.animate()
                 .setInterpolator(DecelerateInterpolator())
-                .setDuration(millsIncrease)
-                .withEndAction {
+            if (reducedMotion) {
+                textView.alpha = 0f
+                revealAnimator
+                    .alpha(1f)
+                    .setDuration(millsIncrease.coerceAtMost(120L))
+            } else {
+                textView.scaleX = 1f
+                textView.scaleY = 1f
+                revealAnimator
+                    .scaleX(1.5f)
+                    .scaleY(1.5f)
+                    .setDuration(millsIncrease)
+            }
+            revealAnimator.withEndAction {
                     if (!shouldContinue()) {
                         finishOnUiThread()
                     } else {
@@ -206,20 +216,21 @@ fun wordart(
                         }, millsVisible)
                     }
                 }
+                .start()
         }
 
-        val waitDeadline = System.currentTimeMillis() + millsIncrease + millsVisible + 1_000L
+        val waitDeadline = SystemClock.elapsedRealtime() + millsIncrease + millsVisible + 1_000L
         var timedOut = false
         try {
             while (
                 latch.count > 0 &&
                 shouldContinue() &&
                 !Thread.currentThread().isInterrupted &&
-                System.currentTimeMillis() < waitDeadline
+                SystemClock.elapsedRealtime() < waitDeadline
             ) {
                 latch.await(100L, TimeUnit.MILLISECONDS)
             }
-            timedOut = latch.count > 0 && System.currentTimeMillis() >= waitDeadline
+            timedOut = latch.count > 0 && SystemClock.elapsedRealtime() >= waitDeadline
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
         }

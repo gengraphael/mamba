@@ -408,6 +408,7 @@ class ManagerGame(private val activity: Activity) {
             return
         }
         pauseTimerForBackground()
+        gp.clearEffectsForBackground()
         if (!this::spider.isInitialized) {
             return
         }

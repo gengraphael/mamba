@@ -234,12 +234,12 @@ class MambaView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
 
     fun setSpeedMultiplier(multiplier: Double) {
-        val normalized = multiplier.toFloat().coerceIn(0.8f, 1.2f)
+        val normalized = MambaSpeedRules.sanitizeMultiplier(multiplier).toFloat()
         if (kotlin.math.abs(normalized - speedMultiplier) < 0.002f) {
             return
         }
         speedMultiplier = normalized
-        fastIntensity = ((normalized - 1f) / 0.2f).coerceIn(0f, 1f)
+        fastIntensity = MambaSpeedRules.fastEyeIntensity(normalized.toDouble())
         updateDynamicColors()
         invalidate()
     }

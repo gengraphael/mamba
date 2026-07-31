@@ -3,6 +3,7 @@ package com.geng.mamba.game
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.geng.mamba.R
@@ -12,12 +13,17 @@ import com.geng.mamba.helper.Masterdata
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 val boarderratio = 0.025
 
 enum class CallbackCaller{
     Mamba, Spider
 }
+data class SpiderNetReward(
+    val awardedPoints: Int,
+    val celebration: NetClosureCelebration? = null
+)
 
 interface MovementCallback{
     /**
@@ -38,7 +44,11 @@ interface MovementCallback{
     /**
      * Erlaubt Zusatzsystemen, die Punkte eines geschlossenen Netzes zu ergaenzen.
      */
-    fun onSpiderNetClosed(deltaOccupiedArea: Double, basePoints: Int): Int = basePoints
+    fun onSpiderNetClosed(deltaOccupiedArea: Double, basePoints: Int): SpiderNetReward =
+        SpiderNetReward(basePoints)
+
+    /** Wird erst nach dem atomaren Punkte-Commit fuer rein visuelles Feedback aufgerufen. */
+    fun onSpiderNetRewardCommitted(reward: SpiderNetReward) {}
 }
 
 class Gameplay(
@@ -62,8 +72,12 @@ class Gameplay(
     private var isHighscoreRecorded: Boolean = false
     private var lastHighscoreTimestamp: Long? = null
     private var isAmountGamesPlayedRecorded: Boolean = false
+    private val finishGameStarted = AtomicBoolean(false)
     private val isCutCheckInProgress = AtomicBoolean(false)
     private val isOccupiedCheckInProgress = AtomicBoolean(false)
+    private val stageTransition = StageTransitionGate()
+    private val stageStateCommitGate = LifecycleCommitGate()
+    private val stageTransitionThread = AtomicReference<Thread?>(null)
     private val isCatchedCheckInProgress = AtomicBoolean(false)
     private val pendingMovementCheck = LatestPendingUpdate<MovementCheck>()
     private data class MovementCheck(val mambaPosition: Point, val spiderPosition: Point)
@@ -92,6 +106,11 @@ class Gameplay(
         isGameActive = { active },
         isGamePaused = { paused || resumeCountdownRunning }
     )
+    private val gameFeelController = GameFeelController(
+        activity = activity,
+        isGameActive = { active },
+        isGamePaused = { paused || resumeCountdownRunning }
+    )
     private val extrasController = GameplayExtrasController(
         activity = activity,
         mamba = mamba,
@@ -115,7 +134,7 @@ class Gameplay(
             previousPosition: Point,
             currentPosition: Point
         ): Boolean {
-            if (!active || paused || mambaCollisionResolving.get()) {
+            if (!active || paused || stageTransition.isActive() || mambaCollisionResolving.get()) {
                 return false
             }
             if (caller == CallbackCaller.Mamba) {
@@ -143,11 +162,11 @@ class Gameplay(
                 val movementEnd = currentPosition.deepCopy()
                 try {
                     movementExecutor.execute {
-                        if (!active || paused || mambaCollisionResolving.get()) {
+                        if (!active || paused || stageTransition.isActive() || mambaCollisionResolving.get()) {
                             return@execute
                         }
                         netInteractionArbiter.tryCut {
-                            if (!active || paused || mambaCollisionResolving.get()) {
+                            if (!active || paused || stageTransition.isActive() || mambaCollisionResolving.get()) {
                                 return@tryCut
                             }
                             if (isCutCheckInProgress.compareAndSet(false, true)) {
@@ -174,7 +193,7 @@ class Gameplay(
             previousPosition: Point,
             currentPosition: Point
         ): Boolean {
-            if (!active || paused || resumeCountdownRunning || mambaCollisionResolving.get()) {
+            if (!active || paused || resumeCountdownRunning || stageTransition.isActive() || mambaCollisionResolving.get()) {
                 return false
             }
             if (!netInteractionArbiter.tryBeginClosure()) {
@@ -184,7 +203,7 @@ class Gameplay(
                 netInteractionArbiter.finishClosure()
                 return false
             }
-            if (!active || paused || resumeCountdownRunning || mambaCollisionResolving.get()) {
+            if (!active || paused || resumeCountdownRunning || stageTransition.isActive() || mambaCollisionResolving.get()) {
                 spiderNetClosureInProgress.set(false)
                 netInteractionArbiter.finishClosure()
                 return false
@@ -200,8 +219,27 @@ class Gameplay(
             }
         }
 
-        override fun onSpiderNetClosed(deltaOccupiedArea: Double, basePoints: Int): Int {
+        override fun onSpiderNetClosed(
+            deltaOccupiedArea: Double,
+            basePoints: Int
+        ): SpiderNetReward {
             return extrasController.onSpiderNetClosed(deltaOccupiedArea, basePoints)
+        }
+
+        override fun onSpiderNetRewardCommitted(reward: SpiderNetReward) {
+            val celebration = reward.celebration ?: return
+            val anchoredCelebration = try {
+                Masterdata.latestSpiderClosedNetVisualAnchorSnapshot()?.let { anchor ->
+                    celebration.copy(
+                        center = anchor.center.deepCopy(),
+                        capturedWidthPx = anchor.widthPx,
+                        capturedHeightPx = anchor.heightPx
+                    )
+                } ?: celebration
+            } catch (_: Exception) {
+                celebration
+            }
+            gameFeelController.celebrateNetClosure(anchoredCelebration)
         }
     }
 
@@ -211,8 +249,8 @@ class Gameplay(
                 val check = pendingMovementCheck.takeLatest()
                 try {
                     if (
-                        check == null || !active || paused || mambaCollisionResolving.get() ||
-                        spiderNetClosureInProgress.get()
+                        check == null || !active || paused || stageTransition.isActive() ||
+                        mambaCollisionResolving.get() || spiderNetClosureInProgress.get()
                     ) {
                         return@execute
                     }
@@ -261,14 +299,20 @@ class Gameplay(
      * Pausiert das Spiel und zeigt das Pause-Overlay.
      */
     fun pauseGame() {
-        if (!active || paused || resumeCountdownRunning) {
+        if (!active || paused || resumeCountdownRunning || stageTransition.isActive()) {
             return
         }
         paused = true
+        gameFeelController.clearTransient()
         Masterdata.pauseGameTimer(activity)
         mamba.pauseForGame()
         spider.pauseForGame()
         showPauseOverlay()
+    }
+
+    /** Entfernt kurzlebige Effekte, wenn die Activity in den Hintergrund wechselt. */
+    fun clearEffectsForBackground() {
+        gameFeelController.clearTransient()
     }
 
     /**
@@ -352,6 +396,7 @@ class Gameplay(
 
         paused = true
         resumeCountdownRunning = true
+        gameFeelController.clearTransient()
         Masterdata.pauseGameTimer(activity)
         mamba.pauseForGame()
         spider.pauseForGame()
@@ -377,12 +422,22 @@ class Gameplay(
         }.start()
     }
 
+    private fun deactivateGameplay() {
+        active = false
+        stageTransitionThread.getAndSet(null)?.interrupt()
+        stageTransition.finish()
+        stageStateCommitGate.closeAndAwait()
+    }
+
     private fun finishGame(deathReasonResId: Int? = null) {
-        if (!active) {
+        if (!finishGameStarted.compareAndSet(false, true)) {
             return
         }
-        active = false
+        deactivateGameplay()
         stopStageSystems()
+        mamba.stopMamba()
+        spider.stopSpider()
+        gameFeelController.release()
         Masterdata.stopGameTimer(activity)
         recordHighscore()
         recordAmountGamesPlayed()
@@ -391,9 +446,6 @@ class Gameplay(
         val highscorePlace = getHighscorePlace(points, lastHighscoreTimestamp)
             .coerceAtLeast(1)
         gameover(activity, points, stage, highscorePlace, deathReasonResId)
-        mamba.stopMamba()
-        spider.stopSpider()
-        stopStageSystems()
     }
 
     /**
@@ -568,36 +620,77 @@ class Gameplay(
      * Stoppt die aktuelle Stage, laedt die naechste Stage und startet den Countdown.
      */
     private fun handleOccupied() {
-        if (!active) {
+        if (!active || !stageTransition.tryBegin()) {
             return
         }
-        stopStageSystems()
-        mamba.stopMamba()
-        spider.stopSpider()
+        pendingMovementCheck.discardAll()
 
-        Thread {
+        var transitionThread: Thread? = null
+        try {
+            stopStageSystems()
+            mamba.stopMamba()
+            spider.stopSpider()
+            gameFeelController.celebrateStageCompleted()
+
+            transitionThread = Thread(::runStageTransition, "mamba-stage-transition")
+            if (!stageTransitionThread.compareAndSet(null, transitionThread)) {
+                stageTransition.finish()
+                return
+            }
             if (!active) {
-                return@Thread
+                stageTransitionThread.compareAndSet(transitionThread, null)
+                stageTransition.finish()
+                return
+            }
+            transitionThread.start()
+        } catch (_: Exception) {
+            transitionThread?.let { thread ->
+                stageTransitionThread.compareAndSet(thread, null)
+                thread.interrupt()
+            }
+            stageTransition.finish()
+            if (active) {
+                finishGame()
+            }
+        }
+    }
+
+    private fun runStageTransition() {
+        val currentThread = Thread.currentThread()
+        try {
+            if (!isCurrentStageTransition(currentThread) || !waitForStageImpact(130L)) {
+                return
             }
             wordart(
                 activity,
                 arrayOf(activity.getString(R.string.wordart_stage_passed)),
-                1_000,
-                1_000,
+                420,
+                220,
                 R.color.mamba_green_dark,
-            ) { active }
-            if (!active || Thread.currentThread().isInterrupted) {
-                return@Thread
+            ) { isCurrentStageTransition(currentThread) }
+            if (!isCurrentStageTransition(currentThread)) {
+                return
             }
 
-            if (ConfigMainHelper().readPlayfieldType(activity) == PlayfieldType.MIXED) {
-                Masterdata.playfieldType = PlayfieldType.randomConcrete(excluding = Masterdata.playfieldType)
-            }
-            Masterdata.defaults(activity)
-            Masterdata.setGameArea(activity)
-            currentStageIndex += 1
-            val currentStageText = (currentStageIndex + 1).toString()
-            val nextStage = stageConfig.ensureStage(allStages, currentStageIndex)
+            val stageSetup = stageStateCommitGate.runIfOpen {
+                if (!isCurrentStageTransition(currentThread)) {
+                    null
+                } else {
+                    if (ConfigMainHelper().readPlayfieldType(activity) == PlayfieldType.MIXED) {
+                        Masterdata.playfieldType = PlayfieldType.randomConcrete(
+                            excluding = Masterdata.playfieldType
+                        )
+                    }
+                    Masterdata.defaults(activity)
+                    Masterdata.setGameArea(activity)
+                    currentStageIndex += 1
+                    val currentStageText = (currentStageIndex + 1).toString()
+                    val nextStage = stageConfig.ensureStage(allStages, currentStageIndex)
+                    currentStageText to nextStage
+                }
+            } ?: return
+            val currentStageText = stageSetup.first
+            val nextStage = stageSetup.second
             activity.runOnUiThread(Runnable {
                 if (!active) {
                     return@Runnable
@@ -606,8 +699,8 @@ class Gameplay(
                 mamba.currentStage = nextStage
                 spider.currentStage = nextStage
             })
-            if (!active) {
-                return@Thread
+            if (!isCurrentStageTransition(currentThread)) {
+                return
             }
             Masterdata.updateStageAreaText(activity, currentStageText)
             Masterdata.updateOccupiedAreaText(activity)
@@ -624,20 +717,58 @@ class Gameplay(
                 700,
                 300,
                 R.color.mamba_green_dark,
-            ) { active }
-            if (!active) {
-                return@Thread
+            ) { isCurrentStageTransition(currentThread) }
+            if (!isCurrentStageTransition(currentThread)) {
+                return
             }
-            Masterdata.startStageTimer()
-            startStageSystems()
-            Thread { if (active) mamba.walk() }.start()
-            Thread { if (active) spider.walk() }.start()
-        }.start()
+
+            stageStateCommitGate.runIfOpen {
+                if (!isCurrentStageTransition(currentThread)) {
+                    false
+                } else {
+                    Masterdata.startStageTimer()
+                    startStageSystems()
+                    Thread { if (active) mamba.walk() }.start()
+                    Thread { if (active) spider.walk() }.start()
+                    true
+                }
+            }
+        } catch (_: Exception) {
+            if (active) {
+                finishGame()
+            }
+        } finally {
+            stageTransitionThread.compareAndSet(currentThread, null)
+            stageTransition.finish()
+        }
+    }
+
+    private fun isCurrentStageTransition(thread: Thread): Boolean {
+        return active && !thread.isInterrupted && stageTransitionThread.get() === thread
     }
 
     /**
      * Prueft, ob der besetzte Flaechenanteil das Stage-Ziel erreicht hat.
      */
+    private fun waitForStageImpact(durationMillis: Long): Boolean {
+        val startedAtMillis = SystemClock.elapsedRealtime()
+        val safeDurationMillis = durationMillis.coerceAtLeast(0L)
+        while (active && !Thread.currentThread().isInterrupted) {
+            val remainingMillis =
+                safeDurationMillis - (SystemClock.elapsedRealtime() - startedAtMillis)
+            if (remainingMillis <= 0L) {
+                return true
+            }
+            try {
+                Thread.sleep(minOf(remainingMillis, 25L))
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return false
+            }
+        }
+        return false
+    }
+
     private fun checkOccupied(): Boolean {
         return Masterdata.occupiedAreaPercentage > Masterdata.occupiedAreaGoal
     }
@@ -733,19 +864,20 @@ class Gameplay(
      * Beendet das Gameplay und stoppt beide Spielfiguren.
      */
     fun stop() {
-        active = false
+        deactivateGameplay()
         paused = false
         resumeCountdownRunning = false
         stopStageSystems()
-        Masterdata.stopGameTimer(activity)
         mainHandler.removeCallbacks(durationTicker)
         movementExecutor.shutdownNow()
         pendingMovementCheck.discardAll()
         spiderNetClosureInProgress.set(false)
         netInteractionArbiter.finishClosure()
-        hidePauseOverlay()
         mamba.stopMamba()
         spider.stopSpider()
+        Masterdata.stopGameTimer(activity)
+        gameFeelController.release()
+        hidePauseOverlay()
     }
 
     /**
@@ -755,6 +887,7 @@ class Gameplay(
         if (!active) {
             return
         }
+        gameFeelController.prepare()
         trapController.start()
         extrasController.start()
     }

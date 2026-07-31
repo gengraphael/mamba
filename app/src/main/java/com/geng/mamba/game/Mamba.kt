@@ -37,6 +37,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
     var initialized: Boolean = false
     private val walkGeneration = AtomicInteger(0)
     private val pendingVisualUpdate = LatestPendingUpdate<MambaVisualUpdate>()
+    private val speedController = MambaSpeedController()
 
     private data class MambaVisualUpdate(
         val generation: Int,
@@ -86,6 +87,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
      */
     fun resetMamba(){
         walkGeneration.incrementAndGet()
+        speedController.reset()
         if (!this::mambapoint.isInitialized) {
             return
         }
@@ -126,6 +128,7 @@ class Mamba(val activity: Activity, currentStage: Stage) {
 //        mambapoint.elevation = Masterdata.elevation_mamba
 
         val (directionX, directionY) = safeSpawn.direction.unitVector()
+        mambapoint.setSpeedMultiplier(1.0)
         mambapoint.reset(
             PointF(Masterdata.mambaPosition.x.toFloat(), Masterdata.mambaPosition.y.toFloat()),
             PointF(directionX.toFloat(), directionY.toFloat())
@@ -570,9 +573,10 @@ class Mamba(val activity: Activity, currentStage: Stage) {
 
     private fun mambaStepCalculation(speedMultiplier: Double = 1.0): Pair<Long, Int> {
         val stageBaseSpeed = currentStage.currentMambaSpeed(Masterdata.currentStageDurationMillis())
-        val adjustedTravelDuration = (stageBaseSpeed / speedMultiplier)
-            .roundToInt()
-            .coerceAtLeast(1)
+        val adjustedTravelDuration = MambaSpeedRules.adjustedTravelDuration(
+            stageBaseSpeed,
+            speedMultiplier
+        )
         return MoveUtil.speedCalculation(
             Masterdata.totalWidth,
             GameVisualTuning.movementSpeedReferencePx(),
@@ -584,7 +588,9 @@ class Mamba(val activity: Activity, currentStage: Stage) {
      * Liefert einen weich und linear veraenderten Faktor rund um das Stage-Grundtempo.
      * Jede Zielgeschwindigkeit wird hoechstens drei Sekunden gehalten.
      */
-    private fun currentSpeedMultiplier(): Double = 1.0
+    private fun currentSpeedMultiplier(): Double {
+        return speedController.sample(SystemClock.elapsedRealtime())
+    }
 
     private fun minimumTravelDistancePx(): Int {
         return GameVisualTuning.mambaMinimumTravelPx()
@@ -656,13 +662,15 @@ class Mamba(val activity: Activity, currentStage: Stage) {
      * Stoppt die laufende Mamba-Bewegungsschleife.
      */
     fun stopMamba() {
-        walkGeneration.incrementAndGet()
+        val stoppedGeneration = walkGeneration.incrementAndGet()
         pendingVisualUpdate.discardAll()
+        speedController.reset()
         moving = false
         pausedByGame = false
         pausedBySpider = false
         huntModeUntilMillis = 0L
         setMambaAnimation(false)
+        resetMambaSpeedVisual(stoppedGeneration)
     }
 
     /**
@@ -742,6 +750,20 @@ class Mamba(val activity: Activity, currentStage: Stage) {
         activity.runOnUiThread {
             if (this::mambapoint.isInitialized) {
                 mambapoint.setMoving(isMoving)
+            }
+        }
+    }
+
+    private fun resetMambaSpeedVisual(expectedGeneration: Int) {
+        if (!this::mambapoint.isInitialized) {
+            return
+        }
+        activity.runOnUiThread {
+            if (
+                walkGeneration.get() == expectedGeneration &&
+                this::mambapoint.isInitialized
+            ) {
+                mambapoint.setSpeedMultiplier(1.0)
             }
         }
     }

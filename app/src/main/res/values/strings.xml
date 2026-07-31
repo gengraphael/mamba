@@ -19,7 +19,7 @@
     <string name="howto_traps_title">TRAPS &amp; WARNINGS</string>
     <string name="howto_traps_body">Traps appear on the playing field. Keep away from them, because they can cut your web, slow you down, or make you land somewhere on the field.</string>
     <string name="howto_bonus_title">BONUS &amp; MISSIONS</string>
-    <string name="howto_bonus_body">Gold loot zones offer risky extra points. If the Mamba touches one first, it disappears. Closing areas in quick succession builds a combo. The mission line in the top info area shows a changing goal. Pay close attention to what you need to do for extra points.</string>
+    <string name="howto_bonus_body">Green bottle flies offer risky extra points. If the Mamba touches one first, it disappears. Closing areas in quick succession builds a combo. The mission line in the top info area shows a changing goal. Pay close attention to what you need to do for extra points.</string>
     <string name="howto_pause_title">PAUSE</string>
     <string name="howto_pause_body">Use the pause button to pause the entire game.</string>
     <string name="text_btn_pause">Pause game</string>
@@ -61,12 +61,14 @@
     <string name="wordart_continue">CONTINUE</string>
 
     <string name="game_mission_gold">Mission: gold</string>
+    <string name="game_mission_fly">Mission: fly</string>
     <string name="game_mission_catch">Mission: catch</string>
     <string name="game_mission_combo">Mission: combo x3</string>
     <string name="game_mission_capture">Mission: big area</string>
     <string name="game_mission_mini_capture">Mission: mini catch</string>
     <string name="game_mission_edge_to_edge">Mission: edge&#x2192;edge</string>
     <string name="game_note_gold_bonus">Gold +%1$d</string>
+    <string name="game_note_fly_bonus">Fly +%1$d</string>
     <string name="game_note_combo_bonus">Combo x%1$d +%2$d</string>
     <string name="game_note_mission_bonus">Mission +%1$d</string>
     <string name="game_note_hunt_mode">Mamba hunt!</string>

@@ -38,6 +38,88 @@ class NetInteractionArbiter {
     }
 }
 
+/** Allows exactly one asynchronous stage transition until its full lifecycle is finished. */
+class StageTransitionGate {
+    private val active = AtomicBoolean(false)
+
+    fun tryBegin(): Boolean = active.compareAndSet(false, true)
+    fun isActive(): Boolean = active.get()
+    fun finish() {
+        active.set(false)
+    }
+}
+
+/**
+ * Serializes a short state commit with lifecycle shutdown. Closing rejects new commits and
+ * waits for an already-running commit to leave the monitor; no lock is held afterwards.
+ */
+class LifecycleCommitGate {
+    private val monitor = Any()
+    @Volatile
+    private var acceptingCommits = true
+
+    fun <T> runIfOpen(action: () -> T): T? = synchronized(monitor) {
+        if (acceptingCommits) action() else null
+    }
+
+    fun closeAndAwait() {
+        acceptingCommits = false
+        synchronized(monitor) {
+            acceptingCommits = false
+        }
+    }
+
+    fun reopen() {
+        synchronized(monitor) {
+            acceptingCommits = true
+        }
+    }
+
+    fun isOpen(): Boolean = acceptingCommits
+}
+
+/**
+ * Serializes complete movement stop/start transitions so commit gates and the running flag
+ * cannot be observed in a mixed state. Commit actions must never re-enter these transitions.
+ */
+class MovementLifecycleTransition {
+    private val monitor = Any()
+
+    fun <T> stopAndClose(
+        stopMovement: () -> T,
+        closeCommits: () -> Unit
+    ): T = synchronized(monitor) {
+        try {
+            stopMovement()
+        } finally {
+            closeCommits()
+        }
+    }
+
+    fun openAndStart(
+        openCommits: () -> Unit,
+        startMovement: () -> Unit
+    ) {
+        synchronized(monitor) {
+            openCommits()
+            startMovement()
+        }
+    }
+}
+/** Falls back to at least the base reward if optional bonus logic fails or returns bad data. */
+fun safeSpiderNetReward(
+    basePoints: Int,
+    rewardProvider: () -> SpiderNetReward
+): SpiderNetReward {
+    val safeBasePoints = basePoints.coerceAtLeast(0)
+    return try {
+        val reward = rewardProvider()
+        reward.copy(awardedPoints = reward.awardedPoints.coerceAtLeast(safeBasePoints))
+    } catch (_: Exception) {
+        SpiderNetReward(safeBasePoints)
+    }
+}
+
 /** Invalidates UI work that belongs to an older movement or respawn state. */
 class LatestMovementGeneration {
     private val generation = AtomicLong(0L)

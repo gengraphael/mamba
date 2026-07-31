@@ -6,9 +6,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.widget.RelativeLayout
 import android.widget.TextView
@@ -17,7 +19,6 @@ import com.geng.mamba.R
 import com.geng.mamba.helper.Masterdata
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -44,6 +45,7 @@ private data class BonusNote(
     val text: String,
     val center: Point,
     val color: Int,
+    val reducedMotion: Boolean,
     val createdAtMillis: Long,
     val expiresAtMillis: Long
 ) {
@@ -56,8 +58,8 @@ private data class GameplayExtrasSnapshot(
     val note: BonusNote?
 )
 
-private enum class MissionType(@StringRes val titleRes: Int) {
-    GOLD(R.string.game_mission_gold),
+private enum class MissionType(@param:StringRes val titleRes: Int) {
+    GOLD(R.string.game_mission_fly),
     CATCH(R.string.game_mission_catch),
     COMBO(R.string.game_mission_combo),
     BIG_CAPTURE(R.string.game_mission_capture),
@@ -85,7 +87,7 @@ class GameplayExtrasController(
     private val isBlockedByTrap: (Point, Float) -> Boolean
 ) {
     private val handler = Handler(Looper.getMainLooper())
-    private val random = Random(System.currentTimeMillis() + 97L)
+    private val random = Random(SystemClock.elapsedRealtime() + 97L)
     private val lock = Any()
     private var overlay: GameplayExtrasOverlayView? = null
     private var started = false
@@ -100,6 +102,7 @@ class GameplayExtrasController(
     private var lastNetClosureAtMillis = 0L
     private var huntCooldownUntilMillis = 0L
     private val routeTracker = StageBoundaryRouteTracker()
+    private val bonusTargetTheme = BonusTargetRules.defaultTheme
 
     private val goldActiveMillis = 9_500L
     private val firstGoldDelayMillis = 4_200L
@@ -207,7 +210,7 @@ class GameplayExtrasController(
             return
         }
         trackSpiderRoute(previousPosition, currentPosition)
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         val caughtTarget = synchronized(lock) {
             val target = activeCatchTarget
             if (target != null && movementTouchesTarget(previousPosition, currentPosition, target.center, target.radius)) {
@@ -226,7 +229,6 @@ class GameplayExtrasController(
                 Color.rgb(151, 71, 190)
             )
             invalidateOverlay()
-            return
         }
         val collectedZone = synchronized(lock) {
             val zone = activeGoldZone
@@ -246,9 +248,9 @@ class GameplayExtrasController(
         val noteText = if (missionBonus > 0) {
             activity.getString(R.string.game_note_mission_bonus, missionBonus)
         } else {
-            activity.getString(R.string.game_note_gold_bonus, goldPoints)
+            activity.getString(bonusNoteTextRes(), goldPoints)
         }
-        showNote(noteText, collectedZone.center, Color.rgb(205, 139, 0))
+        showNote(noteText, collectedZone.center, bonusNoteColor())
         handler.removeCallbacks(spawnGoldRunnable)
         scheduleNextGoldSpawn(randomNextGoldDelay())
     }
@@ -257,7 +259,7 @@ class GameplayExtrasController(
         if (!started || !isGameActive() || isGamePaused()) {
             return
         }
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         val touchedZone = synchronized(lock) {
             val zone = activeGoldZone
             if (
@@ -267,7 +269,7 @@ class GameplayExtrasController(
                     previousPosition,
                     currentPosition,
                     zone,
-                    GameVisualTuning.mambaSizePx() * 0.52f
+                    BonusTargetRules.mambaTouchRadius(GameVisualTuning.mambaSizePx())
                 )
             ) {
                 activeGoldZone = null
@@ -283,11 +285,11 @@ class GameplayExtrasController(
         scheduleNextGoldSpawn(randomNextGoldDelay())
     }
 
-    fun onSpiderNetClosed(deltaOccupiedArea: Double, basePoints: Int): Int {
+    fun onSpiderNetClosed(deltaOccupiedArea: Double, basePoints: Int): SpiderNetReward {
         if (!started || basePoints <= 0 || !isGameActive()) {
-            return basePoints
+            return SpiderNetReward(basePoints)
         }
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         comboCount = if (
             lastNetClosureAtMillis > 0L &&
             now - lastNetClosureAtMillis <= comboWindowMillis
@@ -306,29 +308,53 @@ class GameplayExtrasController(
         val missionBonus = completeMissionIfNeeded(MissionEvent.NET_CLOSED, deltaOccupiedArea, now)
         resetRouteTracking()
 
-        if (comboCount >= 3 && now >= huntCooldownUntilMillis) {
+        val huntStarted = comboCount >= 3 && now >= huntCooldownUntilMillis
+        if (huntStarted) {
             mamba.startHuntMode(huntModeDurationMillis)
             huntCooldownUntilMillis = now + huntModeCooldownMillis
-            showNote(
-                activity.getString(R.string.game_note_hunt_mode),
-                Masterdata.spiderPosition.deepCopy(),
-                Color.rgb(64, 135, 57)
+        }
+        val rewardLabel = when {
+            huntStarted -> activity.getString(R.string.game_note_hunt_mode)
+            missionBonus > 0 -> activity.getString(R.string.game_note_mission_bonus, missionBonus)
+            comboBonus > 0 -> activity.getString(
+                R.string.game_note_combo_bonus,
+                comboCount,
+                comboBonus
             )
-        } else if (missionBonus > 0) {
-            showNote(
-                activity.getString(R.string.game_note_mission_bonus, missionBonus),
-                Masterdata.spiderPosition.deepCopy(),
-                Color.rgb(64, 135, 57)
-            )
-        } else if (comboBonus > 0) {
-            showNote(
-                activity.getString(R.string.game_note_combo_bonus, comboCount, comboBonus),
-                Masterdata.spiderPosition.deepCopy(),
-                Color.rgb(205, 139, 0)
-            )
+            else -> null
+        }
+        val rewardLabelColor = if (comboBonus > 0 && missionBonus <= 0 && !huntStarted) {
+            Color.rgb(205, 139, 0)
+        } else {
+            Color.rgb(64, 135, 57)
+        }
+        val clearedPreviousNote = synchronized(lock) {
+            val hadNote = activeNote != null
+            activeNote = null
+            hadNote
+        }
+        if (clearedPreviousNote) {
+            invalidateOverlay()
         }
 
-        return basePoints + comboBonus + missionBonus
+        val totalPoints = (
+            basePoints.toLong() + comboBonus.toLong() + missionBonus.toLong()
+        ).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        return SpiderNetReward(
+            awardedPoints = totalPoints,
+            celebration = NetClosureCelebration(
+                center = Masterdata.spiderPosition.deepCopy(),
+                capturedAreaPercent = deltaOccupiedArea,
+                awardedPoints = totalPoints,
+                comboCount = comboCount,
+                missionCompleted = missionBonus > 0,
+                huntStarted = huntStarted,
+                capturedWidthPx = 0,
+                capturedHeightPx = 0,
+                rewardLabel = rewardLabel,
+                rewardLabelColor = rewardLabelColor
+            )
+        )
     }
 
     private fun completeMissionIfNeeded(
@@ -359,7 +385,7 @@ class GameplayExtrasController(
     }
 
     private fun maybeSpawnGoldZone(): Boolean {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         synchronized(lock) {
             if (activeGoldZone?.isExpired(now) == true) {
                 activeGoldZone = null
@@ -399,7 +425,7 @@ class GameplayExtrasController(
             if (!isGoodGoldPosition(candidate, radius)) {
                 return@repeat
             }
-            val now = System.currentTimeMillis()
+            val now = SystemClock.elapsedRealtime()
             return GoldZone(
                 id = nextGoldId++,
                 center = candidate,
@@ -478,7 +504,7 @@ class GameplayExtrasController(
             val previous = lastCatchCenter
             val movedFarEnough = previous == null || candidate.distanceTo(previous) >= radius * 4.0
             if (movedFarEnough && isGoodGoldPosition(candidate, radius)) {
-                return CatchTarget(candidate, radius, System.currentTimeMillis())
+                return CatchTarget(candidate, radius, SystemClock.elapsedRealtime())
             }
         }
         return null
@@ -544,7 +570,12 @@ class GameplayExtrasController(
     }
 
     private fun updateMissionText() {
-        val mission = activity.getString(currentMission.titleRes)
+        val titleRes = if (currentMission == MissionType.GOLD) {
+            bonusMissionTitleRes()
+        } else {
+            currentMission.titleRes
+        }
+        val mission = activity.getString(titleRes)
         activity.runOnUiThread {
             activity.findViewById<TextView>(R.id.text_mission)?.text = mission
         }
@@ -563,7 +594,7 @@ class GameplayExtrasController(
     }
 
     private fun removeExpiredGoldZone() {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         var changed = false
         synchronized(lock) {
             if (activeGoldZone?.isExpired(now) == true) {
@@ -581,12 +612,13 @@ class GameplayExtrasController(
     }
 
     private fun showNote(text: String, center: Point, color: Int) {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         synchronized(lock) {
             activeNote = BonusNote(
                 text = text,
                 center = center.deepCopy(),
                 color = color,
+                reducedMotion = shouldReduceGameMotion(activity),
                 createdAtMillis = now,
                 expiresAtMillis = now + noteVisibleMillis
             )
@@ -598,7 +630,7 @@ class GameplayExtrasController(
         previousPosition: Point,
         currentPosition: Point,
         zone: GoldZone,
-        touchRadius: Float = GameVisualTuning.spiderSizePx() * 0.42f
+        touchRadius: Float = BonusTargetRules.spiderTouchRadius(GameVisualTuning.spiderSizePx())
     ): Boolean = movementTouchesTarget(previousPosition, currentPosition, zone.center, zone.radius, touchRadius)
 
     private fun movementTouchesTarget(
@@ -606,17 +638,36 @@ class GameplayExtrasController(
         currentPosition: Point,
         center: Point,
         radius: Float,
-        touchRadius: Float = GameVisualTuning.spiderSizePx() * 0.42f
+        touchRadius: Float = BonusTargetRules.spiderTouchRadius(GameVisualTuning.spiderSizePx())
     ): Boolean {
-        val distance = distancePointToSegment(
-            center.x.toDouble(),
-            center.y.toDouble(),
-            previousPosition.x.toDouble(),
-            previousPosition.y.toDouble(),
-            currentPosition.x.toDouble(),
-            currentPosition.y.toDouble()
+        return BonusTargetRules.movementTouchesTarget(
+            previousPosition = previousPosition,
+            currentPosition = currentPosition,
+            center = center,
+            targetRadius = radius,
+            touchRadius = touchRadius
         )
-        return distance <= (radius + touchRadius).toDouble()
+    }
+
+    private fun bonusMissionTitleRes(): Int {
+        return when (bonusTargetTheme) {
+            BonusTargetTheme.GREENBOTTLE_FLY -> R.string.game_mission_fly
+            BonusTargetTheme.GOLD_COIN -> R.string.game_mission_gold
+        }
+    }
+
+    private fun bonusNoteTextRes(): Int {
+        return when (bonusTargetTheme) {
+            BonusTargetTheme.GREENBOTTLE_FLY -> R.string.game_note_fly_bonus
+            BonusTargetTheme.GOLD_COIN -> R.string.game_note_gold_bonus
+        }
+    }
+
+    private fun bonusNoteColor(): Int {
+        return when (bonusTargetTheme) {
+            BonusTargetTheme.GREENBOTTLE_FLY -> Color.rgb(38, 143, 72)
+            BonusTargetTheme.GOLD_COIN -> Color.rgb(205, 139, 0)
+        }
     }
 
     private fun distancePointToSegment(
@@ -627,15 +678,7 @@ class GameplayExtrasController(
         bx: Double,
         by: Double
     ): Double {
-        val abx = bx - ax
-        val aby = by - ay
-        if (abx == 0.0 && aby == 0.0) {
-            return hypot(px - ax, py - ay)
-        }
-        val t = (((px - ax) * abx + (py - ay) * aby) / (abx * abx + aby * aby)).coerceIn(0.0, 1.0)
-        val closestX = ax + abx * t
-        val closestY = ay + aby * t
-        return hypot(px - closestX, py - closestY)
+        return BonusTargetRules.distancePointToSegment(px, py, ax, ay, bx, by)
     }
 
     private fun ensureOverlay() {
@@ -665,7 +708,7 @@ class GameplayExtrasController(
     }
 
     private fun extrasSnapshot(): GameplayExtrasSnapshot {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         synchronized(lock) {
             return GameplayExtrasSnapshot(
                 goldZone = activeGoldZone?.takeIf { it.isActive(now) },
@@ -690,29 +733,53 @@ private class GameplayExtrasOverlayView(
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }
+    private val outlineTextPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val noteFontMetrics = Paint.FontMetrics()
+    private val starPath = Path()
+    private val wingRect = RectF()
+    private val bodyRect = RectF()
+    private val density = resources.displayMetrics.density
+    private var noteDirtyLeft = 0
+    private var noteDirtyTop = 0
+    private var noteDirtyRight = 0
+    private var noteDirtyBottom = 0
 
     private val ink = Color.rgb(32, 32, 32)
     private val gold = Color.rgb(255, 206, 65)
     private val goldDark = Color.rgb(210, 139, 0)
+    private val flyGreen = Color.rgb(42, 176, 82)
+    private val flyGreenDark = Color.rgb(18, 94, 42)
+    private val flyBlueGreen = Color.rgb(69, 213, 158)
+    private val flyWing = Color.rgb(207, 244, 238)
     private val white = Color.rgb(255, 255, 246)
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val snapshot = snapshotProvider()
-        snapshot.goldZone?.let { drawGoldZone(canvas, it) }
-        snapshot.catchTarget?.let {
+        snapshot.goldZone?.let { drawBonusTarget(canvas, it) }
+        val animatesCatchTarget = snapshot.catchTarget?.let {
             drawCatchTarget(canvas, it)
-            postInvalidateOnAnimation()
-        }
+            true
+        } ?: false
         val note = snapshot.note
         if (note != null) {
             drawNote(canvas, note)
-            postInvalidateOnAnimation()
+        }
+        when {
+            animatesCatchTarget -> postInvalidateOnAnimation()
+            note != null && noteDirtyRight > noteDirtyLeft && noteDirtyBottom > noteDirtyTop -> {
+                postInvalidateOnAnimation(
+                    noteDirtyLeft,
+                    noteDirtyTop,
+                    noteDirtyRight,
+                    noteDirtyBottom
+                )
+            }
         }
     }
 
     private fun drawCatchTarget(canvas: Canvas, target: CatchTarget) {
-        val elapsed = (System.currentTimeMillis() - target.appearedAtMillis).coerceAtLeast(0L)
+        val elapsed = (SystemClock.elapsedRealtime() - target.appearedAtMillis).coerceAtLeast(0L)
         val pulse = ((sin(elapsed / 170.0) + 1.0) * 0.5).toFloat()
         val radius = target.radius * (0.88f + pulse * 0.18f)
         val cx = target.center.x.toFloat()
@@ -730,6 +797,60 @@ private class GameplayExtrasOverlayView(
         strokePaint.alpha = 225
         strokePaint.strokeWidth = (radius * 0.09f).coerceAtLeast(2f)
         canvas.drawCircle(cx, cy, radius, strokePaint)
+    }
+
+    private fun drawBonusTarget(canvas: Canvas, zone: GoldZone) {
+        when (BonusTargetRules.defaultTheme) {
+            BonusTargetTheme.GREENBOTTLE_FLY -> drawGreenbottleFly(canvas, zone)
+            BonusTargetTheme.GOLD_COIN -> drawGoldZone(canvas, zone)
+        }
+    }
+
+    private fun drawGreenbottleFly(canvas: Canvas, zone: GoldZone) {
+        val cx = zone.center.x.toFloat()
+        val cy = zone.center.y.toFloat()
+        val radius = zone.radius
+        strokePaint.color = ink
+        strokePaint.alpha = 150
+        strokePaint.strokeWidth = (radius * 0.055f).coerceAtLeast(2f)
+
+        fillPaint.color = flyWing
+        fillPaint.alpha = 150
+        wingRect.set(cx - radius * 1.04f, cy - radius * 0.78f, cx - radius * 0.10f, cy + radius * 0.20f)
+        canvas.drawOval(wingRect, fillPaint)
+        canvas.drawOval(wingRect, strokePaint)
+        wingRect.set(cx + radius * 0.10f, cy - radius * 0.78f, cx + radius * 1.04f, cy + radius * 0.20f)
+        canvas.drawOval(wingRect, fillPaint)
+        canvas.drawOval(wingRect, strokePaint)
+
+        bodyRect.set(cx - radius * 0.45f, cy - radius * 0.76f, cx + radius * 0.45f, cy + radius * 0.72f)
+        fillPaint.color = flyGreenDark
+        fillPaint.alpha = 240
+        canvas.drawOval(bodyRect, fillPaint)
+        fillPaint.color = flyGreen
+        fillPaint.alpha = 235
+        bodyRect.inset(radius * 0.08f, radius * 0.08f)
+        canvas.drawOval(bodyRect, fillPaint)
+        fillPaint.color = flyBlueGreen
+        fillPaint.alpha = 145
+        canvas.drawOval(cx - radius * 0.20f, cy - radius * 0.58f, cx + radius * 0.28f, cy + radius * 0.48f, fillPaint)
+        strokePaint.color = ink
+        strokePaint.alpha = 235
+        strokePaint.strokeWidth = (radius * 0.08f).coerceAtLeast(3f)
+        bodyRect.set(cx - radius * 0.45f, cy - radius * 0.76f, cx + radius * 0.45f, cy + radius * 0.72f)
+        canvas.drawOval(bodyRect, strokePaint)
+
+        fillPaint.color = flyGreenDark
+        fillPaint.alpha = 245
+        canvas.drawCircle(cx, cy - radius * 0.78f, radius * 0.39f, fillPaint)
+        fillPaint.color = Color.rgb(174, 42, 67)
+        fillPaint.alpha = 235
+        canvas.drawCircle(cx - radius * 0.16f, cy - radius * 0.83f, radius * 0.14f, fillPaint)
+        canvas.drawCircle(cx + radius * 0.16f, cy - radius * 0.83f, radius * 0.14f, fillPaint)
+        fillPaint.color = white
+        fillPaint.alpha = 175
+        canvas.drawCircle(cx - radius * 0.10f, cy - radius * 0.88f, radius * 0.045f, fillPaint)
+        canvas.drawCircle(cx + radius * 0.22f, cy - radius * 0.88f, radius * 0.045f, fillPaint)
     }
 
     private fun drawGoldZone(canvas: Canvas, zone: GoldZone) {
@@ -751,49 +872,83 @@ private class GameplayExtrasOverlayView(
     }
 
     private fun drawStar(canvas: Canvas, centerX: Float, centerY: Float, radius: Float) {
-        val path = Path()
+        starPath.reset()
         for (index in 0 until 10) {
             val angle = -PI / 2.0 + index * PI / 5.0
             val r = if (index % 2 == 0) radius else radius * 0.45f
             val x = centerX + cos(angle).toFloat() * r
             val y = centerY + sin(angle).toFloat() * r
-            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            if (index == 0) starPath.moveTo(x, y) else starPath.lineTo(x, y)
         }
-        path.close()
+        starPath.close()
         fillPaint.color = Color.rgb(255, 244, 158)
         fillPaint.alpha = 245
-        canvas.drawPath(path, fillPaint)
+        canvas.drawPath(starPath, fillPaint)
         strokePaint.color = goldDark
         strokePaint.alpha = 235
         strokePaint.strokeWidth = (radius * 0.09f).coerceAtLeast(2f)
-        canvas.drawPath(path, strokePaint)
+        canvas.drawPath(starPath, strokePaint)
     }
 
     private fun drawNote(canvas: Canvas, note: BonusNote) {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         val duration = (note.expiresAtMillis - note.createdAtMillis).coerceAtLeast(1L)
         val progress = ((now - note.createdAtMillis).toFloat() / duration.toFloat()).coerceIn(0f, 1f)
         val alpha = (255 * (1f - progress)).roundToInt().coerceIn(0, 255)
-        val lift = min(width, height) * 0.055f * progress
+        val maximumLift = if (note.reducedMotion) 0f else min(width, height) * 0.055f
+        val lift = maximumLift * progress
         textPaint.color = note.color
         textPaint.alpha = alpha
         textPaint.textSize = (min(width, height) * 0.055f).coerceIn(20f, 42f)
-        textPaint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        val maximumTextWidth = (width - 24f * density).coerceAtLeast(1f)
+        var measuredTextWidth = textPaint.measureText(note.text)
+        if (measuredTextWidth > maximumTextWidth) {
+            textPaint.textSize *= maximumTextWidth / measuredTextWidth
+            measuredTextWidth = textPaint.measureText(note.text)
+        }
         strokePaint.style = Paint.Style.STROKE
         strokePaint.strokeWidth = (textPaint.textSize * 0.12f).coerceAtLeast(3f)
         strokePaint.color = white
         strokePaint.alpha = (alpha * 0.82f).roundToInt().coerceIn(0, 255)
-        val x = note.center.x.toFloat().coerceIn(width * 0.16f, width * 0.84f)
-        val y = (note.center.y.toFloat() - lift).coerceIn(height * 0.16f, height * 0.88f)
-        val baseline = y - (textPaint.fontMetrics.ascent + textPaint.fontMetrics.descent) / 2f
-        val outlinePaint = Paint(textPaint).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = strokePaint.strokeWidth
-            color = white
-            this.alpha = strokePaint.alpha
+        textPaint.getFontMetrics(noteFontMetrics)
+        val halfTextWidth = measuredTextWidth * 0.5f + strokePaint.strokeWidth
+        val horizontalMargin = halfTextWidth.coerceAtMost(width * 0.49f)
+        val x = if (horizontalMargin * 2f < width) {
+            note.center.x.toFloat().coerceIn(horizontalMargin, width - horizontalMargin)
+        } else {
+            width * 0.5f
         }
-        canvas.drawText(note.text, x, baseline, outlinePaint)
+        val halfTextHeight = (noteFontMetrics.descent - noteFontMetrics.ascent) * 0.5f
+        val verticalMargin = halfTextHeight + strokePaint.strokeWidth
+        val requestedY = note.center.y.toFloat() - lift
+        val y = if (verticalMargin * 2f < height) {
+            requestedY.coerceIn(verticalMargin, height - verticalMargin)
+        } else {
+            height * 0.5f
+        }
+        val baseline = y - (noteFontMetrics.ascent + noteFontMetrics.descent) * 0.5f
+        outlineTextPaint.set(textPaint)
+        outlineTextPaint.style = Paint.Style.STROKE
+        outlineTextPaint.strokeWidth = strokePaint.strokeWidth
+        outlineTextPaint.color = white
+        outlineTextPaint.alpha = strokePaint.alpha
+        canvas.drawText(note.text, x, baseline, outlineTextPaint)
         canvas.drawText(note.text, x, baseline, textPaint)
         textPaint.alpha = 255
+
+        val finalY = if (verticalMargin * 2f < height) {
+            (note.center.y.toFloat() - maximumLift).coerceIn(verticalMargin, height - verticalMargin)
+        } else {
+            height * 0.5f
+        }
+        val dirtyPadding = 4f * density
+        noteDirtyLeft = (x - halfTextWidth - dirtyPadding).roundToInt().coerceAtLeast(0)
+        noteDirtyTop = (
+            minOf(y, finalY) - halfTextHeight - strokePaint.strokeWidth - dirtyPadding
+        ).roundToInt().coerceAtLeast(0)
+        noteDirtyRight = (x + halfTextWidth + dirtyPadding).roundToInt().coerceAtMost(width)
+        noteDirtyBottom = (
+            maxOf(y, finalY) + halfTextHeight + strokePaint.strokeWidth + dirtyPadding
+        ).roundToInt().coerceAtMost(height)
     }
 }
