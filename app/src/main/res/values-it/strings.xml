@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="btn_main_page_newgame">NUOVA PARTITA</string>
+    <string name="btn_main_page_continue">CONTINUA</string>
+    <string name="btn_main_page_settings">IMPOSTAZIONI</string>
+    <string name="btn_main_page_highscore">CLASSIFICA</string>
+    <string name="btn_main_page_howto">GUIDA</string>
+
+    <string name="howto_title">COME GIOCARE</string>
+    <string name="howto_intro">Dieci brevi passaggi spiegano tutto cio che ti serve per la tua prima partita riuscita.</string>
+    <string name="howto_goal_title">L&#x2019;OBIETTIVO</string>
+    <string name="howto_goal_body">Guida il ragno da un bordo all&#x2019;altro. Poi la tua rete si chiude e ti avvicini alla vittoria. Raggiungi l&#x2019;obiettivo mostrato in alto per passare al round successivo.</string>
+    <string name="howto_difficulty_title">DIFFICOLTA E VITE</string>
+    <string name="howto_difficulty_body" formatted="false">Scegli tra i livelli di difficolta EASY, MEDIUM e HARD. Piu alta e la difficolta, piu area devi conquistare con il ragno usando la tua rete, e meno vite hai.</string>
+    <string name="howto_controls_title">CONTROLLO E CONQUISTA</string>
+    <string name="howto_controls_body">Scorri nella direzione in cui vuoi far muovere il ragno. Tocca una volta per fermare solo il ragno mentre il gioco continua. Scorri o tocca di nuovo per ripartire. Attraversa le aree aperte e torna a un bordo per chiudere una rete.</string>
+    <string name="howto_danger_title">ATTENTO AL MAMBA</string>
+    <string name="howto_danger_body">Sei al sicuro dal Mamba solo su un bordo o nelle aree fuori dal campo aperto. Non toccare il Mamba. Altrimenti perdi una vita e la partita puo finire. Il Mamba mangia anche la tua rete finche non e completata. Poi devi tornare a un bordo e tessere di nuovo.</string>
+    <string name="howto_traps_title">TRAPPOLE E AVVISI</string>
+    <string name="howto_traps_body">Sul campo compaiono trappole. Tieniti lontano: possono tagliare la rete, rallentarti o farti atterrare in un punto qualsiasi del campo.</string>
+    <string name="howto_bonus_title">BONUS E MISSIONI</string>
+    <string name="howto_bonus_body">Le mosche verdi offrono punti extra rischiosi. Se il Mamba ne tocca una per primo, sparisce. Chiudere aree in rapida successione crea una combo. La riga missione in alto mostra un obiettivo che cambia. Fai attenzione a cosa devi fare per ottenere punti extra.</string>
+    <string name="howto_pause_title">PAUSA</string>
+    <string name="howto_pause_body">Usa il pulsante pausa per mettere in pausa l&#x2019;intero gioco.</string>
+    <string name="text_btn_pause">Metti in pausa</string>
+    <string name="howto_stages_title">FORME DEGLI STAGE E PROGRESSO</string>
+    <string name="howto_stages_body">Scegli uno dei campi nelle Impostazioni, incluso Mixed. Mixed inizia subito con una forma casuale e cambia in una forma casuale diversa dopo ogni stage. Con ogni stage superato, il gioco diventa piu veloce.</string>
+    <string name="howto_continue_title">SALVA E CONTINUA</string>
+    <string name="howto_continue_body">Salva la partita in corso con il pulsante Indietro. I tuoi progressi vengono salvati e puoi continuarli piu tardi. Se cambi il tipo di campo, devi ricominciare da capo.</string>
+    <string name="howto_highscore_title">PUNTI E CLASSIFICA</string>
+    <string name="howto_highscore_body">L&#x2019;indicatore &#x2211; mostra i tuoi punti. Le aree grandi ti avvicinano rapidamente allo stage successivo e fanno crescere il punteggio velocemente. Durante i primi 60 secondi ricevi un ulteriore moltiplicatore di punti. Nella classifica puoi vedere i tuoi risultati.</string>
+    <string name="howto_footer">DA RICORDARE&#10;&#x2022; Tieni d&#x2019;occhio Area e Obiettivo in alto.&#10;&#x2022; I bordi sono i punti piu sicuri per pianificare.&#10;&#x2022; Un percorso breve e tranquillo spesso e meglio di una mossa troppo ambiziosa.</string>
+
+    <string name="btn_newgame_page_l1">SUPER FACILE</string>
+    <string name="btn_newgame_page_l2">FACILE</string>
+    <string name="btn_newgame_page_l3">MEDIO</string>
+    <string name="btn_newgame_page_l4">DIFFICILE</string>
+    <string name="btn_newgame_page_l5">SUPER DIFFICILE</string>
+
+    <string name="text_settings_language">LINGUA</string>
+    <string name="text_settings_difficultie">DIFFICOLTA</string>
+    <string name="text_settings_playfield_type">TIPO</string>
+    <string name="playfield_square">Quadrato</string>
+    <string name="playfield_u_shape">Curva</string>
+    <string name="playfield_h_shape">Manubrio</string>
+    <string name="playfield_plus_shape">Croce</string>
+    <string name="playfield_e_shape">Ehhhhhhh</string>
+    <string name="playfield_zigzag_shape">Zigzag</string>
+    <string name="playfield_mixed">Misto</string>
+
+    <string name="text_settings_addfree">SENZA PUBBLICITA</string>
+    <string name="text_settings_addfree_sub">Grazie per giocare con la mia app.\nQui puoi disattivare il banner pubblicitario fino al prossimo avvio dell&#x2019;app.</string>
+    <string name="text_settings_addfree_off">CON PUBBLICITA</string>
+    <string name="text_settings_addfree_on">SENZA PUBBLICITA</string>
+    <string name="text_highscore_rank_header">#</string>
+
+    <string name="wordart_stage">STAGE %1$s</string>
+    <string name="wordart_stage_passed">Stage completato</string>
+    <string name="wordart_in">TRA</string>
+    <string name="wordart_start">START</string>
+    <string name="wordart_continue">CONTINUA</string>
+
+    <string name="game_mission_gold">Missione: oro</string>
+    <string name="game_mission_fly">Missione: mosca</string>
+    <string name="game_mission_catch">Missione: cattura</string>
+    <string name="game_mission_combo">Missione: combo x3</string>
+    <string name="game_mission_capture">Missione: area grande</string>
+    <string name="game_mission_mini_capture">Missione: mini cattura</string>
+    <string name="game_mission_edge_to_edge">Missione: bordo&#x2192;bordo</string>
+    <string name="game_note_gold_bonus">Oro +%1$d</string>
+    <string name="game_note_fly_bonus">Mosca +%1$d</string>
+    <string name="game_note_combo_bonus">Combo x%1$d +%2$d</string>
+    <string name="game_note_mission_bonus">Missione +%1$d</string>
+    <string name="game_note_hunt_mode">Caccia del Mamba!</string>
+
+    <string name="text_dialog_gameover">Partita finita.\n\n</string>
+    <string name="text_dialog_gameover_heading">PARTITA FINITA</string>
+    <string name="text_dialog_gameover_summary1">Hai finito la partita con %1$d punti nello stage %2$d!</string>
+    <string name="text_dialog_gameover_reason">Motivo: %1$s</string>
+    <string name="text_dialog_gameover_summary2">Questo e il posto n. %1$d nella tua classifica personale!</string>
+    <string name="feedback_reason_mamba_hit">Mamba toccato</string>
+    <string name="feedback_mamba_hit_life_lost">Mamba toccato - vita persa!</string>
+    <string name="feedback_mamba_hit_game_over">Mamba toccato - partita finita!</string>
+    <string name="feedback_net_eaten">Rete mangiata!</string>
+    <string name="feedback_trap_sticky">Trappola appiccicosa - sei piu lento!</string>
+    <string name="feedback_trap_cutter">Trappola forbice - rete tagliata!</string>
+    <string name="feedback_trap_reset">Vortice - torna al bordo!</string>
+    <string name="text_dialog_nohelp">La funzione di aiuto non e attivata!\n\nPuoi attivarla in \"Impostazioni\" -> \"Aiuto\".\n\nPoi puoi usare questo pulsante per riempire automaticamente i campi e gli errori saranno segnati in rosso.\n\n</string>
+    <string name="text_btn_finish">OK</string>
+
+    <string name="text_meta_stage">Stage</string>
+    <string name="text_meta_mistakes">Errori</string>
+    <string name="text_meta_time">Tempo</string>
+    <string name="text_meta_open">Aperto</string>
+
+    <string name="text_occupied_area_percentage">Area: %1$s%%</string>
+    <string name="text_occupied_area_percentage_initial">Area: 0.0%</string>
+    <string name="text_occupied_area_goal">Obiettivo: %1$s%%</string>
+    <string name="text_occupied_area_goal_initial">Obiettivo: 0%</string>
+    <string name="text_stage_initial">Stage: 1</string>
+    <string name="text_stage">Stage: </string>
+    <string name="text_points">P: </string>
+    <string name="text_points_value">P: %1$d</string>
+    <string name="text_points_initial">P: 0</string>
+    <string name="text_lives">&#x2665; %1$d</string>
+    <string name="text_lives_initial">&#x2665; 0</string>
+    <string name="text_duration_initial">Tempo: 00:00</string>
+    <string name="text_duration">Tempo: %1$s</string>
+
+    <string name="text_highscore_title">CLASSIFICA</string>
+    <string name="text_highscore_empty">Ancora nessun risultato.</string>
+    <string name="text_highscore_datetime">Data/Ora</string>
+    <string name="text_highscore_points_header">Punti</string>
+    <string name="text_highscore_easy">FACILE</string>
+    <string name="text_highscore_medium">MEDIO</string>
+    <string name="text_highscore_difficult">DIFFICILE</string>
+
+    <string name="adfree_1">Paga 0,20 EUR per giocare senza pubblicita</string>
+    <string name="adfree_2">Paga 0,50 EUR per giocare senza pubblicita</string>
+    <string name="adfree_3">Paga 1,00 EUR per giocare senza pubblicita</string>
+    <string name="adfree_4">Paga 2,00 EUR per giocare senza pubblicita</string>
+    <string name="adfree_5">Paga 5,00 EUR per giocare senza pubblicita</string>
+    <string name="adfree_6">Paga 10,00 EUR per giocare senza pubblicita</string>
+</resources>

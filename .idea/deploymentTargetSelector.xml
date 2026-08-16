@@ -11,6 +11,7 @@
       </SelectionState>
       <SelectionState runConfigName="Trapora">
         <option name="selectionMode" value="DROPDOWN" />
+        <DialogSelection />
       </SelectionState>
     </selectionStates>
   </component>

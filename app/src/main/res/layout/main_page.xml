@@ -75,10 +75,10 @@
                 android:layout_height="10dp" />
 
             <Button
-                android:id="@+id/btn_settings"
+                android:id="@+id/btn_highscore"
                 style="@style/MainButton"
-                android:background="@drawable/mamba_button_blue"
-                android:text="@string/btn_main_page_settings"
+                android:background="@drawable/mamba_button_green"
+                android:text="@string/btn_main_page_highscore"
                 android:textColor="@color/mamba_ink" />
 
             <Space
@@ -86,10 +86,10 @@
                 android:layout_height="10dp" />
 
             <Button
-                android:id="@+id/btn_highscore"
+                android:id="@+id/btn_settings"
                 style="@style/MainButton"
-                android:background="@drawable/mamba_button_green"
-                android:text="@string/btn_main_page_highscore"
+                android:background="@drawable/mamba_button_blue"
+                android:text="@string/btn_main_page_settings"
                 android:textColor="@color/mamba_ink" />
 
             <Space

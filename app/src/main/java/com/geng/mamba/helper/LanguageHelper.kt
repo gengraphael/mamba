@@ -20,7 +20,8 @@ private val languageNamesByLocale = linkedMapOf(
     "mr" to "\u092E\u0930\u093E\u0920\u0940",
     "te" to "\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41",
     "ja" to "\u65E5\u672C\u8A9E",
-    "tr" to "T\u00FCrk\u00E7e"
+    "tr" to "T\u00FCrk\u00E7e",
+    "it" to "Italiano"
 )
 
 private val localeTagsByLanguageName = languageNamesByLocale.entries.associate { (locale, name) ->
