@@ -38,7 +38,7 @@ class ManagerHighscore(private val activity: Activity) {
      * Baut die Highscore-Seite mit einem Tab je Schwierigkeitsstufe auf.
      */
     fun highscorePage(manager: Manager) {
-        config.readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+        config.readLanguage(activity)?.let { LanguageHelper().changeLanguage(it, activity) }
 
         activity.setContentView(R.layout.highscore_page)
         MambaStyle.applyToTree(activity.window.decorView)

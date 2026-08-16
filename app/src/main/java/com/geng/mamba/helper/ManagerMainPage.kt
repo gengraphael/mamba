@@ -16,7 +16,7 @@ class ManagerMainPage(private val activity: Activity){
      * Baut die Hauptseite auf und verdrahtet Navigation, Continue-Button und responsive Textgroessen.
      */
     fun mainPage(manager: Manager){
-        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it, activity) }
 
         activity.setContentView(R.layout.main_page)
 

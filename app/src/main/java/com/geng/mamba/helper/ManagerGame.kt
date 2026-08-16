@@ -53,7 +53,7 @@ class ManagerGame(private val activity: Activity) {
      */
     fun general(manager: Manager) {
         // init Language
-        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it, activity) }
 
         // game page
         (activity as? MainActivity)?.enterGameImmersiveMode()
@@ -401,7 +401,7 @@ class ManagerGame(private val activity: Activity) {
     }
 
     /**
-     * Pausiert das Spiel nur im Arbeitsspeicher, wie beim Doppeltipp auf die Spinne.
+     * Pausiert das Spiel und speichert einen Continue-Zustand fuer Activity-Neustarts.
      */
     fun pauseForBackground() {
         if (!isGameActive()) {
@@ -409,10 +409,11 @@ class ManagerGame(private val activity: Activity) {
         }
         pauseTimerForBackground()
         gp.clearEffectsForBackground()
-        if (!this::spider.isInitialized) {
+        if (!this::spider.isInitialized || !this::mamba.isInitialized) {
             return
         }
         spider.pauseLikeDoubleTap()
+        Continue().saveRunningGame(activity, gp)
     }
 
     private fun pauseTimerForBackground() {

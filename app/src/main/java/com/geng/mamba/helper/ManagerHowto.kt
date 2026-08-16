@@ -27,7 +27,7 @@ class ManagerHowto(private val activity: Activity) {
      * Baut eine scrollbare Anleitung aus klar getrennten Schritten und Skizzen auf.
      */
     fun howtoPage(manager: Manager){
-        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it, activity) }
 
         activity.setContentView(R.layout.howto_page)
         activity.findViewById<ImageButton>(R.id.btn_back).setOnClickListener {

@@ -59,10 +59,21 @@ class Continue {
      * Speichert den aktuellen Spielzustand, wenn der Spieler die Spielseite verlaesst.
      */
     fun onBackPressed(activity: Activity, gameplay: Gameplay) {
+        saveRunningGame(activity, gameplay)
+    }
+
+    /**
+     * Speichert einen laufenden Spielstand auch bei Hintergrundwechseln oder Activity-Neustarts.
+     */
+    fun saveRunningGame(activity: Activity, gameplay: Gameplay) {
         if (!allowSaveOnBack) {
             return
         }
-        val state = ContinueState(
+        saveState(activity, createState(gameplay))
+    }
+
+    private fun createState(gameplay: Gameplay): ContinueState {
+        return ContinueState(
             stageIndex = gameplay.currentStageIndex,
             playfieldType = Masterdata.playfieldType,
             totalPoints = Masterdata.totalPoints,
@@ -78,7 +89,6 @@ class Continue {
             remainingLives = Masterdata.remainingLives,
             lifeBonusAwardedForCurrentStage = Masterdata.lifeBonusAwardedForCurrentStage
         )
-        saveState(activity, state)
     }
 
     /**

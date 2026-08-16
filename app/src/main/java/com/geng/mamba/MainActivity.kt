@@ -1,5 +1,6 @@
 package com.geng.mamba
 
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
@@ -10,6 +11,7 @@ import com.geng.mamba.helper.ConfigMainHelper
 import com.geng.mamba.helper.LanguageHelper
 import com.geng.mamba.helper.Manager
 import com.geng.mamba.helper.Masterdata
+import com.geng.mamba.helper.contextWithLanguage
 import kotlinx.coroutines.DelicateCoroutinesApi
 
 var isAdfree: Boolean = false
@@ -23,9 +25,14 @@ class MainActivity : AppCompatActivity() {
     /**
      * Initialisiert App-Kontext, Sprache, Schwierigkeit und die Hauptseite.
      */
+    override fun attachBaseContext(newBase: Context) {
+        val language = ConfigMainHelper().readLanguage(newBase) ?: "undefined"
+        super.attachBaseContext(contextWithLanguage(newBase, language))
+    }
+
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
-        LanguageHelper().changeLanguage(ConfigMainHelper().initializeLanguage(this))
+        LanguageHelper().changeLanguage(ConfigMainHelper().initializeLanguage(this), this)
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 

@@ -1,5 +1,7 @@
 package com.geng.mamba.helper
 
+import android.content.Context
+import android.content.res.Configuration
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import java.util.Locale
@@ -53,9 +55,38 @@ fun normalizedLanguageName(language: String): String {
     return languageNamesByLocale[locale] ?: "English"
 }
 
+private fun localeForLanguage(language: String): Locale {
+    return Locale.forLanguageTag(languageToLocale(language))
+}
+
+fun contextWithLanguage(base: Context, selectedLanguage: String): Context {
+    val locale = localeForLanguage(selectedLanguage)
+    Locale.setDefault(locale)
+    val configuration = Configuration(base.resources.configuration)
+    configuration.setLocale(locale)
+    configuration.setLayoutDirection(locale)
+    return base.createConfigurationContext(configuration)
+}
+
+private fun applyLanguageToResources(context: Context, selectedLanguage: String) {
+    val locale = localeForLanguage(selectedLanguage)
+    Locale.setDefault(locale)
+    val configuration = Configuration(context.resources.configuration)
+    configuration.setLocale(locale)
+    configuration.setLayoutDirection(locale)
+    @Suppress("DEPRECATION")
+    context.resources.updateConfiguration(configuration, context.resources.displayMetrics)
+    @Suppress("DEPRECATION")
+    context.applicationContext.resources.updateConfiguration(
+        configuration,
+        context.applicationContext.resources.displayMetrics
+    )
+}
+
 class LanguageHelper {
-    fun changeLanguage(selectedLanguage: String): Boolean {
+    fun changeLanguage(selectedLanguage: String, context: Context? = null): Boolean {
         val languageTag = languageToLocale(selectedLanguage)
+        context?.let { applyLanguageToResources(it, selectedLanguage) }
         val currentTags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
         if (currentTags == languageTag) {
             return false

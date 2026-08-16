@@ -10,6 +10,7 @@ class LanguageHelperTest {
         assertEquals("en", languageToLocale("English"))
         assertEquals("fr", languageToLocale("Fran\u00E7ais"))
         assertEquals("es", languageToLocale("Espa\u00F1ol"))
+        assertEquals("it", languageToLocale("Italiano"))
     }
 
     @Test

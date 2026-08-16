@@ -29,7 +29,7 @@ class ManagerSettings(private val activity: Activity){
      * Baut die Einstellungsseite mit Sprache, Schwierigkeit und Werbefrei-Schalter auf.
      */
     fun settingsPage(manager: Manager){
-        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it) }
+        ConfigMainHelper().readLanguage(activity)?.let { LanguageHelper().changeLanguage(it, activity) }
 
         activity.setContentView(R.layout.settings_page)
         MambaStyle.applyToTree(activity.window.decorView)
@@ -43,9 +43,8 @@ class ManagerSettings(private val activity: Activity){
         fun leaveSettings() {
             systemBackCallback?.remove()
             config.writeLanguage(activity, pendingLanguage)
-            if (!LanguageHelper().changeLanguage(pendingLanguage)) {
-                manager.mainPage()
-            }
+            LanguageHelper().changeLanguage(pendingLanguage, activity)
+            manager.mainPage()
         }
         val btnBack: ImageButton = activity.findViewById(R.id.btn_back)
         btnBack.setOnClickListener {

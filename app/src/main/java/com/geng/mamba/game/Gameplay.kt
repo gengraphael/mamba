@@ -780,7 +780,7 @@ class Gameplay(
         if (isHighscoreRecorded) {
             return
         }
-        if (Masterdata.totalPoints <= 0) {
+        if (Masterdata.totalPoints < 0) {
             return
         }
         isHighscoreRecorded = true
