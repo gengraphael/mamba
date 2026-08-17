@@ -21,3 +21,7 @@ TRAPORAでは、フィールドに線を引き、囲んだ場所を自分の領�
 どこまで欲張れますか？
 
 TRAPORAを起動して確かめよう！
+
+
+Sprachen:
+Deutsch, English, Français, Español, 简体中文, हिन्दी, العربية, বাংলা, Português, Русский, اردو, Bahasa Indonesia, मराठी, తెలుగు, 日本語, Türkçe, Italiano

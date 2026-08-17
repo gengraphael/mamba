@@ -21,3 +21,7 @@
 Насколько далеко вы рискнете зайти?
 
 Запускайте TRAPORA и узнайте!
+
+
+Sprachen:
+Deutsch, English, Français, Español, 简体中文, हिन्दी, العربية, বাংলা, Português, Русский, اردو, Bahasa Indonesia, मराठी, తెలుగు, 日本語, Türkçe, Italiano
